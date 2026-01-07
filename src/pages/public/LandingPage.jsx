@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FileText, Shield, Users, ArrowRight, CheckCircle, Phone, CreditCard, Twitter, Linkedin, Menu, X } from 'lucide-react';
+import { FileText, Shield, Users, ArrowRight, CheckCircle, Phone, CreditCard, Twitter, Linkedin } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const LandingPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
 
   // Redirect admin users to admin dashboard
   React.useEffect(() => {
@@ -17,108 +17,7 @@ const LandingPage = () => {
 
   return (
     <div className="min-h-screen bg-white font-sans">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo - Left */}
-            <div className="flex items-center">
-              <Link to="/" className="text-2xl font-bold text-[#1E40AF]">
-                Haki Yetu
-              </Link>
-            </div>
 
-            {/* Navigation - Center */}
-            <nav className="hidden md:flex items-center space-x-8">
-              <Link to="/services" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Services</Link>
-              <Link to="/advocates" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Advocates</Link>
-              <Link to="/about" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">About</Link>
-              <Link to="/pricing" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Pricing</Link>
-            </nav>
-
-            {/* Actions - Right */}
-            <div className="flex items-center space-x-4">
-              {/* Mobile menu button */}
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-md text-gray-700 hover:text-[#1E40AF] hover:bg-gray-100 transition"
-              >
-                {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
-
-              {/* Desktop actions */}
-              <div className="hidden md:flex items-center space-x-4">
-                <Link
-                  to="/login"
-                  className="text-gray-700 hover:text-[#1E40AF] font-medium transition"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  className="bg-[#1E40AF] text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-800 transition"
-                >
-                  Get Started
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-gray-200">
-            <div className="px-6 py-4 space-y-4">
-              <nav className="flex flex-col space-y-3">
-                <Link
-                  to="/services"
-                  className="text-gray-700 hover:text-[#1E40AF] font-medium transition py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Services
-                </Link>
-                <Link
-                  to="/advocates"
-                  className="text-gray-700 hover:text-[#1E40AF] font-medium transition py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Advocates
-                </Link>
-                <Link
-                  to="/about"
-                  className="text-gray-700 hover:text-[#1E40AF] font-medium transition py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  About
-                </Link>
-                <Link
-                  to="/pricing"
-                  className="text-gray-700 hover:text-[#1E40AF] font-medium transition py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Pricing
-                </Link>
-              </nav>
-              <div className="flex flex-col space-y-3 pt-4 border-t border-gray-200">
-                <Link
-                  to="/login"
-                  className="text-gray-700 hover:text-[#1E40AF] font-medium transition py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  className="bg-[#1E40AF] text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-800 transition text-center"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Get Started
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-      </header>
 
       {/* Hero Section */}
       <section className="bg-white py-20 px-6">
@@ -149,12 +48,14 @@ const LandingPage = () => {
                 >
                   Find a Lawyer
                 </Link>
-                <Link
-                  to="/services"
-                  className="border-2 border-[#1E40AF] text-[#1E40AF] px-8 py-4 rounded-lg font-bold text-lg hover:bg-[#1E40AF] hover:text-white transition inline-flex items-center justify-center"
-                >
-                  Browse Documents
-                </Link>
+                {user && (
+                  <Link
+                    to="/services"
+                    className="border-2 border-[#1E40AF] text-[#1E40AF] px-8 py-4 rounded-lg font-bold text-lg hover:bg-[#1E40AF] hover:text-white transition inline-flex items-center justify-center"
+                  >
+                    Browse Documents
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -309,18 +210,21 @@ const LandingPage = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              to="/register"
-              className="bg-[#FACC15] text-[#1E40AF] px-8 py-4 rounded-lg font-bold text-lg hover:bg-yellow-400 transition inline-flex items-center justify-center"
-            >
-              Get Started
-            </Link>
-            <Link
-              to="/contact"
-              className="border-2 border-white text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-white hover:text-[#1E40AF] transition inline-flex items-center justify-center"
-            >
-              Contact Sales
-            </Link>
+            {!user ? (
+              <Link
+                to="/register"
+                className="bg-[#FACC15] text-[#1E40AF] px-8 py-4 rounded-lg font-bold text-lg hover:bg-yellow-400 transition inline-flex items-center justify-center"
+              >
+                Get Started
+              </Link>
+            ) : (
+              <Link
+                to={user.role === 'admin' ? '/admin' : user.role === 'lawyer' ? '/lawyer/dashboard' : '/client/dashboard'}
+                className="bg-[#FACC15] text-[#1E40AF] px-8 py-4 rounded-lg font-bold text-lg hover:bg-yellow-400 transition inline-flex items-center justify-center"
+              >
+                Go to Dashboard
+              </Link>
+            )}
           </div>
         </div>
       </section>

@@ -19,13 +19,13 @@ const lawyerService = {
     if (filters.location) queryParams.append('location', filters.location);
     if (filters.minRating) queryParams.append('min_rating', filters.minRating);
     if (filters.searchTerm) queryParams.append('search', filters.searchTerm);
-    
-    const response = await api.get(`/api/lawyers?${queryParams.toString()}`);
+
+    const response = await api.get(`/api/marketplace/lawyers?${queryParams.toString()}`);
     return response.data.lawyers || [];
   },
 
   getLawyerById: async (lawyerId) => {
-    const response = await api.get(`/api/lawyers/${lawyerId}`);
+    const response = await api.get(`/api/marketplace/lawyers/${lawyerId}`);
     return response.data;
   },
 
@@ -58,8 +58,22 @@ const lawyerService = {
 
   // Booking & Consultations
   bookConsultation: async (lawyerId, bookingData) => {
-    const response = await api.post(`/api/lawyers/${lawyerId}/book`, bookingData);
+    // Map frontend data to backend expectations
+    const payload = {
+      advocate_id: lawyerId,
+      date: bookingData.date,
+      time_slot: bookingData.time,
+      service_type: bookingData.service_type || 'consultation',
+      notes: bookingData.notes,
+      amount: 3000 // Default or fetch from lawyer
+    };
+    const response = await api.post('/api/documents/consultations/book', payload);
     return response.data;
+  },
+
+  getConsultations: async () => {
+    const response = await api.get('/api/documents/consultations');
+    return response.data.consultations || [];
   }
 };
 

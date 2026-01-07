@@ -4,7 +4,7 @@ import ProtectedRoute from '../../components/ProtectedRoute';
 import AdminLayout from '../../components/layout/AdminLayout';
 import AdminDashboard from './AdminDashboard';
 import UserManagement from './UserManagement';
-import DisputeResolution from './DisputeResolution';
+import DisputeResolutionCenter from './DisputeResolutionCenter';
 import PendingApprovals from './PendingApprovals';
 import SystemLogs from './SystemLogs';
 import NotificationCenter from '../../components/layout/NotificationCenter';
@@ -18,7 +18,7 @@ export default function AdminRoutes() {
         <Routes>
           <Route path="/" element={<AdminDashboard />} />
           <Route path="/users" element={<UserManagement />} />
-          <Route path="/disputes" element={<DisputeResolution />} />
+          <Route path="/disputes" element={<DisputeResolutionCenter />} />
           <Route path="/lawyer-verification" element={<PendingApprovals />} />
           <Route path="/client-verification" element={<ClientVerification />} />
           <Route path="/templates" element={<TemplateManagement />} />

@@ -40,9 +40,9 @@ const ClientVerificationPending = () => {
               <div className="ml-3">
                 <h3 className="text-sm font-medium text-blue-800">Verification in Progress</h3>
                 <div className="mt-2 text-sm text-blue-700">
-                  <p>To ensure the integrity of legal services on Haki Yetu, we manually verify all client identities.</p>
+                  <p>Once admin approves your signup details you will be notified and be able to access lawyer services.</p>
                   <div className="mt-3 bg-blue-100 rounded-md p-2 w-fit">
-                    <span className="font-semibold text-blue-900">Estimated Time: 24-48 Hours</span>
+                    <span className="font-semibold text-blue-900">Estimated Time: 2-24 Hours</span>
                   </div>
                 </div>
               </div>
@@ -50,8 +50,8 @@ const ClientVerificationPending = () => {
           </div>
 
           <div className="mt-6 border-t border-gray-200 pt-6 flex justify-between items-center">
-             <button onClick={() => navigate('/')} className="text-sm text-blue-600 hover:text-blue-500 font-medium">Return to Homepage</button>
-             <span className="text-sm text-gray-500">Check your email for updates</span>
+            <button onClick={() => navigate('/')} className="text-sm text-blue-600 hover:text-blue-500 font-medium">Return to Homepage</button>
+            <span className="text-sm text-gray-500">Check your email for updates</span>
           </div>
         </div>
       </div>

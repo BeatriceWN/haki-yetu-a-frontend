@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Send, Paperclip, Phone, Video, MessageCircle } from 'lucide-react';
 import { io } from 'socket.io-client';
 import { useAuth } from '../../../context/AuthContext';
+import chatService from '../../../services/chat.service';
 
-const ChatWindow = ({ orderId, userId }) => {
+const ChatWindow = ({ selectedConversation }) => {
   const { user } = useAuth();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
@@ -19,7 +20,33 @@ const ChatWindow = ({ orderId, userId }) => {
     scrollToBottom();
   }, [messages]);
 
+  // Load initial messages via API
   useEffect(() => {
+    if (selectedConversation && selectedConversation.participant) {
+      setLoading(true);
+      setMessages([]);
+      // Use partner_id to fetch chat history
+      const partnerId = selectedConversation.participant.id;
+      chatService.getConversationMessages(partnerId)
+        .then(msgs => {
+          // Map to UI format
+          const formatted = (msgs || []).map(m => ({
+            id: m.id,
+            content: m.message || m.content,
+            senderId: m.sender_id,
+            timestamp: m.sent_at || m.created_at,
+            isMine: String(m.sender_id) === String(user?.id)
+          }));
+          setMessages(formatted);
+        })
+        .catch(err => console.error("Error loading messages", err))
+        .finally(() => setLoading(false));
+    }
+  }, [selectedConversation, user?.id]);
+
+  useEffect(() => {
+    if (!selectedConversation) return;
+
     // Initialize socket connection
     const token = localStorage.getItem('token');
     const socketConnection = io('http://localhost:5000', {
@@ -28,14 +55,19 @@ const ChatWindow = ({ orderId, userId }) => {
 
     socketConnection.on('connect', () => {
       console.log('Connected to chat server');
-      // Join the order-specific room
-      socketConnection.emit('join', { orderId, userId });
+      // Join chat room with partner
+      socketConnection.emit('join_chat', {
+        partner_id: selectedConversation.participant.id
+      });
     });
 
     socketConnection.on('receive_message', (message) => {
       setMessages(prev => [...prev, {
-        ...message,
-        isMine: message.senderId === userId
+        id: message.id,
+        content: message.message || message.content,
+        senderId: message.sender_id,
+        timestamp: message.created_at,
+        isMine: message.sender_id === user?.id
       }]);
     });
 
@@ -48,34 +80,32 @@ const ChatWindow = ({ orderId, userId }) => {
     return () => {
       socketConnection.disconnect();
     };
-  }, [orderId, userId]);
+  }, [selectedConversation, user?.id]);
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
-    if (!newMessage.trim() || !socket) return;
+    if (!newMessage.trim() || !socket || !selectedConversation) return;
+
+    const recipientId = selectedConversation.participant.id;
+    const content = newMessage.trim();
 
     const messageData = {
-      content: newMessage.trim(),
-      orderId,
-      senderId: userId,
-      timestamp: new Date()
+      content,
+      recipient_id: recipientId,
+      message: content // duplicative but safe
     };
 
     try {
-      // Emit message via socket
+      // Emit message via socket (which also saves to DB)
       socket.emit('send_message', messageData);
 
-      // Optimistically add message to UI
-      const newMsg = {
-        id: Date.now(),
-        content: newMessage.trim(),
-        senderId: userId,
-        senderName: user?.first_name + ' ' + user?.last_name,
-        timestamp: new Date(),
-        isMine: true
-      };
+      // Optimistically add message to UI (Socket usually echoes back receive_message, but for speed we can add pending)
+      // Actually, we rely on the socket 'receive_message' or 'message_sent' ack.
+      // But standard practice: add immediately.
+      // However, if we add immediately AND listen to receive_message, we might duplicate if not checking IDs.
+      // The socket event 'receive_message' is broadcast to the room, including sender.
+      // So we can just wait for that. Or filter duplicates.
 
-      setMessages(prev => [...prev, newMsg]);
       setNewMessage('');
     } catch (error) {
       console.error('Error sending message:', error);
@@ -83,20 +113,17 @@ const ChatWindow = ({ orderId, userId }) => {
   };
 
   const formatTime = (date) => {
+    if (!date) return '';
     return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
-  const getInitials = (name) => {
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  };
-
-  if (!orderId) {
+  if (!selectedConversation) {
     return (
       <div className="flex-1 bg-gray-50 flex items-center justify-center">
         <div className="text-center text-gray-500">
           <MessageCircle className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <h3 className="text-lg font-medium mb-2">Select an order</h3>
-          <p>Choose an order to start chatting</p>
+          <h3 className="text-lg font-medium mb-2">Select a conversation</h3>
+          <p>Choose a contact to start chatting</p>
         </div>
       </div>
     );
@@ -108,15 +135,19 @@ const ChatWindow = ({ orderId, userId }) => {
       <div className="bg-white border-b border-gray-200 p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center">
-              <span className="text-sm font-medium">C</span>
+            <div className="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center overflow-hidden">
+              {selectedConversation.participant.avatar ? (
+                <img src={selectedConversation.participant.avatar} alt="avatar" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-sm font-medium">{selectedConversation.participant.name[0]}</span>
+              )}
             </div>
             <div>
               <h3 className="font-medium text-gray-900">
-                Order #{orderId}
+                {selectedConversation.participant.name}
               </h3>
               <p className="text-sm text-gray-500">
-                Legal Consultation
+                {selectedConversation.participant.role}
               </p>
             </div>
           </div>
@@ -136,26 +167,24 @@ const ChatWindow = ({ orderId, userId }) => {
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         ) : (
-          messages.map((message) => (
+          messages.map((message, index) => (
             <div
-              key={message.id}
+              key={message.id || index}
               className={`flex ${message.isMine ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                  message.isMine
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-white border border-gray-200 text-gray-900'
-                }`}
+                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${message.isMine
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white border border-gray-200 text-gray-900'
+                  }`}
               >
                 <p className="text-sm">{message.content}</p>
                 <p
-                  className={`text-xs mt-1 ${
-                    message.isMine ? 'text-blue-100' : 'text-gray-500'
-                  }`}
+                  className={`text-xs mt-1 ${message.isMine ? 'text-blue-100' : 'text-gray-500'
+                    }`}
                 >
                   {formatTime(message.timestamp)}
                 </p>

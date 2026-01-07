@@ -5,43 +5,7 @@ import { Shield, Users, Lock, CheckCircle, Award, Heart, Target, Scale, Twitter,
 const AboutPage = () => {
   return (
     <div className="min-h-screen bg-[#F9FAFB] font-sans">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo - Left */}
-            <div className="flex items-center">
-              <Link to="/" className="text-2xl font-bold text-[#1E40AF]">
-                Haki Yetu
-              </Link>
-            </div>
 
-            {/* Navigation - Center */}
-            <nav className="hidden md:flex items-center space-x-8">
-              <a href="#services" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Services</a>
-              <a href="#advocates" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Advocates</a>
-              <Link to="/about" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">About</Link>
-              <a href="#pricing" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Pricing</a>
-            </nav>
-
-            {/* Actions - Right */}
-            <div className="flex items-center space-x-4">
-              <Link
-                to="/login"
-                className="text-gray-700 hover:text-[#1E40AF] font-medium transition"
-              >
-                Login
-              </Link>
-              <Link
-                to="/register"
-                className="bg-[#1E40AF] text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-800 transition"
-              >
-                Get Started
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
 
       {/* Hero Section */}
       <section className="bg-[#1E40AF] text-white py-20 px-6">

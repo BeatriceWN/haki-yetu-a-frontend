@@ -1,17 +1,39 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Users, FileText, DollarSign, Activity,
   Search, Bell, Check, X, ArrowUpRight
 } from 'lucide-react';
+import adminService from '../../services/adminService';
 
 const Dashboard = () => {
+  const navigate = useNavigate();
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const data = await adminService.getDashboardStats();
+        setStats(data);
+      } catch (error) {
+        console.error("Failed to fetch dashboard stats", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
+  const openDisputes = stats?.open_disputes_count || 0;
+
   return (
     <div className="space-y-6">
       {/* Header Section */}
       <div className="flex justify-between items-end">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
-          <p className="text-gray-500 mt-1">Activity summary for October 24, 2023</p>
+          <p className="text-gray-500 mt-1">Activity summary for {new Date().toLocaleDateString()}</p>
         </div>
         <div className="flex space-x-3">
           <button className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 bg-white hover:bg-gray-50 font-medium text-sm">
@@ -24,29 +46,34 @@ const Dashboard = () => {
       </div>
 
       {/* Alert Banner */}
-      <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 flex items-center justify-between">
-        <div className="flex items-center space-x-4">
-          <div className="w-2 h-2 rounded-full bg-orange-500 shrink-0"></div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <span className="font-bold text-gray-800">New Disputes Attention Required</span>
-              <span className="bg-orange-200 text-orange-800 text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-wide">Action Needed</span>
+      {openDisputes > 0 && (
+        <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <div className="w-2 h-2 rounded-full bg-orange-500 shrink-0"></div>
+            <div>
+              <div className="flex items-center space-x-2">
+                <span className="font-bold text-gray-800">New Disputes Attention Required</span>
+                <span className="bg-orange-200 text-orange-800 text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-wide">Action Needed</span>
+              </div>
+              <p className="text-sm text-gray-600 mt-1">{openDisputes} new disputes have been submitted and are awaiting resolution.</p>
             </div>
-            <p className="text-sm text-gray-600 mt-1">3 new disputes have been submitted and are awaiting resolution.</p>
           </div>
+          <button
+            onClick={() => navigate('/admin/disputes')}
+            className="bg-orange-500 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-orange-600 shadow-sm whitespace-nowrap"
+          >
+            Resolve Disputes
+          </button>
         </div>
-        <button className="bg-orange-500 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-orange-600 shadow-sm whitespace-nowrap">
-          Resolve Disputes
-        </button>
-      </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: 'Total Active Clients', val: '1,450', change: '+12%', color: 'blue', icon: <Users className="w-5 h-5"/> },
-          { label: 'Verified Advocates', val: '320', change: '+5%', color: 'purple', icon: <Check className="w-5 h-5"/> },
-          { label: 'Monthly Revenue', val: 'KES 450k', change: '+8%', color: 'green', icon: <DollarSign className="w-5 h-5"/> },
-          { label: 'Services Today', val: '28', change: '+2%', color: 'yellow', icon: <Activity className="w-5 h-5"/> },
+          { label: 'Total Active Clients', val: '1,450', change: '+12%', color: 'blue', icon: <Users className="w-5 h-5" /> },
+          { label: 'Verified Advocates', val: '320', change: '+5%', color: 'purple', icon: <Check className="w-5 h-5" /> },
+          { label: 'Monthly Revenue', val: 'KES 450k', change: '+8%', color: 'green', icon: <DollarSign className="w-5 h-5" /> },
+          { label: 'Services Today', val: '28', change: '+2%', color: 'yellow', icon: <Activity className="w-5 h-5" /> },
         ].map((stat, idx) => (
           <div key={idx} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between h-32">
             <div className="flex justify-between items-start">
@@ -70,10 +97,10 @@ const Dashboard = () => {
           <h3 className="font-bold text-gray-800 mb-6">Platform Usage Trends</h3>
           <div className="flex-1 flex items-center justify-center bg-gray-50 rounded-lg border border-dashed border-gray-200 relative overflow-hidden group">
             <div className="absolute inset-0 flex items-center justify-center text-gray-400 group-hover:scale-105 transition-transform duration-500">
-               {/* Simplified CSS-only chart representation for placeholder */}
-               <svg viewBox="0 0 500 150" className="w-full h-full opacity-50 stroke-blue-500 fill-none stroke-2">
-                 <path d="M0,150 C100,100 200,150 250,50 C300,-50 400,100 500,80" />
-               </svg>
+              {/* Simplified CSS-only chart representation for placeholder */}
+              <svg viewBox="0 0 500 150" className="w-full h-full opacity-50 stroke-blue-500 fill-none stroke-2">
+                <path d="M0,150 C100,100 200,150 250,50 C300,-50 400,100 500,80" />
+              </svg>
             </div>
             <span className="relative z-10 text-sm font-medium text-gray-500">[Line Chart Visualization Component]</span>
             <div className="absolute bottom-4 right-4 text-xs text-gray-400">Last 30 Days</div>

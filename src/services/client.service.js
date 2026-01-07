@@ -49,6 +49,44 @@ const clientService = {
   getLawyerReviews: async (lawyerId) => {
     const response = await api.get(`/api/lawyer/${lawyerId}/reviews`);
     return response.data.reviews || [];
+  },
+
+  /**
+   * Creates a new dispute for an order.
+   * @param {FormData} formData - Contains order_id, category, description, evidence (file)
+   */
+  createDispute: async (formData) => {
+    const response = await api.post('/api/client/disputes', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  /**
+   * Fetches all disputes filed by the client.
+   */
+  getMyDisputes: async () => {
+    const response = await api.get('/api/client/disputes/mine');
+    return response.data;
+  },
+
+  /**
+   * Cancel a consultation booking.
+   * @param {number} consultationId - The ID of the consultation to cancel
+   */
+  cancelConsultation: async (consultationId) => {
+    const response = await api.post(`/api/documents/consultations/${consultationId}/cancel`);
+    return response.data;
+  },
+
+  /**
+   * Fetches all consultations for the logged-in client.
+   */
+  getConsultations: async () => {
+    const response = await api.get('/api/documents/consultations');
+    return response.data.consultations || [];
   }
 };
 

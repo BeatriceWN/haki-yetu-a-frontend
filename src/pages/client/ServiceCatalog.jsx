@@ -5,13 +5,13 @@ import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import SkeletonLoader from '../../components/common/SkeletonLoader';
 import BackButton from '../../components/common/BackButton';
-import { 
-  Search, 
-  Briefcase, 
-  Scale, 
-  Building2, 
-  Home, 
-  Users, 
+import {
+  Search,
+  Briefcase,
+  Scale,
+  Building2,
+  Home,
+  Users,
   FileText,
   CheckCircle,
   ArrowRight,
@@ -115,12 +115,12 @@ const ServiceCatalog = () => {
   ];
 
   // Filter services based on category and search
-  const notarizationServices = services.filter(s => 
+  const notarizationServices = services.filter(s =>
     (!selectedCategory || selectedCategory === 'all' || s.category === 'notarization') &&
     (s.title?.toLowerCase().includes(searchTerm.toLowerCase()) || !searchTerm)
   );
 
-  const businessServices = services.filter(s => 
+  const businessServices = services.filter(s =>
     (!selectedCategory || selectedCategory === 'all' || s.category === 'business') &&
     (s.title?.toLowerCase().includes(searchTerm.toLowerCase()) || !searchTerm)
   );
@@ -150,8 +150,8 @@ const ServiceCatalog = () => {
   ];
 
   const handlePriceRangeChange = (rangeId) => {
-    setSelectedPriceRange(prev => 
-      prev.includes(rangeId) 
+    setSelectedPriceRange(prev =>
+      prev.includes(rangeId)
         ? prev.filter(id => id !== rangeId)
         : [...prev, rangeId]
     );
@@ -177,44 +177,7 @@ const ServiceCatalog = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Navigation Bar */}
-      <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-2">
-              <div className="bg-blue-600 p-1.5 rounded">
-                <Scale className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-xl font-bold text-gray-900">Haki Yetu</span>
-            </div>
-            <div className="flex items-center gap-6">
-              <a href="/" className="text-gray-600 hover:text-gray-900">Home</a>
-              <a href="/service-catalog" className="text-blue-600 font-medium">Service Catalog</a>
-              <a href="/advocates" className="text-gray-600 hover:text-gray-900">Advocates</a>
-              <a href="/about" className="text-gray-600 hover:text-gray-900">About Us</a>
-              {user ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-gray-700">Log In</span>
-                  <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
-                    Sign Up
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <button onClick={() => navigate('/login')} className="text-gray-700 hover:text-gray-900">
-                    Log In
-                  </button>
-                  <button 
-                    onClick={() => navigate('/register')}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
-                  >
-                    Sign Up
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </nav>
+
 
       {/* Back Button */}
       <div className="bg-white py-4 px-4 border-b border-gray-200">
@@ -232,7 +195,7 @@ const ServiceCatalog = () => {
           <p className="text-gray-300 mb-8 text-lg">
             Browse our comprehensive catalog of legal services fulfilled by verified Kenyan Advocates. Fast, secure, and transparent.
           </p>
-          
+
           {/* Search Bar */}
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center bg-white rounded-lg shadow-lg overflow-hidden">
@@ -261,7 +224,7 @@ const ServiceCatalog = () => {
           <aside className="w-64 flex-shrink-0">
             <div className="bg-white rounded-lg border border-gray-200 p-6 sticky top-24">
               <h3 className="font-bold text-gray-900 mb-4">Filters</h3>
-              
+
               {/* Categories */}
               <div className="mb-6">
                 <h4 className="text-sm font-semibold text-gray-500 mb-3 uppercase">Categories</h4>
@@ -272,11 +235,10 @@ const ServiceCatalog = () => {
                       <button
                         key={category.id}
                         onClick={() => setSelectedCategory(category.id)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition ${
-                          selectedCategory === category.id
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition ${selectedCategory === category.id
                             ? 'bg-blue-50 text-blue-600'
                             : 'text-gray-700 hover:bg-gray-50'
-                        }`}
+                          }`}
                       >
                         <Icon className="w-4 h-4" />
                         <span className="text-sm">{category.label}</span>
@@ -332,11 +294,10 @@ const ServiceCatalog = () => {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition ${
-                        activeTab === tab.id
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition ${activeTab === tab.id
                           ? 'bg-gray-100 text-gray-900 font-medium'
                           : 'text-gray-600 hover:bg-gray-50'
-                      }`}
+                        }`}
                     >
                       <Icon className="w-4 h-4" />
                       <span className="text-sm">{tab.label}</span>
@@ -451,51 +412,51 @@ const ServiceCatalog = () => {
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {notarizationServices.map(service => (
-                  <div key={service.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition group">
-                    <div className="relative h-48 overflow-hidden">
-                      <img 
-                        src={service.image} 
-                        alt={service.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                      />
-                      <div className="absolute top-3 right-3">
-                        {service.verified && (
-                          <div className="bg-green-500 text-white px-2 py-1 rounded-full flex items-center gap-1 text-xs font-medium">
-                            <CheckCircle className="w-3 h-3" />
-                            Verified
-                          </div>
-                        )}
-                      </div>
-                      <div className="absolute top-3 left-3">
-                        <span className="bg-white/90 text-gray-800 px-2 py-1 rounded text-xs font-medium">
-                          {service.category}
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <div className="p-5">
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">{service.title || 'Service'}</h3>
-                      <p className="text-sm text-gray-600 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
-                      
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <div className="text-2xl font-bold text-gray-900">
-                            {service.price > 0 ? `KES ${service.price.toLocaleString()}` : 'Request Quote'}
-                          </div>
+                    <div key={service.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition group">
+                      <div className="relative h-48 overflow-hidden">
+                        <img
+                          src={service.image}
+                          alt={service.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                        />
+                        <div className="absolute top-3 right-3">
+                          {service.verified && (
+                            <div className="bg-green-500 text-white px-2 py-1 rounded-full flex items-center gap-1 text-xs font-medium">
+                              <CheckCircle className="w-3 h-3" />
+                              Verified
+                            </div>
+                          )}
+                        </div>
+                        <div className="absolute top-3 left-3">
+                          <span className="bg-white/90 text-gray-800 px-2 py-1 rounded text-xs font-medium">
+                            {service.category}
+                          </span>
                         </div>
                       </div>
-                      
-                      <button
-                        onClick={() => handleBookService(service)}
-                        className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2"
-                      >
-                        Book Now
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
+
+                      <div className="p-5">
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">{service.title || 'Service'}</h3>
+                        <p className="text-sm text-gray-600 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
+
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <div className="text-2xl font-bold text-gray-900">
+                              {service.price > 0 ? `KES ${service.price.toLocaleString()}` : 'Request Quote'}
+                            </div>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => handleBookService(service)}
+                          className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2"
+                        >
+                          Book Now
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -521,54 +482,54 @@ const ServiceCatalog = () => {
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {businessServices.map(service => (
-                  <div key={service.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition group">
-                    <div className="relative h-48 overflow-hidden">
-                      <img 
-                        src={service.image} 
-                        alt={service.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                      />
-                      <div className="absolute top-3 right-3">
-                        {service.verified && (
-                          <div className="bg-green-500 text-white px-2 py-1 rounded-full flex items-center gap-1 text-xs font-medium">
-                            <CheckCircle className="w-3 h-3" />
-                            Verified
-                          </div>
-                        )}
-                      </div>
-                      <div className="absolute top-3 left-3">
-                        <span className="bg-white/90 text-gray-800 px-2 py-1 rounded text-xs font-medium">
-                          {service.category}
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <div className="p-5">
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">{service.title || 'Service'}</h3>
-                      <p className="text-sm text-gray-600 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
-                      
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <div className="text-2xl font-bold text-gray-900">
-                            {service.price > 0 ? `KES ${service.price.toLocaleString()}` : 'Request Quote'}
-                          </div>
-                          {service.price === 0 && (
-                            <div className="text-xs text-gray-500">Contact for pricing</div>
+                    <div key={service.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition group">
+                      <div className="relative h-48 overflow-hidden">
+                        <img
+                          src={service.image}
+                          alt={service.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                        />
+                        <div className="absolute top-3 right-3">
+                          {service.verified && (
+                            <div className="bg-green-500 text-white px-2 py-1 rounded-full flex items-center gap-1 text-xs font-medium">
+                              <CheckCircle className="w-3 h-3" />
+                              Verified
+                            </div>
                           )}
                         </div>
+                        <div className="absolute top-3 left-3">
+                          <span className="bg-white/90 text-gray-800 px-2 py-1 rounded text-xs font-medium">
+                            {service.category}
+                          </span>
+                        </div>
                       </div>
-                      
-                      <button
-                        onClick={() => handleBookService(service)}
-                        className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2"
-                      >
-                        Book Now
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
+
+                      <div className="p-5">
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">{service.title || 'Service'}</h3>
+                        <p className="text-sm text-gray-600 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
+
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <div className="text-2xl font-bold text-gray-900">
+                              {service.price > 0 ? `KES ${service.price.toLocaleString()}` : 'Request Quote'}
+                            </div>
+                            {service.price === 0 && (
+                              <div className="text-xs text-gray-500">Contact for pricing</div>
+                            )}
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => handleBookService(service)}
+                          className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2"
+                        >
+                          Book Now
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -602,7 +563,7 @@ const ServiceCatalog = () => {
                 Democratizing access to justice in Kenya through technology
               </p>
             </div>
-            
+
             <div>
               <h4 className="font-semibold text-gray-900 mb-4">Services</h4>
               <ul className="space-y-2 text-sm text-gray-600">
@@ -612,7 +573,7 @@ const ServiceCatalog = () => {
                 <li><a href="#" className="hover:text-gray-900">Wills & Probate</a></li>
               </ul>
             </div>
-            
+
             <div>
               <h4 className="font-semibold text-gray-900 mb-4">Company</h4>
               <ul className="space-y-2 text-sm text-gray-600">
@@ -622,7 +583,7 @@ const ServiceCatalog = () => {
                 <li><a href="#" className="hover:text-gray-900">Contact</a></li>
               </ul>
             </div>
-            
+
             <div>
               <h4 className="font-semibold text-gray-900 mb-4">Legal</h4>
               <ul className="space-y-2 text-sm text-gray-600">
@@ -632,7 +593,7 @@ const ServiceCatalog = () => {
               </ul>
             </div>
           </div>
-          
+
           <div className="mt-8 pt-8 border-t border-gray-200 flex items-center justify-between">
             <p className="text-sm text-gray-600">© 2024 Haki Yetu. All rights reserved. Powered by KCBInnovations</p>
             <div className="flex items-center gap-2">

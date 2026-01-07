@@ -68,8 +68,9 @@ const ChatSidebar = ({ onSelectConversation, selectedConversationId }) => {
     conversation.serviceName.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const formatTime = (date) => {
+  const formatTime = (dateInput) => {
     const now = new Date();
+    const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
     const diffInHours = (now - date) / (1000 * 60 * 60);
 
     if (diffInHours < 1) {
@@ -133,9 +134,8 @@ const ChatSidebar = ({ onSelectConversation, selectedConversationId }) => {
             <div
               key={conversation.id}
               onClick={() => onSelectConversation(conversation)}
-              className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${
-                selectedConversationId === conversation.id ? 'bg-primary/5 border-r-2 border-r-primary' : ''
-              }`}
+              className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${selectedConversationId === conversation.id ? 'bg-primary/5 border-r-2 border-r-primary' : ''
+                }`}
             >
               <div className="flex items-start space-x-3">
                 {/* Avatar */}

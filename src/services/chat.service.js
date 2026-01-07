@@ -6,18 +6,18 @@ const chatService = {
   getConversations: async () => {
     try {
       const response = await api.get('/api/chat/conversations');
-      return response.data;
+      return response.data?.conversations || [];
     } catch (error) {
       console.error('Error fetching conversations:', error);
       throw error;
     }
   },
 
-  // Get messages for a specific conversation
-  getConversationMessages: async (conversationId) => {
+  // Get messages for a specific conversation (by partner ID)
+  getConversationMessages: async (partnerId) => {
     try {
-      const response = await api.get(`/api/chat/conversations/${conversationId}/messages`);
-      return response.data;
+      const response = await api.get(`/chat/history/${partnerId}`);
+      return response.data?.messages || [];
     } catch (error) {
       console.error('Error fetching conversation messages:', error);
       throw error;

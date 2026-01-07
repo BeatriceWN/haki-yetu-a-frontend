@@ -30,9 +30,17 @@ const Login = () => {
       const user = await login(formData.email, formData.password);
 
       // Navigation logic for ACTIVE users only
+      // Navigation logic for ACTIVE users only
       if (user.role === 'admin') navigate('/admin');
       else if (user.role === 'lawyer') navigate('/lawyer/dashboard');
-      else navigate('/client/dashboard');
+      else {
+        // Client logic
+        if (user.verification_status === 'verified') {
+          navigate('/client/dashboard');
+        } else {
+          navigate('/client/verification-pending');
+        }
+      }
 
     } catch (err) {
       // --- NEW LOGIC: HANDLE PENDING POPUP ---
@@ -55,14 +63,14 @@ const Login = () => {
   return (
     // Changed grid-cols-2 to grid-cols-4 for a 25/75 split
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white font-sans">
-      
+
       {/* --- LEFT COLUMN: BRANDING (Now takes 1/4 of width) --- */}
       <div className="hidden lg:relative lg:flex lg:col-span-1 flex-col justify-between bg-slate-900 text-white p-8 overflow-hidden">
         {/* Background Overlay */}
         <div className="absolute inset-0 z-0">
-          <img 
-            src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" 
-            alt="Law Library" 
+          <img
+            src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"
+            alt="Law Library"
             className="w-full h-full object-cover opacity-20"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-slate-900/40"></div>
@@ -74,7 +82,7 @@ const Login = () => {
             <Shield className="text-blue-500 w-6 h-6" />
             <span className="text-xl font-bold tracking-tight">Haki Yetu</span>
           </div>
-          
+
           <h1 className="text-3xl font-bold leading-tight mb-4">
             Welcome Back.
           </h1>
@@ -85,21 +93,21 @@ const Login = () => {
 
         {/* Security Badges */}
         <div className="relative z-10 mt-12 flex flex-col gap-3 text-xs text-slate-400">
-           <div className="flex items-center gap-2">
-             <CheckCircle size={14} className="text-green-500" />
-             <span>Secure Login</span>
-           </div>
-           <div className="flex items-center gap-2">
-             <CheckCircle size={14} className="text-green-500" />
-             <span>256-bit Encryption</span>
-           </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle size={14} className="text-green-500" />
+            <span>Secure Login</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle size={14} className="text-green-500" />
+            <span>256-bit Encryption</span>
+          </div>
         </div>
       </div>
 
       {/* --- RIGHT COLUMN: FORM (Now takes 3/4 of width) --- */}
       <div className="lg:col-span-3 flex items-center justify-center p-8 sm:p-12 lg:p-16 bg-white">
         <div className="w-full max-w-md space-y-8">
-          
+
           {/* --- NOTIFICATION POP-UP --- */}
           {notification && (
             <div className="mb-6 bg-blue-50 border-l-4 border-blue-500 p-4 rounded shadow-sm relative">

@@ -162,49 +162,49 @@ const LawyerRegistrationForm = () => {
 
       console.log("Submitting Payload:", lawyerProfileData);
 
-        if (user) {
-          // --- SCENARIO A: User is already logged in (The Fix) ---
-          // We do NOT call register(). We call the endpoint to create/update the profile.
-          console.log("Submitting lawyer profile for existing user...");
+      if (user) {
+        // --- SCENARIO A: User is already logged in (The Fix) ---
+        // We do NOT call register(). We call the endpoint to create/update the profile.
+        console.log("Submitting lawyer profile for existing user...");
 
-          // Note: Ensure this endpoint matches your backend route in app/lawyer/routes.py
-          // Commonly: /api/lawyer/profile or /api/lawyer/onboarding
-          await api.post('/lawyer/profile', lawyerProfileData);
+        // Note: Ensure this endpoint matches your backend route in app/lawyer/routes.py
+        // Commonly: /api/lawyer/profile or /api/lawyer/onboarding
+        await api.post('/api/lawyer/profile', lawyerProfileData);
 
-          toast.success("Profile submitted for verification!");
-          navigate('/verification-pending'); // Send them to verification pending page
+        toast.success("Profile submitted for verification!");
+        navigate('/verification-pending'); // Send them to verification pending page
 
+      } else {
+        // --- SCENARIO B: Brand new user (Fallback) ---
+        // This runs if they somehow accessed this form without logging in first
+        const registrationData = {
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+          role: 'lawyer', // Changed from 'advocate' to match your system
+          phone: formData.phone,
+          lawyer_profile: lawyerProfileData
+        };
+
+        const result = await register(registrationData);
+
+        if (!result.success) {
+          throw new Error(result.error || "Registration failed");
         } else {
-          // --- SCENARIO B: Brand new user (Fallback) ---
-          // This runs if they somehow accessed this form without logging in first
-          const registrationData = {
-            name: formData.name,
-            email: formData.email,
-            password: formData.password,
-            role: 'lawyer', // Changed from 'advocate' to match your system
-            phone: formData.phone,
-            lawyer_profile: lawyerProfileData
-          };
-
-          const result = await register(registrationData);
-
-          if (!result.success) {
-            throw new Error(result.error || "Registration failed");
-          } else {
-            toast.success('Registration successful!');
-            navigate('/verification-pending');
-          }
+          toast.success('Registration successful!');
+          navigate('/verification-pending');
         }
-
-      } catch (err) {
-        console.error('Profile submission error:', err);
-        console.error('Error response data:', err.response?.data);
-        const msg = err.response?.data?.message || err.response?.data?.error || err.message || 'Submission failed';
-        setError(msg);
-        toast.error(msg);
-      } finally {
-        setLoading(false);
       }
+
+    } catch (err) {
+      console.error('Profile submission error:', err);
+      console.error('Error response data:', err.response?.data);
+      const msg = err.response?.data?.message || err.response?.data?.error || err.message || 'Submission failed';
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const renderStepIndicator = () => (
@@ -212,19 +212,17 @@ const LawyerRegistrationForm = () => {
       {[1, 2, 3].map((step) => (
         <div key={step} className="flex items-center">
           <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-              step <= currentStep
+            className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step <= currentStep
                 ? 'bg-blue-600 text-white' // Updated color to match theme
                 : 'bg-gray-200 text-gray-600'
-            }`}
+              }`}
           >
             {step}
           </div>
           {step < 3 && (
             <div
-              className={`w-12 h-1 mx-2 ${
-                step < currentStep ? 'bg-blue-600' : 'bg-gray-200'
-              }`}
+              className={`w-12 h-1 mx-2 ${step < currentStep ? 'bg-blue-600' : 'bg-gray-200'
+                }`}
             />
           )}
         </div>

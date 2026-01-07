@@ -1,14 +1,13 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Gavel, Users, FileText, Settings, LogOut, Bell, Search } from 'lucide-react';
+import { LayoutDashboard, Gavel, Users, FileText, Settings, LogOut, Bell, Search, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 const SidebarItem = ({ icon: Icon, label, active, onClick }) => (
   <div
     onClick={onClick}
-    className={`flex items-center space-x-3 px-6 py-3 cursor-pointer transition-colors ${
-      active ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600' : 'text-gray-500 hover:bg-gray-50'
-    }`}
+    className={`flex items-center space-x-3 px-6 py-3 cursor-pointer transition-colors ${active ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600' : 'text-gray-500 hover:bg-gray-50'
+      }`}
   >
     <Icon size={20} />
     <span className="font-medium">{label}</span>
@@ -22,6 +21,7 @@ export default function AdminLayout({ children }) {
 
   const menuItems = [
     { label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+    { label: 'Dispute Resolution', path: '/admin/disputes', icon: AlertTriangle },
     { label: 'Template Management', path: '/admin/templates', icon: FileText },
     { label: 'Client Verification', path: '/admin/client-verification', icon: Users },
     { label: 'Lawyer Verification', path: '/admin/lawyer-verification', icon: Gavel },

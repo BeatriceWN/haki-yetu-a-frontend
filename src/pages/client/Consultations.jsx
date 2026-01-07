@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Video, Calendar, Clock, User, MapPin, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { Video, Calendar, Clock, User, MapPin, CheckCircle, XCircle, AlertCircle, Trash2 } from 'lucide-react';
 import api from '../../services/api';
+import clientService from '../../services/client.service';
 import BackButton from '../../components/common/BackButton';
+import { toast } from 'react-hot-toast';
 
 const Consultations = () => {
   const navigate = useNavigate();
@@ -11,6 +13,7 @@ const Consultations = () => {
   const [consultations, setConsultations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all'); // all, upcoming, past
+  const [cancelling, setCancelling] = useState(null); // Track which booking is being cancelled
 
   useEffect(() => {
     fetchConsultations();
@@ -19,56 +22,47 @@ const Consultations = () => {
   const fetchConsultations = async () => {
     try {
       setLoading(true);
-      // Mock data for now - replace with actual API call
-      const mockConsultations = [
-        {
-          id: 1,
-          advocateName: 'Adv. Sarah Mwangi',
-          advocateImage: 'https://ui-avatars.com/api/?name=Sarah+Mwangi&background=1E40AF&color=fff',
-          service: 'Property Dispute Consultation',
-          date: '2026-03-02',
-          time: '14:00',
-          duration: '30 minutes',
-          status: 'upcoming',
-          meetingLink: '/chat?consultation=1',
-          location: 'Video Call',
-          amount: 5000,
-          notes: 'Property boundary dispute with neighbor'
-        },
-        {
-          id: 2,
-          advocateName: 'Adv. David Kiprop',
-          advocateImage: 'https://ui-avatars.com/api/?name=David+Kiprop&background=1E40AF&color=fff',
-          service: 'Business Contract Review',
-          date: '2026-02-28',
-          time: '10:00',
-          duration: '45 minutes',
-          status: 'completed',
-          meetingLink: null,
-          location: 'Video Call',
-          amount: 4500,
-          notes: 'Partnership agreement review'
-        },
-        {
-          id: 3,
-          advocateName: 'Adv. Grace Wanjiku',
-          advocateImage: 'https://ui-avatars.com/api/?name=Grace+Wanjiku&background=1E40AF&color=fff',
-          service: 'Family Law Consultation',
-          date: '2026-03-05',
-          time: '16:00',
-          duration: '60 minutes',
-          status: 'upcoming',
-          meetingLink: '/chat?consultation=3',
-          location: 'Video Call',
-          amount: 4000,
-          notes: 'Child custody arrangement discussion'
-        }
-      ];
-      setConsultations(mockConsultations);
+      const data = await clientService.getConsultations();
+      // Map API response to component format
+      const mappedConsultations = data.map(c => ({
+        id: c.id,
+        advocateName: c.lawyer_name || 'Lawyer',
+        advocateImage: `https://ui-avatars.com/api/?name=${encodeURIComponent(c.lawyer_name || 'L')}&background=1E40AF&color=fff`,
+        service: c.subject || c.service_type || 'Legal Consultation',
+        date: c.date,
+        time: c.time_slot || c.time,
+        duration: '30 minutes',
+        status: (c.status || '').toLowerCase(),
+        meetingLink: c.meeting_link || `/lawyer/messages`,
+        location: c.meeting_type === 'online' ? 'Video Call' : 'In Person',
+        amount: c.amount || 3000,
+        notes: c.description
+      }));
+      setConsultations(mappedConsultations);
     } catch (error) {
       console.error('Error fetching consultations:', error);
+      toast.error('Failed to load consultations');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCancel = async (consultationId) => {
+    if (!window.confirm('Are you sure you want to cancel this consultation?')) return;
+
+    try {
+      setCancelling(consultationId);
+      await clientService.cancelConsultation(consultationId);
+      toast.success('Consultation cancelled successfully');
+      // Update local state
+      setConsultations(prev => prev.map(c =>
+        c.id === consultationId ? { ...c, status: 'cancelled' } : c
+      ));
+    } catch (error) {
+      console.error('Error cancelling consultation:', error);
+      toast.error(error.response?.data?.error || 'Failed to cancel consultation');
+    } finally {
+      setCancelling(null);
     }
   };
 
@@ -108,11 +102,11 @@ const Consultations = () => {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-GB', { 
-      weekday: 'long', 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
+    return date.toLocaleDateString('en-GB', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
     });
   };
 
@@ -182,31 +176,28 @@ const Consultations = () => {
           <div className="flex items-center gap-2 p-2">
             <button
               onClick={() => setFilter('all')}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                filter === 'all'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
+              className={`px-4 py-2 rounded-lg font-medium transition ${filter === 'all'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-600 hover:bg-gray-100'
+                }`}
             >
               All Consultations
             </button>
             <button
               onClick={() => setFilter('upcoming')}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                filter === 'upcoming'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
+              className={`px-4 py-2 rounded-lg font-medium transition ${filter === 'upcoming'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-600 hover:bg-gray-100'
+                }`}
             >
               Upcoming
             </button>
             <button
               onClick={() => setFilter('completed')}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                filter === 'completed'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
+              className={`px-4 py-2 rounded-lg font-medium transition ${filter === 'completed'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-600 hover:bg-gray-100'
+                }`}
             >
               Past
             </button>
@@ -224,11 +215,11 @@ const Consultations = () => {
             <Video className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-gray-900 mb-2">No Consultations Found</h3>
             <p className="text-gray-600 mb-6">
-              {filter === 'all' 
+              {filter === 'all'
                 ? "You haven't booked any consultations yet."
                 : filter === 'upcoming'
-                ? "You have no upcoming consultations."
-                : "You have no past consultations."}
+                  ? "You have no upcoming consultations."
+                  : "You have no past consultations."}
             </p>
             <button
               onClick={() => navigate('/advocates')}
@@ -296,7 +287,21 @@ const Consultations = () => {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    {consultation.status === 'upcoming' && consultation.meetingLink && (
+                    {(consultation.status === 'upcoming' || consultation.status === 'pending' || consultation.status === 'confirmed') && (
+                      <button
+                        onClick={() => handleCancel(consultation.id)}
+                        disabled={cancelling === consultation.id}
+                        className="border border-red-500 text-red-500 px-4 py-2 rounded-lg hover:bg-red-50 transition font-medium flex items-center gap-2 disabled:opacity-50"
+                      >
+                        {cancelling === consultation.id ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-500"></div>
+                        ) : (
+                          <Trash2 className="w-4 h-4" />
+                        )}
+                        Cancel
+                      </button>
+                    )}
+                    {(consultation.status === 'upcoming' || consultation.status === 'confirmed') && consultation.meetingLink && (
                       <button
                         onClick={() => navigate(consultation.meetingLink)}
                         className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-medium flex items-center gap-2"

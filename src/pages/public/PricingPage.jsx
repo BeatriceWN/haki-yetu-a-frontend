@@ -86,43 +86,7 @@ const PricingPage = () => {
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] font-sans">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo - Left */}
-            <div className="flex items-center">
-              <Link to="/" className="text-2xl font-bold text-[#1E40AF]">
-                Haki Yetu
-              </Link>
-            </div>
 
-            {/* Navigation - Center */}
-            <nav className="hidden md:flex items-center space-x-8">
-              <Link to="/services" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Services</Link>
-              <Link to="/advocates" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Advocates</Link>
-              <Link to="/about" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">About</Link>
-              <Link to="/pricing" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Pricing</Link>
-            </nav>
-
-            {/* Actions - Right */}
-            <div className="flex items-center space-x-4">
-              <Link
-                to="/login"
-                className="text-gray-700 hover:text-[#1E40AF] font-medium transition"
-              >
-                Login
-              </Link>
-              <Link
-                to="/register"
-                className="bg-[#1E40AF] text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-800 transition"
-              >
-                Get Started
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
 
       {/* Hero Section */}
       <section className="bg-white py-20 px-6">
@@ -139,21 +103,19 @@ const PricingPage = () => {
           <div className="inline-flex items-center bg-gray-100 p-1 rounded-lg mb-8">
             <button
               onClick={() => setBillingPeriod('monthly')}
-              className={`px-6 py-2 rounded-md font-medium transition ${
-                billingPeriod === 'monthly'
+              className={`px-6 py-2 rounded-md font-medium transition ${billingPeriod === 'monthly'
                   ? 'bg-[#1E40AF] text-white'
                   : 'text-gray-700 hover:text-[#1E40AF]'
-              }`}
+                }`}
             >
               Monthly
             </button>
             <button
               onClick={() => setBillingPeriod('annual')}
-              className={`px-6 py-2 rounded-md font-medium transition relative ${
-                billingPeriod === 'annual'
+              className={`px-6 py-2 rounded-md font-medium transition relative ${billingPeriod === 'annual'
                   ? 'bg-[#1E40AF] text-white'
                   : 'text-gray-700 hover:text-[#1E40AF]'
-              }`}
+                }`}
             >
               Annual
               <span className="absolute -top-2 -right-2 bg-[#FACC15] text-[#1E40AF] text-xs px-2 py-1 rounded-full font-bold">
@@ -172,13 +134,12 @@ const PricingPage = () => {
               <div
                 key={index}
                 onClick={() => setSelectedPlan(plan.name)}
-                className={`bg-white rounded-lg shadow-lg border-2 transition-all duration-300 hover:shadow-xl cursor-pointer ${
-                  selectedPlan === plan.name
+                className={`bg-white rounded-lg shadow-lg border-2 transition-all duration-300 hover:shadow-xl cursor-pointer ${selectedPlan === plan.name
                     ? 'border-[#1E40AF] ring-4 ring-[#1E40AF]/20 transform scale-105'
                     : plan.popular
-                    ? 'border-[#1E40AF] transform scale-105'
-                    : 'border-gray-200 hover:border-[#1E40AF]/50'
-                }`}
+                      ? 'border-[#1E40AF] transform scale-105'
+                      : 'border-gray-200 hover:border-[#1E40AF]/50'
+                  }`}
               >
                 {selectedPlan === plan.name && (
                   <div className="absolute top-4 right-4 bg-green-500 text-white rounded-full p-2">
@@ -225,11 +186,10 @@ const PricingPage = () => {
 
                   <Link
                     to={plan.ctaLink}
-                    className={`w-full py-3 px-6 rounded-lg font-bold text-center block transition ${
-                      plan.popular
+                    className={`w-full py-3 px-6 rounded-lg font-bold text-center block transition ${plan.popular
                         ? 'bg-[#1E40AF] text-white hover:bg-blue-800'
                         : 'bg-[#1E40AF] text-white hover:bg-blue-800'
-                    }`}
+                      }`}
                   >
                     {plan.cta}
                   </Link>

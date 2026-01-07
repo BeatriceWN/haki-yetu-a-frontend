@@ -4,28 +4,30 @@ import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import SkeletonLoader from '../../components/common/SkeletonLoader';
-import { 
-  LayoutDashboard, 
-  FileText, 
-  Users, 
-  Clock, 
-  CheckCircle, 
-  AlertCircle, 
-  Video, 
-  Search, 
-  Plus, 
-  Settings, 
-  History, 
-  Shield, 
-  Bell, 
+import {
+  LayoutDashboard,
+  FileText,
+  Users,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  Video,
+  Search,
+  Plus,
+  Settings,
+  History,
+  Shield,
+  Bell,
   ChevronRight,
-  LifeBuoy 
+  LifeBuoy
 } from 'lucide-react';
 
 const ClientDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [cases, setCases] = useState([]);
+  const [dashboardData, setDashboardData] = useState(null);
+  const [nextConsultation, setNextConsultation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -42,60 +44,81 @@ const ClientDashboard = () => {
   };
 
   useEffect(() => {
-    fetchCases();
-  }, []);
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  const fetchCases = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await api.get('/api/case/cases');
-      setCases(response.data.cases || []);
-    } catch (err) {
-      console.error('Error fetching cases:', err);
-      setError(err.response?.data?.message || 'Failed to load cases');
-      // Keep empty array if API fails
-      setCases([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+        // Parallel requests for better performance
+        const [casesRes, dashboardRes, consultationsRes] = await Promise.allSettled([
+          api.get('/api/case/cases'),
+          api.get('/api/client/dashboard'),
+          api.get('/api/client/consultations')
+        ]);
+
+        // Handle Cases
+        if (casesRes.status === 'fulfilled') {
+          setCases(casesRes.value.data.cases || []);
+        }
+
+        // Handle Dashboard Stats
+        if (dashboardRes.status === 'fulfilled') {
+          setDashboardData(dashboardRes.value.data);
+        }
+
+        // Handle Next Consultation
+        if (consultationsRes.status === 'fulfilled') {
+          const upcoming = consultationsRes.value.data.consultations || [];
+          // Filter for future dates if needed, for now taking the first one assuming API sort order
+          setNextConsultation(upcoming.length > 0 ? upcoming[0] : null);
+        }
+
+      } catch (err) {
+        console.error('Error fetching dashboard data:', err);
+        setError('Failed to load some dashboard information');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   // Format cases for display
   const recentActivity = (cases || []).slice(0, 3).map(caseItem => ({
     service: caseItem?.case_title || caseItem?.title || 'Legal Case',
     id: `#${caseItem?.id || 'N/A'}`,
-    date: caseItem?.next_hearing_date 
+    date: caseItem?.next_hearing_date
       ? new Date(caseItem.next_hearing_date).toLocaleDateString('en-GB')
       : new Date(caseItem?.created_at || Date.now()).toLocaleDateString('en-GB'),
     status: caseItem?.status || 'Open',
     statusColor: caseItem?.status === 'Closed' ? 'bg-gray-100 text-gray-700' :
-                caseItem?.status === 'Pending' ? 'bg-orange-100 text-orange-700' :
-                'bg-green-100 text-green-700'
+      caseItem?.status === 'Pending' ? 'bg-orange-100 text-orange-700' :
+        'bg-green-100 text-green-700'
   }));
 
-  // Calculate stats from cases
+  // Calculate stats from real data
   const stats = [
-    { 
-      label: 'Active Cases', 
-      value: (cases?.filter(c => c?.status === 'Open' || c?.status === 'Active') || []).length.toString(), 
-      icon: AlertCircle, 
-      color: 'text-orange-500', 
-      bg: 'bg-orange-50' 
+    {
+      label: 'Active Cases',
+      value: (cases?.filter(c => c?.status === 'Open' || c?.status === 'Active') || []).length.toString(),
+      icon: AlertCircle,
+      color: 'text-orange-500',
+      bg: 'bg-orange-50'
     },
-    { 
-      label: 'Upcoming Consultations', 
-      value: '1', 
-      icon: Video, 
-      color: 'text-blue-500', 
-      bg: 'bg-blue-50' 
+    {
+      label: 'Upcoming Consultations',
+      value: dashboardData?.statistics?.consultations?.toString() || '0',
+      icon: Video,
+      color: 'text-blue-500',
+      bg: 'bg-blue-50'
     },
-    { 
-      label: 'Completed Cases', 
-      value: (cases?.filter(c => c?.status === 'Closed' || c?.status === 'Completed') || []).length.toString(), 
-      icon: CheckCircle, 
-      color: 'text-green-500', 
-      bg: 'bg-green-50' 
+    {
+      label: 'Completed Orders',
+      value: dashboardData?.statistics?.completed_orders?.toString() || '0',
+      icon: CheckCircle,
+      color: 'text-green-500',
+      bg: 'bg-green-50'
     },
   ];
 
@@ -168,7 +191,7 @@ const ClientDashboard = () => {
 
       {/* --- MAIN CONTENT AREA --- */}
       <main className="flex-1 lg:ml-64">
-        
+
         {/* Top Header */}
         <header className="h-20 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-20">
           {/* Breadcrumbs */}
@@ -180,19 +203,6 @@ const ClientDashboard = () => {
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-6">
-            <div className="relative hidden md:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <input 
-                type="text" 
-                placeholder="Search services..." 
-                className="bg-gray-50 border border-gray-200 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 w-64"
-              />
-            </div>
-            
-            <button className="relative text-gray-500 hover:text-gray-700 transition">
-              <Bell size={20} />
-              <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-            </button>
 
             <div className="flex items-center gap-3 pl-6 border-l border-gray-200">
               <div className="text-right hidden sm:block">
@@ -208,7 +218,7 @@ const ClientDashboard = () => {
 
         {/* Dashboard Content */}
         <div className="p-8">
-          
+
           {/* Welcome Section */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div>
@@ -244,10 +254,10 @@ const ClientDashboard = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
+
             {/* Left Column: Quick Services & Recent Activity */}
             <div className="lg:col-span-2 space-y-8">
-              
+
               {/* Quick Services */}
               <div>
                 <div className="flex justify-between items-center mb-4">
@@ -258,9 +268,9 @@ const ClientDashboard = () => {
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {quickServices.map((service, index) => (
-                    <button 
-                      key={index} 
-                      onClick={goToMarketplace} 
+                    <button
+                      key={index}
+                      onClick={goToMarketplace}
                       className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:border-blue-200 hover:shadow-md transition flex flex-col items-center text-center gap-4 group h-full"
                     >
                       <div className={`p-3 rounded-full ${service.bg} group-hover:scale-110 transition-transform`}>
@@ -371,7 +381,7 @@ const ClientDashboard = () => {
                 )}
                 {!loading && !error && recentActivity.length > 0 && (
                   <div className="p-4 border-t border-gray-100 text-center">
-                    <button 
+                    <button
                       onClick={() => showComingSoon('Case History')}
                       className="text-blue-600 text-sm font-medium hover:underline flex items-center justify-center gap-1 mx-auto"
                     >
@@ -384,83 +394,28 @@ const ClientDashboard = () => {
 
             {/* Right Column: Widgets */}
             <div className="space-y-6">
-               <div className="bg-slate-900 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden">
-                 <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20 -mr-10 -mt-10"></div>
-                 
-                 <div className="flex justify-between items-start mb-6 relative z-10">
-                   <span className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Next Appointment</span>
-                   <div className="p-2 bg-slate-800 rounded-lg">
-                     <Video className="text-blue-400" size={16} />
-                   </div>
-                 </div>
-                 
-                 <h3 className="text-lg font-bold mb-1 relative z-10">Legal Consultation</h3>
-                 <p className="text-slate-400 text-xs mb-6 relative z-10">Property Dispute Resolution</p>
 
-                 <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-4 mb-6 flex items-center gap-4 border border-slate-700/50 relative z-10">
-                    <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center border border-slate-600 shrink-0">
-                      <span className="text-xs font-bold text-white">SM</span>
+              {/* Document Status Widget */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 className="font-bold text-gray-800 mb-6 text-sm">Document Status</h3>
+                <div className="space-y-6">
+                  <div>
+                    <div className="flex justify-between text-xs mb-2">
+                      <span className="text-gray-500">Total Documents</span>
+                      <span className="font-medium text-gray-800">{dashboardData?.statistics?.total_documents || 0}</span>
                     </div>
-                    <div>
-                      <p className="font-semibold text-sm text-white">Adv. Sarah Mwangi</p>
-                      <p className="text-slate-400 text-xs">High Court Advocate</p>
+                    <div className="w-full bg-gray-100 rounded-full h-1.5">
+                      <div className="bg-green-500 h-1.5 rounded-full transition-all duration-1000" style={{ width: '100%' }}></div>
                     </div>
-                 </div>
-
-                 <div className="flex items-center gap-2 text-slate-300 text-xs mb-6 relative z-10">
-                   <Clock size={14} className="text-blue-400" />
-                   <span>Tomorrow, 2:00 PM - 2:30 PM</span>
-                 </div>
-
-                 <button 
-                   onClick={goToChat} 
-                   className="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-semibold text-sm transition shadow-lg shadow-blue-900/20 relative z-10"
-                 >
-                   Join Meeting Room
-                 </button>
-               </div>
-               
-               {/* Document Status Widget */}
-               <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                 <h3 className="font-bold text-gray-800 mb-6 text-sm">Document Status</h3>
-                 <div className="space-y-6">
-                   <div>
-                     <div className="flex justify-between text-xs mb-2">
-                       <span className="text-gray-500">Completed</span>
-                       <span className="font-medium text-gray-800">14</span>
-                     </div>
-                     <div className="w-full bg-gray-100 rounded-full h-1.5">
-                       <div className="bg-green-500 h-1.5 rounded-full transition-all duration-1000" style={{ width: '85%' }}></div>
-                     </div>
-                   </div>
-                   
-                   <div>
-                     <div className="flex justify-between text-xs mb-2">
-                       <span className="text-gray-500">In Review</span>
-                       <span className="font-medium text-gray-800">3</span>
-                     </div>
-                     <div className="w-full bg-gray-100 rounded-full h-1.5">
-                       <div className="bg-blue-500 h-1.5 rounded-full transition-all duration-1000" style={{ width: '25%' }}></div>
-                     </div>
-                   </div>
-
-                   <div>
-                     <div className="flex justify-between text-xs mb-2">
-                       <span className="text-gray-500">Action Required</span>
-                       <span className="font-medium text-gray-800">2</span>
-                     </div>
-                     <div className="w-full bg-gray-100 rounded-full h-1.5">
-                       <div className="bg-orange-500 h-1.5 rounded-full transition-all duration-1000" style={{ width: '15%' }}></div>
-                     </div>
-                   </div>
-                 </div>
-                 <button 
-                   onClick={() => showComingSoon('My Documents')}
-                   className="w-full mt-8 py-2.5 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:bg-gray-50 transition"
-                 >
-                    View All Documents
-                 </button>
-               </div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => navigate('/documents')}
+                  className="w-full mt-8 py-2.5 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:bg-gray-50 transition"
+                >
+                  View All Documents
+                </button>
+              </div>
             </div>
           </div>
         </div>

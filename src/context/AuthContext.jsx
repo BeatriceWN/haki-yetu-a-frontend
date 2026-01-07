@@ -76,11 +76,11 @@ export const AuthProvider = ({ children }) => {
       // Handle file upload if avatar is present
       let response;
       if (userData instanceof FormData) {
-          response = await api.post('/api/auth/register', userData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
+        response = await api.post('/api/auth/register', userData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
       } else {
-          response = await api.post('/api/auth/register', userData, { withCredentials: true });
+        response = await api.post('/api/auth/register', userData, { withCredentials: true });
       }
 
       const { access_token, user } = response.data;
@@ -93,9 +93,11 @@ export const AuthProvider = ({ children }) => {
       return { success: true };
     } catch (error) {
       console.error("Registration failed", error);
+      // Backend returns { error: "..." } or { message: "..." }
+      const msg = error.response?.data?.error || error.response?.data?.message || 'Registration failed';
       return {
         success: false,
-        message: error.response?.data?.message || 'Registration failed'
+        message: msg
       };
     }
   };

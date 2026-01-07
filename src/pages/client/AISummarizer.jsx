@@ -1,11 +1,37 @@
 import React, { useState } from 'react';
-import { Upload, FileText, AlertTriangle, CheckCircle, Sparkles, Download } from 'lucide-react';
+import { Upload, FileText, AlertTriangle, CheckCircle, Sparkles, Download, Copy, Check } from 'lucide-react';
 import { aiSummarizerData } from '../../data/mockChatData';
+import { toast } from 'react-hot-toast';
 
 const AISummarizer = () => {
   const [dragActive, setDragActive] = useState(false);
   const [uploaded, setUploaded] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopySummary = () => {
+    const summaryText = `
+Document Type: ${aiSummarizerData.sampleSummary.documentType}
+
+Parties:
+- ${aiSummarizerData.sampleSummary.parties.party1}
+- ${aiSummarizerData.sampleSummary.parties.party2}
+
+Summary:
+${aiSummarizerData.sampleSummary.executiveSummary}
+
+Alerts:
+${aiSummarizerData.sampleSummary.alerts.map(a => `- ${a.clause}: ${a.description}`).join('\n')}
+    `.trim();
+
+    navigator.clipboard.writeText(summaryText).then(() => {
+      setCopied(true);
+      toast.success('Summary copied to clipboard!');
+      setTimeout(() => setCopied(false), 2000);
+    }).catch(err => {
+      toast.error('Failed to copy');
+    });
+  };
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -31,7 +57,7 @@ const AISummarizer = () => {
   return (
     <div className="min-h-screen bg-[#F9FAFB] py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Breadcrumb */}
         <div className="mb-4 text-sm text-slate-500">
           <span>Home</span> <span className="mx-2">›</span>
@@ -51,23 +77,22 @@ const AISummarizer = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
+
           {/* LEFT: Upload Section */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-6">
               <h3 className="font-bold text-[#0A1E41] mb-4">Source Document</h3>
-              
+
               {/* Upload Area */}
               <div
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
                 onDrop={handleDrop}
-                className={`border-2 border-dashed rounded-xl p-8 text-center transition ${
-                  dragActive 
-                    ? 'border-[#2563EB] bg-blue-50' 
-                    : 'border-gray-300 hover:border-[#2563EB] hover:bg-gray-50'
-                }`}
+                className={`border-2 border-dashed rounded-xl p-8 text-center transition ${dragActive
+                  ? 'border-[#2563EB] bg-blue-50'
+                  : 'border-gray-300 hover:border-[#2563EB] hover:bg-gray-50'
+                  }`}
               >
                 <div className="flex flex-col items-center">
                   <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
@@ -147,10 +172,19 @@ const AISummarizer = () => {
                       <p className="text-xs text-slate-500">AI-generated analysis • Verified by Haki Yetu</p>
                     </div>
                   </div>
-                  <button className="px-4 py-2 bg-gray-100 text-slate-600 font-medium rounded-lg hover:bg-gray-200 transition flex items-center gap-2">
-                    <Download size={16} />
-                    Export PDF
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleCopySummary}
+                      className="px-4 py-2 bg-gray-100 text-slate-600 font-medium rounded-lg hover:bg-gray-200 transition flex items-center gap-2"
+                    >
+                      {copied ? <Check size={16} className="text-green-600" /> : <Copy size={16} />}
+                      {copied ? 'Copied!' : 'Copy Summary'}
+                    </button>
+                    <button className="px-4 py-2 bg-gray-100 text-slate-600 font-medium rounded-lg hover:bg-gray-200 transition flex items-center gap-2">
+                      <Download size={16} />
+                      Export PDF
+                    </button>
+                  </div>
                 </div>
 
                 {/* Content */}

@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Shield, Users, Star, MapPin, Calendar, MessageCircle, Phone, Award, Search, Filter, ChevronRight } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { useAuth } from '../../context/AuthContext';
+import api from '../../services/api';
 import BackButton from '../../components/common/BackButton';
 
 const AdvocateDirectory = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSpecialization, setSelectedSpecialization] = useState('All');
 
@@ -19,146 +23,52 @@ const AdvocateDirectory = () => {
     'Immigration Law'
   ];
 
-  const advocates = [
-    {
-      id: 1,
-      name: 'Adv. Sarah Mwangi',
-      specialization: 'Corporate Law',
-      lskNumber: 'LSK/1234/2018',
-      experience: '8 years',
-      location: 'Nairobi',
-      rating: 4.9,
-      reviews: 127,
-      languages: ['English', 'Swahili'],
-      price: 'KES 5,000/session',
-      availability: 'Available Today',
-      verified: true,
-      image: 'https://ui-avatars.com/api/?name=Sarah+Mwangi&background=1E40AF&color=fff&size=150'
-    },
-    {
-      id: 2,
-      name: 'Adv. David Kiprop',
-      specialization: 'Property Law',
-      lskNumber: 'LSK/2345/2016',
-      experience: '10 years',
-      location: 'Nakuru',
-      rating: 4.8,
-      reviews: 89,
-      languages: ['English', 'Swahili'],
-      price: 'KES 4,500/session',
-      availability: 'Available Tomorrow',
-      verified: true,
-      image: 'https://ui-avatars.com/api/?name=David+Kiprop&background=1E40AF&color=fff&size=150'
-    },
-    {
-      id: 3,
-      name: 'Adv. Grace Wanjiku',
-      specialization: 'Family Law',
-      lskNumber: 'LSK/3456/2019',
-      experience: '6 years',
-      location: 'Eldoret',
-      rating: 4.7,
-      reviews: 156,
-      languages: ['English', 'Swahili', 'Luo'],
-      price: 'KES 4,000/session',
-      availability: 'Available This Week',
-      verified: true,
-      image: 'https://ui-avatars.com/api/?name=Grace+Wanjiku&background=1E40AF&color=fff&size=150'
-    },
-    {
-      id: 4,
-      name: 'Adv. Michael Oduya',
-      specialization: 'Criminal Law',
-      lskNumber: 'LSK/4567/2015',
-      experience: '12 years',
-      location: 'Kisumu',
-      rating: 4.9,
-      reviews: 203,
-      languages: ['English', 'Swahili', 'Luo'],
-      price: 'KES 6,000/session',
-      availability: 'Available Today',
-      verified: true,
-      image: 'https://ui-avatars.com/api/?name=Michael+Oduya&background=1E40AF&color=fff&size=150'
-    },
-    {
-      id: 5,
-      name: 'Adv. Ann Njoroge',
-      specialization: 'Employment Law',
-      lskNumber: 'LSK/5678/2020',
-      experience: '5 years',
-      location: 'Mombasa',
-      rating: 4.6,
-      reviews: 78,
-      languages: ['English', 'Swahili'],
-      price: 'KES 4,200/session',
-      availability: 'Available Next Week',
-      verified: true,
-      image: 'https://ui-avatars.com/api/?name=Ann+Njoroge&background=1E40AF&color=fff&size=150'
-    },
-    {
-      id: 6,
-      name: 'Adv. Peter Kamau',
-      specialization: 'Tax Law',
-      lskNumber: 'LSK/6789/2017',
-      experience: '9 years',
-      location: 'Thika',
-      rating: 4.8,
-      reviews: 145,
-      languages: ['English', 'Swahili'],
-      price: 'KES 5,500/session',
-      availability: 'Available Today',
-      verified: true,
-      image: 'https://ui-avatars.com/api/?name=Peter+Kamau&background=1E40AF&color=fff&size=150'
-    }
-  ];
+  const [advocates, setAdvocates] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAdvocates = async () => {
+      try {
+        const response = await api.get('/api/documents/advocates');
+        // Map API response to match UI structure if needed, or ensure API returns compatible data
+        const mappedAdvocates = response.data.advocates.map(adv => ({
+          id: adv.id,
+          name: adv.name,
+          specialization: adv.specialization || 'General Practice',
+          lskNumber: adv.lsk_number || 'Pending',
+          experience: `${adv.experience_years || 0} years`,
+          location: 'Nairobi', // Default or fetch if available
+          rating: adv.rating || 5.0,
+          reviews: 0, // Placeholder
+          languages: ['English', 'Swahili'],
+          price: `KES ${adv.consultation_fee || 3000}/session`,
+          availability: 'Available Today',
+          verified: true,
+          image: adv.avatar_url || adv.profile_image_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(adv.name)}&background=1E40AF&color=fff&size=150`
+        }));
+        setAdvocates(mappedAdvocates);
+      } catch (error) {
+        console.error("Failed to fetch advocates:", error);
+        toast.error("Failed to load advocates. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAdvocates();
+  }, []);
 
   const filteredAdvocates = advocates.filter(advocate => {
     const matchesSearch = advocate.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         advocate.specialization.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         advocate.location.toLowerCase().includes(searchTerm.toLowerCase());
+      advocate.specialization.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      advocate.location.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesSpecialization = selectedSpecialization === 'All' || advocate.specialization === selectedSpecialization;
     return matchesSearch && matchesSpecialization;
   });
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] font-sans">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo - Left */}
-            <div className="flex items-center">
-              <Link to="/" className="text-2xl font-bold text-[#1E40AF]">
-                Haki Yetu
-              </Link>
-            </div>
 
-            {/* Navigation - Center */}
-            <nav className="hidden md:flex items-center space-x-8">
-              <Link to="/services" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Services</Link>
-              <Link to="/advocates" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Advocates</Link>
-              <Link to="/about" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">About</Link>
-              <Link to="/pricing" className="text-gray-700 hover:text-[#1E40AF] font-medium transition">Pricing</Link>
-            </nav>
-
-            {/* Actions - Right */}
-            <div className="flex items-center space-x-4">
-              <Link
-                to="/login"
-                className="text-gray-700 hover:text-[#1E40AF] font-medium transition"
-              >
-                Login
-              </Link>
-              <Link
-                to="/register"
-                className="bg-[#1E40AF] text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-800 transition"
-              >
-                Get Started
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
 
       {/* Back Button */}
       <div className="bg-gray-50 py-4 px-6 border-b border-gray-200">
@@ -287,8 +197,18 @@ const AdvocateDirectory = () => {
                       <span className="text-lg font-bold text-[#1E40AF]">{advocate.price}</span>
                     </div>
                     <div className="flex gap-2">
-                      <button 
-                        onClick={() => navigate(`/consultation/book/${advocate.id}`, { state: { advocate } })}
+                      <button
+                        onClick={() => {
+                          if (!user) {
+                            navigate('/login');
+                            return;
+                          }
+                          if (user.role === 'client' && user.verification_status !== 'verified') {
+                            toast.error('This service will be available once you are verified.');
+                            return;
+                          }
+                          navigate(`/consultation/book/${advocate.id}`, { state: { advocate } });
+                        }}
                         className="flex-1 bg-[#1E40AF] text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-800 transition flex items-center justify-center gap-2"
                       >
                         <MessageCircle className="h-4 w-4" />

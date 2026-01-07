@@ -209,6 +209,45 @@ const adminService = {
     return response.data;
   },
 
+  // Templates
+  getTemplates: async () => {
+    const token = localStorage.getItem('token');
+    const response = await axios.get('http://127.0.0.1:5000/api/documents/templates', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    return response.data;
+  },
+
+  createTemplate: async (formData) => {
+    const token = localStorage.getItem('token');
+    const response = await axios.post('http://127.0.0.1:5000/api/documents/templates', formData, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  },
+
+  updateTemplate: async (id, formData) => {
+    const token = localStorage.getItem('token');
+    const response = await axios.patch(`http://127.0.0.1:5000/api/documents/templates/${id}`, formData, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  },
+
+  deleteTemplate: async (id) => {
+    const token = localStorage.getItem('token');
+    const response = await axios.delete(`http://127.0.0.1:5000/api/documents/templates/${id}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    return response.data;
+  },
+
 };
 
 // Named exports for individual functions
@@ -225,5 +264,9 @@ export const getPendingLawyerApplications = adminService.getPendingLawyerApplica
 export const approveLawyerApplication = adminService.approveLawyerApplication;
 export const rejectLawyerApplication = adminService.rejectLawyerApplication;
 export const verifyUser = adminService.verifyUser;
+export const getTemplates = adminService.getTemplates;
+export const createTemplate = adminService.createTemplate;
+export const updateTemplate = adminService.updateTemplate;
+export const deleteTemplate = adminService.deleteTemplate;
 
 export default adminService;

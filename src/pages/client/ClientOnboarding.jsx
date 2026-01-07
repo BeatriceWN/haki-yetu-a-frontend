@@ -172,9 +172,9 @@ const ClientOnboarding = () => {
 
     setLoading(true);
     setUploadProgress(0);
-    
+
     try {
-      await api.post('/client/kyc', submitData, {
+      await api.post('/api/client/kyc', submitData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           'Authorization': 'Bearer ' + token,
@@ -206,14 +206,14 @@ const ClientOnboarding = () => {
       {/* Header */}
       <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-20">
         <div className="flex items-center gap-2">
-           <div className="bg-blue-600 p-1.5 rounded-lg">
-              <Shield className="text-white w-4 h-4" />
-           </div>
-           <span className="font-bold text-gray-900 text-lg">Haki Yetu</span>
+          <div className="bg-blue-600 p-1.5 rounded-lg">
+            <Shield className="text-white w-4 h-4" />
+          </div>
+          <span className="font-bold text-gray-900 text-lg">Haki Yetu</span>
         </div>
         <div className="flex items-center gap-3">
-           <div className="w-8 h-8 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-xs">?</div>
-           <div className="w-8 h-8 bg-gray-200 rounded-full"></div>
+          <div className="w-8 h-8 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-xs">?</div>
+          <div className="w-8 h-8 bg-gray-200 rounded-full"></div>
         </div>
       </header>
 
@@ -236,33 +236,30 @@ const ClientOnboarding = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedDocumentType('national_id')}
-                    className={`py-2.5 px-4 rounded-lg border-2 font-bold text-sm transition ${
-                      selectedDocumentType === 'national_id'
+                    className={`py-2.5 px-4 rounded-lg border-2 font-bold text-sm transition ${selectedDocumentType === 'national_id'
                         ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
                         : 'border-gray-200 text-gray-600 hover:bg-gray-50'
-                    }`}
+                      }`}
                   >
                     National ID
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedDocumentType('passport')}
-                    className={`py-2.5 px-4 rounded-lg border-2 font-bold text-sm transition ${
-                      selectedDocumentType === 'passport'
+                    className={`py-2.5 px-4 rounded-lg border-2 font-bold text-sm transition ${selectedDocumentType === 'passport'
                         ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
                         : 'border-gray-200 text-gray-600 hover:bg-gray-50'
-                    }`}
+                      }`}
                   >
                     Passport
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedDocumentType('alien_id')}
-                    className={`py-2.5 px-4 rounded-lg border-2 font-bold text-sm transition ${
-                      selectedDocumentType === 'alien_id'
+                    className={`py-2.5 px-4 rounded-lg border-2 font-bold text-sm transition ${selectedDocumentType === 'alien_id'
                         ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
                         : 'border-gray-200 text-gray-600 hover:bg-gray-50'
-                    }`}
+                      }`}
                   >
                     Alien ID
                   </button>
@@ -372,12 +369,12 @@ const ClientOnboarding = () => {
                     onClick={() => fileInputFront.current.click()}
                     className={`border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer transition ${idFront ? 'border-green-300 bg-green-50' : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'}`}
                   >
-                    <input 
-                      type="file" 
-                      ref={fileInputFront} 
-                      className="hidden" 
-                      onChange={(e) => handleFileChange(e, setIdFront)} 
-                      accept="image/jpeg,image/jpg,image/png,application/pdf" 
+                    <input
+                      type="file"
+                      ref={fileInputFront}
+                      className="hidden"
+                      onChange={(e) => handleFileChange(e, setIdFront)}
+                      accept="image/jpeg,image/jpg,image/png,application/pdf"
                     />
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${idFront ? 'bg-green-100 text-green-600' : 'bg-blue-50 text-blue-600'}`}>
                       {idFront ? <CheckCircle size={20} /> : <User size={20} />}
@@ -407,12 +404,12 @@ const ClientOnboarding = () => {
                       onClick={() => fileInputBack.current.click()}
                       className={`border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer transition ${idBack ? 'border-green-300 bg-green-50' : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'}`}
                     >
-                      <input 
-                        type="file" 
-                        ref={fileInputBack} 
-                        className="hidden" 
-                        onChange={(e) => handleFileChange(e, setIdBack)} 
-                        accept="image/jpeg,image/jpg,image/png,application/pdf" 
+                      <input
+                        type="file"
+                        ref={fileInputBack}
+                        className="hidden"
+                        onChange={(e) => handleFileChange(e, setIdBack)}
+                        accept="image/jpeg,image/jpg,image/png,application/pdf"
                       />
                       <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${idBack ? 'bg-green-100 text-green-600' : 'bg-blue-50 text-blue-600'}`}>
                         {idBack ? <CheckCircle size={20} /> : <FileText size={20} />}
@@ -440,7 +437,7 @@ const ClientOnboarding = () => {
                     <span className="text-sm font-bold text-blue-600">{uploadProgress}%</span>
                   </div>
                   <div className="w-full bg-blue-100 rounded-full h-2 overflow-hidden">
-                    <div 
+                    <div
                       className="bg-blue-600 h-2 transition-all duration-300 ease-out"
                       style={{ width: `${uploadProgress}%` }}
                     ></div>

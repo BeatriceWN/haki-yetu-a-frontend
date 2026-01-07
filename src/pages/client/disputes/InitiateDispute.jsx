@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, ChevronRight, Info, FileText, ClipboardCheck, Users, Calendar } from 'lucide-react';
-import { mockOrders } from '../../../data/mockDisputes';
+import { Search, ChevronRight, Info, FileText, ClipboardCheck, Users, Calendar, Loader } from 'lucide-react';
+import clientService from '../../../services/client.service';
 
 const InitiateDispute = () => {
   const navigate = useNavigate();
@@ -9,12 +9,35 @@ const InitiateDispute = () => {
   const [serviceType, setServiceType] = useState('All Services');
   const [dateRange, setDateRange] = useState('Last 30 Days');
   const [currentPage, setCurrentPage] = useState(1);
+  const [orders, setOrders] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const filteredOrders = mockOrders.filter(order => {
-    const matchesSearch = order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         order.serviceType.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         order.advocate.name.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch;
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        setIsLoading(true);
+        // Using "getMyBookings" which corresponds to /api/marketplace/orders
+        const data = await clientService.getMyBookings();
+        if (data && data.orders) {
+          setOrders(data.orders);
+        }
+      } catch (error) {
+        console.error("Failed to fetch orders:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchOrders();
+  }, []);
+
+  const filteredOrders = orders.filter(order => {
+    // Basic search - can be improved
+    const searchLower = searchTerm.toLowerCase();
+    const idMatch = order.id.toString().includes(searchLower);
+    const serviceMatch = order.service_name?.toLowerCase().includes(searchLower);
+    const advocateMatch = order.advocate_name?.toLowerCase().includes(searchLower);
+
+    return idMatch || serviceMatch || advocateMatch;
   });
 
   const handleSelectOrder = (order) => {
@@ -30,7 +53,7 @@ const InitiateDispute = () => {
             <div className="flex items-center gap-2">
               <div className="bg-blue-600 p-1.5 rounded">
                 <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 2a8 8 0 100 16 8 8 0 000-16z"/>
+                  <path d="M10 2a8 8 0 100 16 8 8 0 000-16z" />
                 </svg>
               </div>
               <span className="text-xl font-bold text-gray-900">Haki Yetu</span>
@@ -81,7 +104,7 @@ const InitiateDispute = () => {
               <h3 className="font-semibold text-gray-900 mb-1">DISPUTE RESOLUTION PROCESS</h3>
             </div>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="flex items-start gap-3">
               <div className="bg-blue-50 rounded-lg p-3 flex-shrink-0">
@@ -174,107 +197,112 @@ const InitiateDispute = () => {
 
         {/* Orders Table */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    Date
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    Order ID
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    Service Type
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    Advocate
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    Cost (KES)
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {filteredOrders.map((order) => (
-                  <tr 
-                    key={order.id} 
-                    className="hover:bg-gray-50 cursor-pointer transition"
-                    onClick={() => handleSelectOrder(order)}
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {order.date}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      #{order.id}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-blue-600">
-                      {order.serviceType}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 bg-gray-700 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                          {order.advocate.avatar}
-                        </div>
-                        <span className="text-sm text-gray-900">{order.advocate.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {order.cost.toLocaleString()}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
-                        order.status === 'Completed' 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-yellow-100 text-yellow-800'
-                      }`}>
-                        {order.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleSelectOrder(order);
-                        }}
-                        className="text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+          {isLoading ? (
+            <div className="flex justify-center py-20"><Loader className="animate-spin text-blue-600" /></div>
+          ) : filteredOrders.length === 0 ? (
+            <div className="text-center py-20 text-gray-500">No transactions found.</div>
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Date
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Order ID
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Service Type
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Advocate
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Cost (KES)
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {filteredOrders.map((order) => (
+                      <tr
+                        key={order.id}
+                        className="hover:bg-gray-50 cursor-pointer transition"
+                        onClick={() => handleSelectOrder(order)}
                       >
-                        Report Issue
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {order.date ? new Date(order.date).toLocaleDateString() : 'N/A'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          #{order.id}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-blue-600">
+                          {order.service_name || 'N/A'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-gray-700 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                              {order.advocate_name ? order.advocate_name.charAt(0) : '?'}
+                            </div>
+                            <span className="text-sm text-gray-900">{order.advocate_name || 'Unknown'}</span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {order.amount ? order.amount.toLocaleString() : '0'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${order.status === 'completed' || order.status === 'paid'
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-yellow-100 text-yellow-800'
+                            }`}>
+                            {order.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSelectOrder(order);
+                            }}
+                            className="text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+                          >
+                            Report Issue
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-          {/* Pagination */}
-          <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
-            <div className="text-sm text-gray-600">
-              Showing 1 to 4 of 12 results
-            </div>
-            <div className="flex items-center gap-2">
-              <button 
-                className="px-3 py-1 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50"
-                disabled={currentPage === 1}
-              >
-                &lt;
-              </button>
-              <button className="px-3 py-1 bg-blue-600 text-white rounded-lg">1</button>
-              <button className="px-3 py-1 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">2</button>
-              <button className="px-3 py-1 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">3</button>
-              <button className="px-3 py-1 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">
-                &gt;
-              </button>
-            </div>
-          </div>
+              {/* Pagination */}
+              <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+                <div className="text-sm text-gray-600">
+                  Showing {filteredOrders.length} results
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    className="px-3 py-1 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50"
+                    disabled={currentPage === 1}
+                  >
+                    &lt;
+                  </button>
+                  <button className="px-3 py-1 bg-blue-600 text-white rounded-lg">1</button>
+                  <button className="px-3 py-1 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">
+                    &gt;
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Help Text */}

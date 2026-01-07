@@ -1,31 +1,84 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Camera, Shield, Bell, CreditCard, Save } from 'lucide-react';
-import { userProfile } from '../../data/mockChatData';
+import { Camera, Shield, Bell, CreditCard, Save, Link as LinkIcon, AlertCircle } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import BackButton from '../../components/common/BackButton';
+import api from '../../services/api';
+import { toast } from 'react-hot-toast';
 
 const ClientProfileSettings = () => {
   const navigate = useNavigate();
-  const [profile, setProfile] = useState(userProfile);
-  const [initialProfile, setInitialProfile] = useState(userProfile); // Store initial state
-  const [saved, setSaved] = useState(false);
+  const { user, setUser } = useAuth(); // Get user and setter from context
+  const [profile, setProfile] = useState(null);
+  const [initialProfile, setInitialProfile] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [showUrlInput, setShowUrlInput] = useState(false);
 
-  const handleSave = () => {
+  // Initialize state from auth user
+  useEffect(() => {
+    if (user) {
+      const userData = {
+        firstName: user.first_name || '',
+        lastName: user.last_name || '',
+        email: user.email || '',
+        phone: user.phone_number || '', // Assuming field name
+        nationalId: user.national_id || '', // Assuming field name
+        county: user.county || 'Nairobi',
+        avatar: user.avatar_url || user.profile_image_url || '',
+        bio: user.bio || '',
+        // Defaults for UI state not in DB yet
+        idVerified: user.verification_status === 'verified',
+        planName: 'Basic Plan',
+        notifications: {
+          caseUpdatesSMS: true,
+          legalNewsletters: false,
+          emailReminders: true
+        }
+      };
+      setProfile(userData);
+      setInitialProfile(userData);
+    }
+  }, [user]);
+
+  const handleSave = async () => {
     setLoading(true);
-    // Simulate network request
-    setTimeout(() => {
+    try {
+      // API call to update profile
+      const updatePayload = {
+        first_name: profile.firstName,
+        last_name: profile.lastName,
+        bio: profile.bio,
+        avatar_url: profile.avatar,
+        phone_number: profile.phone,
+        county: profile.county
+      };
+
+      const response = await api.put('/auth/profile', updatePayload);
+
+      // Update local storage and context
+      if (response.data && response.data.user) {
+        // Merge existing user with updates
+        const updatedUser = { ...user, ...response.data.user };
+        setUser(updatedUser); // Update context
+        localStorage.setItem('user', JSON.stringify(updatedUser)); // Persist
+      }
+
+      toast.success('Profile updated successfully!');
+      setInitialProfile(profile); // Reset dirty state
+    } catch (error) {
+      console.error(error);
+      toast.error(error.response?.data?.error || 'Failed to update profile');
+    } finally {
       setLoading(false);
-      setSaved(true);
-      setInitialProfile(profile); // Update initial state after save
-      localStorage.setItem('userProfile', JSON.stringify(profile)); // Persist to localStorage
-      setTimeout(() => setSaved(false), 3000);
-    }, 1000);
+    }
   };
 
   const handleCancel = () => {
-    setProfile(initialProfile); // Revert to initial state
+    setProfile(initialProfile);
+    setShowUrlInput(false);
   };
+
+  if (!profile) return <div className="p-8 text-center">Loading profile...</div>;
 
   // Check if form data has changed
   const isDirty = JSON.stringify(profile) !== JSON.stringify(initialProfile);
@@ -34,7 +87,7 @@ const ClientProfileSettings = () => {
     <div className="min-h-screen bg-[#F9FAFB] py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <BackButton className="mb-6" />
+        <BackButton className="mb-6" to="/client/dashboard" />
 
         {/* Header */}
         <div className="mb-8">
@@ -42,42 +95,74 @@ const ClientProfileSettings = () => {
           <p className="text-slate-500 mt-2">Manage your personal information, security preferences, and account settings.</p>
         </div>
 
-        {/* Success Toast */}
-        {saved && (
-          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3">
-            <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-              <Save size={16} className="text-white" />
-            </div>
-            <p className="text-sm font-medium text-green-800">Changes saved successfully!</p>
-          </div>
-        )}
-
         <div className="space-y-6">
-          
+
           {/* Profile Card */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-            <div className="flex items-center gap-6 mb-8">
-              <div className="relative">
-                <img 
-                  src={profile.avatar} 
-                  className="w-24 h-24 rounded-full border-4 border-white shadow-lg" 
-                  alt="Profile" 
-                />
-                <button className="absolute bottom-0 right-0 w-8 h-8 bg-[#2563EB] rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+            <div className="flex flex-col md:flex-row items-center gap-6 mb-8">
+              <div className="relative group">
+                {profile.avatar ? (
+                  <img
+                    src={profile.avatar}
+                    className="w-24 h-24 rounded-full border-4 border-white shadow-lg object-cover"
+                    alt="Profile"
+                    onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${profile.firstName}+${profile.lastName}&background=0D8ABC&color=fff`; }}
+                  />
+                ) : (
+                  <div className="w-24 h-24 rounded-full border-4 border-white shadow-lg bg-blue-600 flex items-center justify-center text-white text-2xl font-bold">
+                    {profile.firstName[0]}{profile.lastName[0]}
+                  </div>
+                )}
+
+                <button
+                  onClick={() => setShowUrlInput(!showUrlInput)}
+                  className="absolute bottom-0 right-0 w-8 h-8 bg-[#2563EB] rounded-full flex items-center justify-center hover:bg-blue-700 transition cursor-pointer z-10"
+                  title="Update Profile Picture"
+                >
                   <Camera size={14} className="text-white" />
                 </button>
               </div>
-              <div>
+
+              <div className="flex-1 text-center md:text-left">
                 <h2 className="text-xl font-bold text-[#0A1E41] mb-1">{profile.firstName} {profile.lastName}</h2>
                 <p className="text-sm text-slate-500 mb-2">{profile.email}</p>
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded">
+                <div className="flex items-center justify-center md:justify-start gap-2">
+                  <span className={`px-2 py-1 text-xs font-bold rounded ${profile.idVerified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
                     {profile.idVerified ? '✓ ID Verified' : 'Pending Verification'}
                   </span>
                   <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded">{profile.planName}</span>
                 </div>
               </div>
             </div>
+
+            {/* Avatar URL Input (Toggled) */}
+            {showUrlInput && (
+              <div className="mb-6 bg-blue-50 p-4 rounded-xl border border-blue-100 animate-in fade-in slide-in-from-top-2">
+                <label className="block text-sm font-medium text-blue-900 mb-2">Profile Image URL</label>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-400 w-4 h-4" />
+                    <input
+                      type="text"
+                      placeholder="https://example.com/my-photo.jpg"
+                      value={profile.avatar}
+                      onChange={(e) => setProfile({ ...profile, avatar: e.target.value })}
+                      className="w-full pl-9 pr-4 py-2 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    />
+                  </div>
+                  <button
+                    onClick={() => setShowUrlInput(false)}
+                    className="px-4 py-2 bg-white border border-blue-200 text-blue-700 rounded-lg hover:bg-blue-50 font-medium text-sm"
+                  >
+                    Done
+                  </button>
+                </div>
+                <p className="text-xs text-blue-600 mt-2 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3" />
+                  Paste a direct link to an image (e.g. from LinkedIn or GitHub).
+                </p>
+              </div>
+            )}
 
             {/* Personal Information */}
             <div>
@@ -90,7 +175,7 @@ const ClientProfileSettings = () => {
                   <input
                     type="text"
                     value={profile.firstName}
-                    onChange={(e) => setProfile({...profile, firstName: e.target.value})}
+                    onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
                   />
                 </div>
@@ -99,7 +184,7 @@ const ClientProfileSettings = () => {
                   <input
                     type="text"
                     value={profile.lastName}
-                    onChange={(e) => setProfile({...profile, lastName: e.target.value})}
+                    onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
                   />
                 </div>
@@ -108,8 +193,8 @@ const ClientProfileSettings = () => {
                   <input
                     type="email"
                     value={profile.email}
-                    onChange={(e) => setProfile({...profile, email: e.target.value})}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                    disabled
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-gray-500 cursor-not-allowed"
                   />
                 </div>
                 <div>
@@ -117,148 +202,35 @@ const ClientProfileSettings = () => {
                   <input
                     type="tel"
                     value={profile.phone}
-                    onChange={(e) => setProfile({...profile, phone: e.target.value})}
+                    onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">National ID /Passport Number</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={profile.nationalId}
-                      readOnly
-                      className="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-gray-50"
-                    />
-                    {profile.idVerified && (
-                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 px-2 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded">Verified</span>
-                    )}
-                  </div>
-                </div>
-                <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">County of Residence</label>
-                  <select 
+                  <select
                     value={profile.county}
-                    onChange={(e) => setProfile({...profile, county: e.target.value})}
+                    onChange={(e) => setProfile({ ...profile, county: e.target.value })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
                   >
                     <option>Nairobi City</option>
                     <option>Mombasa</option>
                     <option>Kisumu</option>
                     <option>Nakuru</option>
+                    <option>Eldoret</option>
+                    <option>Kiambu</option>
                   </select>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Security Settings */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-            <h3 className="font-bold text-[#0A1E41] mb-6 flex items-center gap-2">
-              <Shield size={18} /> Security
-            </h3>
-            
-            <div className="space-y-4 mb-6">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">Current Password</label>
-                <input
-                  type="password"
-                  placeholder="Enter current password"
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">New Password</label>
-                <input
-                  type="password"
-                  placeholder="Enter new password"
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
-              <div>
-                <h4 className="font-bold text-[#0A1E41] text-sm mb-1">Two-Factor Auth</h4>
-                <p className="text-xs text-slate-500">Secure your account with 2FA</p>
-              </div>
-              <button 
-                onClick={() => setProfile({...profile, twoFactorAuth: !profile.twoFactorAuth})}
-                className={`w-12 h-6 rounded-full transition ${profile.twoFactorAuth ? 'bg-[#2563EB]' : 'bg-gray-300'}`}
-              >
-                <div className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${profile.twoFactorAuth ? 'translate-x-6' : 'translate-x-0.5'}`}></div>
-              </button>
-            </div>
-          </div>
-
-          {/* Notifications */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-            <h3 className="font-bold text-[#0A1E41] mb-6 flex items-center gap-2">
-              <Bell size={18} /> Notifications
-            </h3>
-            
-            <div className="space-y-4">
-              {Object.entries(profile.notifications).map(([key, value]) => (
-                <div key={key} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
-                  <div>
-                    <h4 className="font-bold text-[#0A1E41] text-sm mb-1">
-                      {key === 'caseUpdatesSMS' ? 'Case Updates via SMS' :
-                       key === 'legalNewsletters' ? 'Legal Newsletters' :
-                       'Email Reminders'}
-                    </h4>
-                    <p className="text-xs text-slate-500">
-                      {key === 'caseUpdatesSMS' ? 'Receive instant text messages when your advocate updates your file.' :
-                       key === 'legalNewsletters' ? 'Weekly digest on Kenyan Law amendments and news.' :
-                       'Reminders for upcoming notarization sessions'}
-                    </p>
-                  </div>
-                  <button 
-                    onClick={() => setProfile({
-                      ...profile,
-                      notifications: {...profile.notifications, [key]: !value}
-                    })}
-                    className={`w-12 h-6 rounded-full transition ${value ? 'bg-[#2563EB]' : 'bg-gray-300'}`}
-                  >
-                    <div className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${value ? 'translate-x-6' : 'translate-x-0.5'}`}></div>
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Billing & Plans */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-            <h3 className="font-bold text-[#0A1E41] mb-6 flex items-center gap-2">
-              <CreditCard size={18} /> Billing & Plans
-            </h3>
-            
-            <div className="p-6 bg-gradient-to-r from-blue-50 to-white rounded-xl border border-blue-100">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h4 className="font-bold text-[#0A1E41] mb-1">{profile.planName}</h4>
-                  <p className="text-sm text-slate-600">
-                    {profile.freeConsultationsUsed}/{profile.freeConsultationsTotal} Free Consultations Used
-                  </p>
-                </div>
-                <button className="px-4 py-2 bg-[#2563EB] text-white font-bold rounded-lg hover:bg-blue-700 transition">
-                  Upgrade Plan
-                </button>
-              </div>
-              <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
-                <div 
-                  className="bg-[#2563EB] h-full rounded-full"
-                  style={{ width: `${(profile.freeConsultationsUsed / profile.freeConsultationsTotal) * 100}%` }}
-                ></div>
-              </div>
-            </div>
-          </div>
-
           {/* Action Buttons */}
-          <div className="flex gap-4">
+          <div className="flex gap-4 pb-8 transition-all duration-300 sticky bottom-4">
             <button
               onClick={handleSave}
               disabled={loading || !isDirty}
-              className="flex-1 py-3 bg-[#0A1E41] text-white font-bold rounded-xl hover:bg-slate-800 transition flex items-center justify-center gap-2 disabled:opacity-50"
+              className="flex-1 py-3 bg-[#0A1E41] text-white font-bold rounded-xl hover:bg-slate-800 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
             >
               {loading ? 'Saving...' : <><Save size={18} /> Save Changes</>}
             </button>

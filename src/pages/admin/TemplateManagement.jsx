@@ -1,186 +1,291 @@
-import React from 'react';
-import {
-  Search, Plus, FileText, MoreVertical,
-  Edit2, Trash2, Download, Eye, Filter
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Search, Plus, Filter, FileText, Download, MoreVertical, Edit2, Trash2, X, UploadCloud, Loader } from 'lucide-react';
+import { getTemplates, createTemplate, updateTemplate, deleteTemplate } from '../../services/adminService';
 
 const TemplateManagement = () => {
-  // Mock Data
-  const templates = [
-    { id: 'TMP-2024-001', name: 'Affidavit of Name Change', category: 'Civil Registration', version: '2.4', status: 'Active', date: 'Oct 24, 2023', author: 'Jane Doe', type: 'doc' },
-    { id: 'TMP-2024-042', name: 'Standard Employment Contract', category: 'Human Resources', version: 'v1.1', status: 'Active', date: 'Nov 02, 2023', author: 'System Admin', type: 'doc' },
-    { id: 'TMP-2024-089', name: 'Land Sale Agreement (Draft)', category: 'Property', version: 'v8.9', status: 'Draft', date: 'Yesterday', author: 'M. Kamau', type: 'draft' },
-    { id: 'TMP-2022-011', name: 'NDA 2022 Agreement', category: 'Corporate', version: 'v3.9', status: 'Archived', date: 'Jan 10, 2023', author: 'System', type: 'archive' },
-    { id: 'TMP-2024-656', name: 'Partnership Agreement', category: 'Corporate', version: 'v1.2', status: 'Active', date: 'Aug 15, 2023', author: 'J. Dee', type: 'doc' },
-  ];
+  const [activeTab, setActiveTab] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [templates, setTemplates] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Form State
+  const [formData, setFormData] = useState({
+    name: '',
+    category: 'General',
+    description: '',
+    file: null
+  });
+  const [editingId, setEditingId] = useState(null);
+
+  // --- FETCH DATA ---
+  const fetchTemplates = async () => {
+    try {
+      setIsLoading(true);
+      const data = await getTemplates();
+      if (data && data.templates) {
+        setTemplates(data.templates);
+      }
+    } catch (error) {
+      console.error("Failed to fetch templates:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTemplates();
+  }, []);
+
+  // --- ACTIONS ---
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFormData({ ...formData, file });
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const data = new FormData();
+      data.append('name', formData.name);
+      data.append('category', formData.category);
+      data.append('description', formData.description || '');
+      if (formData.file) {
+        data.append('file', formData.file);
+      }
+
+      if (editingId) {
+        await updateTemplate(editingId, data);
+        alert('Template updated successfully');
+      } else {
+        if (!formData.file) {
+          alert('Please select a file');
+          return;
+        }
+        await createTemplate(data);
+        alert('Template uploaded successfully');
+      }
+
+      setShowUploadModal(false);
+      setFormData({ name: '', category: 'General', description: '', file: null });
+      setEditingId(null);
+      fetchTemplates();
+    } catch (error) {
+      console.error("Save failed:", error);
+      alert('Failed to save template.');
+    }
+  };
+
+  const handleEdit = (template) => {
+    setEditingId(template.id);
+    setFormData({
+      name: template.name,
+      category: template.category,
+      description: template.description,
+      file: null // Don't require file on edit unless changing
+    });
+    setShowUploadModal(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (confirm('Are you sure you want to delete this template?')) {
+      try {
+        await deleteTemplate(id);
+        setTemplates(prev => prev.filter(t => t.id !== id));
+      } catch (error) {
+        console.error("Delete failed:", error);
+        alert('Failed to delete template.');
+      }
+    }
+  };
+
+  const handleCreateNew = () => {
+    setEditingId(null);
+    setFormData({ name: '', category: 'General', description: '', file: null });
+    setShowUploadModal(true);
+  };
+
+  // --- FILTERING ---
+  const filteredTemplates = templates.filter(t => {
+    const matchesSearch = t.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      t.category.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesTab = activeTab === 'all' || t.category.toLowerCase() === activeTab.toLowerCase();
+    return matchesSearch && matchesTab;
+  });
 
   return (
-    <div className="space-y-6 bg-gray-50 p-8 h-[calc(100vh-64px)] overflow-y-auto font-sans">
-      {/* Header */}
-      <div className="flex justify-between items-center">
+    <div className="p-8 h-[calc(100vh-64px)] overflow-y-auto bg-gray-50">
+      <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Legal Template Management</h1>
-          <p className="text-gray-500 text-sm mt-1">Manage master legal document templates for the Instant Document Generator.</p>
+          <h1 className="text-2xl font-bold text-gray-900">Legal Templates</h1>
+          <p className="text-gray-500 mt-1">Manage master document templates for the platform.</p>
         </div>
-        <div className="flex space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-600 hover:bg-gray-50 text-sm font-medium transition-colors">
-            <Download className="inline-block w-4 h-4 mr-2" />
-            Export List
-          </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg shadow-sm hover:bg-blue-700 text-sm font-medium transition-colors flex items-center">
-            <Plus className="w-4 h-4 mr-2" />
-            Upload New Template
-          </button>
+        <button
+          onClick={handleCreateNew}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 hover:bg-blue-700 transition shadow-sm"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Upload New Template</span>
+        </button>
+      </div>
+
+      {/* Filters */}
+      <div className="bg-white rounded-xl border border-gray-200 p-4 mb-6 shadow-sm flex justify-between items-center">
+        <div className="flex items-center space-x-4">
+          {['All', 'Corporate', 'Civil', 'Criminal', 'Real Estate'].map(tab => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab === 'All' ? 'all' : tab)}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${(activeTab === 'all' && tab === 'All') || activeTab === tab
+                  ? 'bg-blue-50 text-blue-600'
+                  : 'text-gray-600 hover:bg-gray-50'
+                }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-64">
+          <Search className="absolute left-3 top-2.5 text-gray-400 w-4 h-4" />
+          <input
+            type="text"
+            placeholder="Search templates..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
       </div>
 
-      {/* Top Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {[
-          { title: 'Total Templates', count: 142, icon: <FileText size={24}/>, bg: 'bg-blue-50 text-blue-600' },
-          { title: 'Active', count: 115, icon: <CheckCircle size={24}/>, bg: 'bg-green-50 text-green-600' },
-          { title: 'Drafts', count: 12, icon: <Edit2 size={24}/>, bg: 'bg-yellow-50 text-yellow-600' },
-          { title: 'Archived', count: 15, icon: <Archive size={24}/>, bg: 'bg-gray-50 text-gray-600' }
-        ].map((card, idx) => (
-          <div key={idx} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-4">
-             <div className={`w-12 h-12 rounded-lg ${card.bg} flex items-center justify-center`}>
-               {card.icon}
-             </div>
-             <div>
-               <span className="block text-gray-500 text-xs uppercase font-bold">{card.title}</span>
-               <span className="block text-2xl font-bold text-gray-800">{card.count}</span>
-             </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Filter Bar */}
-      <div className="bg-white p-4 rounded-t-xl border-b border-gray-200 flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4">
-         <div className="flex-1 relative">
-           <Search className="absolute left-3 top-2.5 text-gray-400" size={18} />
-           <input
-             type="text"
-             placeholder="Search templates by title or keyword..."
-             className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all text-sm"
-           />
-         </div>
-         <div className="flex space-x-4">
-           <div className="relative">
-             <select className="appearance-none border border-gray-200 rounded-lg pl-4 pr-10 py-2 bg-white text-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-               <option>All Categories</option>
-               <option>Civil Registration</option>
-               <option>Property</option>
-               <option>Corporate</option>
-             </select>
-             <Filter className="absolute right-3 top-2.5 text-gray-400 w-4 h-4 pointer-events-none" />
-           </div>
-           <div className="relative">
-             <select className="appearance-none border border-gray-200 rounded-lg pl-4 pr-10 py-2 bg-white text-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-               <option>All Statuses</option>
-               <option>Active</option>
-               <option>Draft</option>
-               <option>Archived</option>
-             </select>
-             <Filter className="absolute right-3 top-2.5 text-gray-400 w-4 h-4 pointer-events-none" />
-           </div>
-         </div>
-      </div>
-
-      {/* Table */}
-      <div className="bg-white rounded-b-xl shadow-sm border border-t-0 border-gray-200 overflow-hidden">
-        <table className="w-full text-left border-collapse">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase font-semibold border-b border-gray-100">
-            <tr>
-              <th className="px-6 py-4">Template Name</th>
-              <th className="px-6 py-4">Category</th>
-              <th className="px-6 py-4">Version</th>
-              <th className="px-6 py-4">Status</th>
-              <th className="px-6 py-4">Last Modified</th>
-              <th className="px-6 py-4 text-center">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100 text-sm">
-            {templates.map((template, idx) => (
-              <tr key={idx} className="hover:bg-gray-50 transition-colors group">
-                <td className="px-6 py-4">
-                  <div className="flex items-center space-x-3">
-                    <div className={`p-2 rounded-lg ${
-                      template.type === 'draft' ? 'bg-yellow-50 text-yellow-600' :
-                      template.type === 'archive' ? 'bg-gray-100 text-gray-500' :
-                      'bg-blue-50 text-blue-600'
-                    }`}>
-                      <FileText size={20} />
-                    </div>
-                    <div>
-                       <div className="font-bold text-gray-800">{template.name}</div>
-                       <div className="text-xs text-gray-400 font-mono">{template.id}</div>
+      {/* Grid */}
+      {isLoading ? (
+        <div className="flex justify-center py-20"><Loader className="animate-spin text-blue-600" /></div>
+      ) : filteredTemplates.length === 0 ? (
+        <div className="text-center py-20 text-gray-500">No templates found.</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredTemplates.map((template) => (
+            <div key={template.id} className="bg-white rounded-xl border border-gray-200 hover:border-blue-200 hover:shadow-md transition-all group">
+              <div className="p-6">
+                <div className="flex justify-between items-start mb-4">
+                  <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600">
+                    <FileText className="w-6 h-6" />
+                  </div>
+                  <div className="relative">
+                    <div className="flex space-x-1">
+                      <button onClick={() => handleEdit(template)} className="p-1.5 hover:bg-gray-100 rounded text-gray-400 hover:text-blue-600">
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button onClick={() => handleDelete(template.id)} className="p-1.5 hover:bg-gray-100 rounded text-gray-400 hover:text-red-600">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-                </td>
-                <td className="px-6 py-4">
-                  <span className="px-2.5 py-1 bg-gray-100 rounded-md text-xs font-medium text-gray-600 border border-gray-200">
-                    {template.category}
-                  </span>
-                </td>
-                <td className="px-6 py-4 text-gray-500 font-mono text-xs">{template.version}</td>
-                <td className="px-6 py-4">
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center space-x-1 ${
-                    template.status === 'Active' ? 'bg-green-100 text-green-700' :
-                    template.status === 'Draft' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-gray-100 text-gray-600'
-                  }`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${
-                       template.status === 'Active' ? 'bg-green-500' :
-                       template.status === 'Draft' ? 'bg-yellow-500' :
-                       'bg-gray-500'
-                    }`}></span>
-                    <span>{template.status}</span>
-                  </span>
-                </td>
-                <td className="px-6 py-4 text-gray-500">
-                  <div className="text-gray-900 font-medium">{template.date}</div>
-                  <div className="text-xs text-gray-400">by {template.author}</div>
-                </td>
+                </div>
+                <h3 className="font-bold text-gray-900 mb-1 line-clamp-1" title={template.name}>{template.name}</h3>
+                <div className="flex items-center text-xs text-gray-500 mb-4 space-x-2">
+                  <span className="bg-gray-100 px-2 py-0.5 rounded">{template.category}</span>
+                  <span>•</span>
+                  <span>Ver {template.version || '1.0'}</span>
+                  <span>•</span>
+                  <span>{template.date || 'Just now'}</span>
+                </div>
+                <p className="text-sm text-gray-600 mb-4 line-clamp-2 h-10">
+                  {template.description || 'No description provided.'}
+                </p>
+                <button className="w-full py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center justify-center space-x-2">
+                  <Download className="w-4 h-4" />
+                  <span>Download {template.file_type ? template.file_type.toUpperCase() : 'File'}</span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
-                {/* --- UPDATED ACTIONS COLUMN --- */}
-                <td className="px-6 py-4">
-                  <div className="flex items-center justify-center space-x-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                    <button className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="View/Edit">
-                      <Edit2 size={16} />
-                    </button>
-                    <button className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all" title="Download">
-                      <Download size={16} />
-                    </button>
-                    <button className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all" title="Delete">
-                      <Trash2 size={16} />
-                    </button>
+      {/* Upload Modal */}
+      {showUploadModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl animate-in fade-in zoom-in duration-200">
+            <div className="flex justify-between items-center p-6 border-b border-gray-100">
+              <h3 className="text-lg font-bold text-gray-900">{editingId ? 'Edit Template' : 'Upload Template'}</h3>
+              <button onClick={() => setShowUploadModal(false)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Template Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="e.g. Non-Disclosure Agreement"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                <select
+                  value={formData.category}
+                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option>General</option>
+                  <option>Corporate</option>
+                  <option>Civil</option>
+                  <option>Criminal</option>
+                  <option>Real Estate</option>
+                  <option>Family</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  rows={3}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  placeholder="Brief description of the template..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Document File</label>
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:bg-gray-50 transition relative">
+                  <input
+                    type="file"
+                    onChange={handleFileUpload}
+                    accept=".pdf,.doc,.docx"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  />
+                  <div className="flex flex-col items-center">
+                    <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-2">
+                      <UploadCloud className="w-5 h-5" />
+                    </div>
+                    <p className="text-sm font-medium text-gray-900">
+                      {formData.file ? formData.file.name : 'Click to upload or drag and drop'}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">PDF, DOCX up to 10MB</p>
                   </div>
-                </td>
+                </div>
+              </div>
 
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        {/* Pagination Footer (Optional) */}
-        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center text-xs text-gray-500">
-          <span>Showing 1-5 of 142 templates</span>
-          <div className="flex space-x-2">
-            <button className="px-3 py-1 border rounded bg-white hover:bg-gray-50 disabled:opacity-50">Previous</button>
-            <button className="px-3 py-1 border rounded bg-white hover:bg-gray-50">Next</button>
+              <div className="flex justify-end space-x-3 pt-4">
+                <button type="button" onClick={() => setShowUploadModal(false)} className="px-4 py-2 text-gray-700 font-medium hover:bg-gray-100 rounded-lg">Cancel</button>
+                <button type="submit" className="px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 shadow-sm shadow-blue-200">
+                  {editingId ? 'Save Changes' : 'Upload Template'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
-
-// Helper components for icons (since we're inside the same file for this snippet)
-const CheckCircle = ({ size }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-);
-const Archive = ({ size }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
-);
 
 export default TemplateManagement;

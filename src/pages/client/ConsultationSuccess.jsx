@@ -2,10 +2,32 @@ import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { CheckCircle, Calendar, Clock, Video, Timer, Grid, Download } from 'lucide-react';
 
+import { useAuth } from '../../context/AuthContext';
+import api from '../../services/api';
+import { toast } from 'react-hot-toast';
+
 const ConsultationSuccess = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const bookingData = location.state || {
+  const { user } = useAuth();
+  const { booking, lawyer } = location.state || {};
+
+  // formatted data for display
+  const bookingData = booking && lawyer ? {
+    bookingRef: booking.consultation_ref || `HK-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+    advocateName: lawyer.name || (lawyer.first_name + ' ' + lawyer.last_name),
+    specialty: lawyer.specialization || 'Legal Specialist',
+    rating: lawyer.rating || 4.9,
+    reviews: lawyer.reviews || 0,
+    date: booking.date ? new Date(booking.date).toDateString() : 'Date not set',
+    time: booking.time || booking.time_slot || 'Time not set',
+    timeZone: 'EAT',
+    format: booking.service_type || 'Video Consultation',
+    duration: booking.duration_minutes ? `${booking.duration_minutes} Minutes` : '60 Minutes',
+    amount: booking.amount ? parseFloat(booking.amount) : (lawyer.consultation_fee || 3000),
+    email: user?.email || 'client@example.com'
+  } : (location.state || {
+    // Fallback/Default data for direct access without state
     bookingRef: 'HK-2023-8492',
     advocateName: 'Sarah Kamau',
     specialty: 'Corporate Law Specialist',
@@ -17,15 +39,21 @@ const ConsultationSuccess = () => {
     format: 'Video Consultation',
     duration: '60 Minutes',
     amount: 3500,
-    email: 'daniel.otieno@example.com'
-  };
+    email: 'client@example.com'
+  });
 
   const handleAddToCalendar = () => {
-    alert('Calendar event would be created');
+    toast.success('Calendar event created!');
   };
 
   const handleDownloadReceipt = () => {
-    alert('Receipt download would start');
+    if (booking && booking.id) {
+      // Use absolute URL for direct download link
+      const downloadUrl = `${api.defaults.baseURL}/api/payment/receipt/${booking.id}`;
+      window.open(downloadUrl, '_blank');
+    } else {
+      toast.error('Receipt download unavailable for this session');
+    }
   };
 
   return (
@@ -36,7 +64,7 @@ const ConsultationSuccess = () => {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
               <svg className="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M10 2a8 8 0 100 16 8 8 0 000-16z"/>
+                <path d="M10 2a8 8 0 100 16 8 8 0 000-16z" />
               </svg>
               <span className="text-xl font-bold text-gray-900">Haki Yetu</span>
             </div>
@@ -85,7 +113,7 @@ const ConsultationSuccess = () => {
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
-                <img 
+                <img
                   src={`https://ui-avatars.com/api/?name=${encodeURIComponent(bookingData.advocateName)}&background=2563eb&color=fff&size=128`}
                   alt={bookingData.advocateName}
                   className="w-full h-full object-cover"
@@ -96,7 +124,7 @@ const ConsultationSuccess = () => {
                 <p className="text-gray-600">{bookingData.specialty}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <svg className="w-4 h-4 text-yellow-500 fill-current" viewBox="0 0 20 20">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                   </svg>
                   <span className="text-sm font-semibold text-gray-900">{bookingData.rating}</span>
                   <span className="text-sm text-gray-500">({bookingData.reviews} reviews)</span>
@@ -188,6 +216,10 @@ const ConsultationSuccess = () => {
                 <li className="flex items-start gap-2 text-sm text-gray-700">
                   <span className="font-semibold">3</span>
                   <span>Upload any relevant documents (contracts, ID, letters) to "My Documents" before the session starts.</span>
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <span className="font-semibold">4</span>
+                  <span>Prepare a list of all inquiries and questions to ensure a productive session with the lawyer.</span>
                 </li>
               </ol>
             </div>

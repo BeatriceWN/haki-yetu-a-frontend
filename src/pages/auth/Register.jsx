@@ -5,10 +5,10 @@ import { Shield, CheckCircle, User, Briefcase, Loader, Eye, EyeOff } from 'lucid
 import { toast } from 'react-hot-toast';
 
 const Register = () => {
-  const [role, setRole] = useState('client'); 
+  const [role, setRole] = useState('client');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -27,7 +27,7 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     try {
       const payload = {
         email: formData.email,
@@ -35,7 +35,7 @@ const Register = () => {
         role: role,
         first_name: formData.firstName,
         last_name: formData.lastName,
-        phone: formData.phone 
+        phone: formData.phone
       };
 
       // 1. REGISTER USER
@@ -44,8 +44,8 @@ const Register = () => {
 
       // Stop if registration returned an error or failed
       if (!regResponse || regResponse.success === false) {
-         console.error("Registration failed, stopping flow.");
-         throw new Error(regResponse?.message || "Registration failed.");
+        console.error("Registration failed, stopping flow.");
+        throw new Error(regResponse?.message || "Registration failed.");
       }
 
       // 2. AUTO-LOGIN (Only if Step 1 Passed)
@@ -53,14 +53,14 @@ const Register = () => {
       const loginResponse = await login(formData.email, formData.password);
 
       if (!loginResponse || loginResponse.success === false) {
-         console.error("Auto-login failed.");
-         toast.success("Account created! Please log in manually.");
-         navigate('/login');
-         return;
+        console.error("Auto-login failed.");
+        toast.success("Account created! Please log in manually.");
+        navigate('/login');
+        return;
       }
-      
+
       toast.success(`Welcome to Haki Yetu! Registered as a ${role}.`);
-      
+
       // 3. REDIRECT BASED ON ROLE (The Critical Fix)
       if (role === 'client') {
         // Direct clients to onboarding for verification
@@ -69,7 +69,7 @@ const Register = () => {
         // Direct Lawyers to the multi-step onboarding form
         navigate('/lawyer/onboarding');
       }
-      
+
     } catch (err) {
       console.error('Registration error:', err);
       console.error('Full Axios Error Object:', err);
@@ -81,10 +81,12 @@ const Register = () => {
       // Handle duplicates or other errors
       const errorMessage = err.response?.data?.message || err.response?.data?.error || err.message || 'Registration failed';
 
-      if (errorMessage.includes('already exists') || errorMessage.includes('IntegrityError')) {
-         toast.error('This email is already registered. Please login.');
+      if (errorMessage.toLowerCase().includes('already exists') ||
+        errorMessage.toLowerCase().includes('already registered') ||
+        errorMessage.includes('IntegrityError')) {
+        toast.error('This email or phone is already registered. Please login.');
       } else {
-         toast.error(`Registration failed: ${errorMessage}`);
+        toast.error(errorMessage);
       }
     } finally {
       setIsLoading(false);
@@ -93,13 +95,13 @@ const Register = () => {
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white font-sans">
-      
+
       {/* LEFT COLUMN: BRANDING (25%) */}
       <div className="hidden lg:relative lg:flex lg:col-span-1 flex-col justify-between bg-slate-900 text-white p-8 overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <img 
-            src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" 
-            alt="Office Meeting" 
+          <img
+            src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"
+            alt="Office Meeting"
             className="w-full h-full object-cover opacity-20"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-slate-900/40"></div>
@@ -110,14 +112,14 @@ const Register = () => {
             <Shield className="text-blue-500 w-6 h-6" />
             <span className="text-xl font-bold tracking-tight">Haki Yetu</span>
           </div>
-          
+
           <div className="bg-white/10 backdrop-blur-md rounded-full inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-blue-100 border border-white/10 mb-6">
             <CheckCircle size={14} className="text-green-400" />
             Trusted Platform
           </div>
 
           <h1 className="text-3xl font-bold leading-tight mb-4">
-            Legal Services, <br/>
+            Legal Services, <br />
             Simplified.
           </h1>
           <p className="text-sm text-slate-300 leading-relaxed">
@@ -127,8 +129,8 @@ const Register = () => {
 
         <div className="relative z-10 mt-8">
           <div className="flex -space-x-2 mb-3">
-            {[1,2,3].map(i => (
-              <img key={i} src={`https://i.pravatar.cc/100?img=${i+20}`} className="w-8 h-8 rounded-full border-2 border-slate-900" alt="User" />
+            {[1, 2, 3].map(i => (
+              <img key={i} src={`https://i.pravatar.cc/100?img=${i + 20}`} className="w-8 h-8 rounded-full border-2 border-slate-900" alt="User" />
             ))}
             <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-[10px] font-bold border-2 border-slate-900">
               +2k
@@ -141,7 +143,7 @@ const Register = () => {
       {/* RIGHT COLUMN: FORM (75%) */}
       <div className="lg:col-span-3 flex items-center justify-center p-8 sm:p-12 lg:p-16 bg-white">
         <div className="w-full max-w-md space-y-8">
-          
+
           <div className="text-center lg:text-left">
             <h2 className="text-3xl font-bold text-gray-900">Create your Account</h2>
             <p className="mt-2 text-gray-600">
@@ -153,11 +155,10 @@ const Register = () => {
             <button
               type="button"
               onClick={() => setRole('client')}
-              className={`flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                role === 'client' 
-                  ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200' 
+              className={`flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-200 ${role === 'client'
+                  ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
                   : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
-              }`}
+                }`}
             >
               <User size={18} />
               I am a Client
@@ -165,11 +166,10 @@ const Register = () => {
             <button
               type="button"
               onClick={() => setRole('lawyer')}
-              className={`flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                role === 'lawyer' 
-                  ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200' 
+              className={`flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-200 ${role === 'lawyer'
+                  ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
                   : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
-              }`}
+                }`}
             >
               <Briefcase size={18} />
               I am a Lawyer
@@ -275,8 +275,8 @@ const Register = () => {
             </button>
 
             <div className="flex items-center justify-center gap-2 text-xs text-gray-400 mt-4">
-               <Shield size={12} className="text-green-500" />
-               <span>Verified by Law Society of Kenya Standards</span>
+              <Shield size={12} className="text-green-500" />
+              <span>Verified by Law Society of Kenya Standards</span>
             </div>
           </form>
         </div>

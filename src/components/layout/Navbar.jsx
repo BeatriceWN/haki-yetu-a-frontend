@@ -1,86 +1,228 @@
-import React, { useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { MessageSquare, LogOut, User } from 'lucide-react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { MessageSquare, LogOut, User, Menu, X, Settings, ChevronDown, LayoutDashboard } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import NotificationBell from './NotificationBell';
 
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const handleLogout = () => {
     logout();
     navigate('/');
+    setUserMenuOpen(false);
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const getDashboardLink = () => {
+    if (!user) return '/';
+    if (user.role === 'lawyer') return '/lawyer/dashboard';
+    if (user.role === 'admin') return '/admin/dashboard';
+    return '/client/dashboard';
   };
 
   return (
-    <nav className="bg-white shadow-sm border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+    <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <Link to="/" className="text-xl font-bold text-primary hover:text-blue-800 transition-colors">
-              Haki Yetu
+
+          {/* Logo and Primary Nav */}
+          <div className="flex items-center gap-8">
+            <Link to="/" className="flex items-center gap-2 group">
+              <div className="bg-primary p-1.5 rounded-lg group-hover:bg-blue-800 transition">
+                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                </svg>
+              </div>
+              <span className="text-xl font-bold text-gray-900 tracking-tight">Haki Yetu</span>
             </Link>
+
+            {/* Desktop Nav Links */}
+            <div className="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-600">
+              {!user ? (
+                <>
+                  <Link to="/services" className="hover:text-primary transition">Services</Link>
+                  <Link to="/advocates" className="hover:text-primary transition">Find a Lawyer</Link>
+                  <Link to="/pricing" className="hover:text-primary transition">Pricing</Link>
+                  <Link to="/about" className="hover:text-primary transition">About</Link>
+                </>
+              ) : (
+                <>
+                  <Link to={getDashboardLink()} className="hover:text-primary transition flex items-center gap-1">
+                    <LayoutDashboard className="w-4 h-4" />
+                    Dashboard
+                  </Link>
+                  {user.role === 'client' && (
+                    <Link to="/marketplace" className="hover:text-primary transition">Services</Link>
+                  )}
+                  {user.role === 'client' && (
+                    <Link to="/advocates" className="hover:text-primary transition">Advocates</Link>
+                  )}
+                  <Link to="/chat" className="hover:text-primary transition flex items-center gap-1">
+                    <MessageSquare className="w-4 h-4" />
+                    Messages
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center space-x-4">
-            {!user ? (
-              // Not logged in - show login button
-              <Link
-                to="/login"
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-              >
-                Login
-              </Link>
-            ) : (
-              // Logged in - show user controls
-              <>
-                {user.role === 'client' && (
-                  <>
-                    <Link
-                      to="/services"
-                      className="flex items-center space-x-2 text-gray-700 hover:text-primary transition-colors"
-                    >
-                      <User className="w-5 h-5" />
-                      <span>Services</span>
-                    </Link>
-                    <Link
-                      to="/marketplace"
-                      className="flex items-center space-x-2 text-gray-700 hover:text-primary transition-colors"
-                    >
-                      <User className="w-5 h-5" />
-                      <span>Find a Lawyer</span>
-                    </Link>
-                  </>
-                )}
+          {/* Right Section: Auth & Mobile Menu */}
+          <div className="flex items-center gap-4">
 
-                <Link
-                  to="/chat"
-                  className="flex items-center space-x-2 text-gray-700 hover:text-primary transition-colors"
-                >
-                  <MessageSquare className="w-5 h-5" />
-                  <span>Messages</span>
-                </Link>
-
+            {/* Authenticated State */}
+            {user ? (
+              <div className="flex items-center gap-3">
                 <NotificationBell />
 
-                <div className="flex items-center space-x-2 text-gray-700">
-                  <User className="w-5 h-5" />
-                  <span>{user.name}</span>
-                </div>
+                {/* User Dropdown */}
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    onClick={() => setUserMenuOpen(!userMenuOpen)}
+                    className="flex items-center gap-2 p-1 pl-2 pr-3 rounded-full border border-gray-200 hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-gray-200 overflow-hidden border border-gray-200">
+                      {user.avatar_url || user.profile_image_url ? (
+                        <img
+                          src={user.avatar_url || user.profile_image_url}
+                          alt={user.first_name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-primary text-white font-bold text-xs">
+                          {user.first_name ? user.first_name[0].toUpperCase() : 'U'}
+                        </div>
+                      )}
+                    </div>
+                    <span className="text-sm font-medium text-gray-700 hidden sm:block max-w-[100px] truncate">
+                      {user.first_name}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+                  </button>
 
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center space-x-2 text-gray-700 hover:text-red-600 transition-colors"
+                  {/* Dropdown Menu */}
+                  {userMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-100 py-2 animate-in fade-in zoom-in-95 duration-200">
+                      <div className="px-4 py-3 border-b border-gray-100 mb-2">
+                        <p className="text-sm font-semibold text-gray-900">{user.first_name} {user.last_name}</p>
+                        <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                      </div>
+
+                      <Link
+                        to={user.role === 'client' ? "/client/settings" : "/profile"}
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                      >
+                        <Settings className="w-4 h-4" />
+                        Account Settings
+                      </Link>
+                      <Link
+                        to={getDashboardLink()}
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                      >
+                        <LayoutDashboard className="w-4 h-4" />
+                        Dashboard
+                      </Link>
+
+                      <div className="border-t border-gray-100 my-1"></div>
+
+                      <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Sign Out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              /* Public State Buttons */
+              <div className="hidden md:flex items-center gap-3">
+                <Link
+                  to="/login"
+                  className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition"
                 >
+                  Log In
+                </Link>
+                <Link
+                  to="/register"
+                  className="px-5 py-2 text-sm font-medium bg-primary text-white rounded-lg hover:bg-blue-800 transition shadow-sm hover:shadow"
+                >
+                  Get Started
+                </Link>
+              </div>
+            )}
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition"
+            >
+              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu Panel */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-gray-200 bg-white">
+          <div className="px-4 py-4 space-y-3">
+            {!user ? (
+              <>
+                <Link to="/services" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-50">Services</Link>
+                <Link to="/advocates" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-50">Advocates</Link>
+                <Link to="/pricing" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-50">Pricing</Link>
+                <div className="pt-4 flex flex-col gap-3">
+                  <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="w-full text-center px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium">Log In</Link>
+                  <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="w-full text-center px-4 py-2 bg-primary text-white rounded-lg font-medium">Get Started</Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 px-3 pb-3 border-b border-gray-100">
+                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                    {user.first_name ? user.first_name[0] : 'U'}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-gray-900">{user.first_name} {user.last_name}</p>
+                    <p className="text-xs text-gray-500">{user.email}</p>
+                  </div>
+                </div>
+                <Link to={getDashboardLink()} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50">
+                  <LayoutDashboard className="w-5 h-5 text-gray-500" />
+                  <span>Dashboard</span>
+                </Link>
+                <Link to="/client/settings" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50">
+                  <Settings className="w-5 h-5 text-gray-500" />
+                  <span>Settings</span>
+                </Link>
+                <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-red-50 text-red-600">
                   <LogOut className="w-5 h-5" />
-                  <span>Logout</span>
+                  <span>Sign Out</span>
                 </button>
               </>
             )}
           </div>
         </div>
-      </div>
+      )}
     </nav>
   );
 };
