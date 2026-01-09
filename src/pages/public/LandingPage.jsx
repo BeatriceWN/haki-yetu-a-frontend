@@ -97,24 +97,18 @@ const LandingPage = () => {
           <div className="grid md:grid-cols-3 gap-8">
             <ServiceCard
               icon={<FileText className="h-12 w-12 text-[#1E40AF]" />}
-              title="Instant Document Generator"
-              description="Create legally binding documents with AI assistance and expert review within minutes."
-              ctaText="Start Drafting →"
-              ctaLink="/services/drafting"
+              title="AI Document Summarizer"
+              description="Upload complex legal documents and get instant AI-powered summaries with key insights."
             />
             <ServiceCard
               icon={<Shield className="h-12 w-12 text-[#1E40AF]" />}
               title="Remote Notarization"
               description="Get your documents notarized digitally through secure video verification."
-              ctaText="Book Notary →"
-              ctaLink="/services/notarization"
             />
             <ServiceCard
               icon={<Users className="h-12 w-12 text-[#1E40AF]" />}
               title="Virtual Consultations"
               description="Connect with verified lawyers for personalized legal advice and guidance."
-              ctaText="Find Advocate →"
-              ctaLink="/advocates"
             />
           </div>
         </div>
@@ -262,20 +256,13 @@ const LandingPage = () => {
 };
 
 // Service Card Component
-const ServiceCard = ({ icon, title, description, ctaText, ctaLink }) => (
+const ServiceCard = ({ icon, title, description }) => (
   <div className="bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition duration-300 border border-gray-100">
     <div className="flex items-center justify-center w-16 h-16 bg-gray-100 rounded-lg mb-6 mx-auto">
       {icon}
     </div>
     <h3 className="text-xl font-bold text-gray-900 mb-3 text-center">{title}</h3>
-    <p className="text-gray-600 mb-6 leading-relaxed text-center">{description}</p>
-
-    <Link
-      to={ctaLink}
-      className="text-[#1E40AF] font-semibold hover:text-blue-800 transition inline-flex items-center justify-center w-full"
-    >
-      {ctaText}
-    </Link>
+    <p className="text-gray-600 leading-relaxed text-center">{description}</p>
   </div>
 );
 
