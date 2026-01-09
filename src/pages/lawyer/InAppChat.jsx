@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, Send, Paperclip, Video, Phone, MoreVertical,
-  CheckCheck, Download, Calendar, AlertCircle, Ban
+  CheckCheck, Download, Calendar, AlertCircle, Ban, Loader2
 } from 'lucide-react';
+import { io } from 'socket.io-client';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-hot-toast';
 
 const InAppChat = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
 
   const [contacts, setContacts] = useState([]);
@@ -18,6 +20,8 @@ const InAppChat = () => {
   const [messageInput, setMessageInput] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [loadingContacts, setLoadingContacts] = useState(true);
+  const [socket, setSocket] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const messagesEndRef = useRef(null);
 
@@ -28,11 +32,34 @@ const InAppChat = () => {
         setLoadingContacts(true);
         const response = await api.get('/chat/conversations');
         // Backend returns list of conversations with partner details
-        setContacts(response.data.conversations || []);
+        const conversations = response.data.conversations || [];
+        setContacts(conversations);
 
-        // Auto-select first contact if available
-        if (response.data.conversations && response.data.conversations.length > 0) {
-          setSelectedContact(response.data.conversations[0]);
+        // Check if we have a specific partner to select from navigation state
+        const targetPartnerId = location.state?.partnerId;
+        if (targetPartnerId) {
+          // Find or create conversation with this partner
+          const existingConvo = conversations.find(
+            c => String(c.partner_id) === String(targetPartnerId)
+          );
+          if (existingConvo) {
+            setSelectedContact(existingConvo);
+          } else {
+            // Create a temporary contact entry for the new conversation
+            const partnerName = location.state?.partnerName || 'Lawyer';
+            setSelectedContact({
+              id: 'new',
+              partner_id: targetPartnerId,
+              partner_name: partnerName,
+              partner_avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(partnerName)}&background=1E40AF&color=fff`,
+              partner_role: 'lawyer',
+              last_message_preview: 'Start a conversation...',
+              last_message_time: new Date().toISOString()
+            });
+          }
+        } else if (conversations.length > 0) {
+          // Auto-select first contact if no specific partner requested
+          setSelectedContact(conversations[0]);
         }
       } catch (error) {
         console.error('Failed to fetch contacts:', error);
@@ -42,9 +69,58 @@ const InAppChat = () => {
     };
 
     fetchContacts();
-  }, []);
+  }, [location.state]);
 
-  // 2. Fetch Messages when contact changes
+  // 2. Socket.IO Connection for real-time messaging
+  useEffect(() => {
+    if (!selectedContact) return;
+
+    const token = localStorage.getItem('token');
+    const socketConnection = io('http://localhost:5000', {
+      auth: { token }
+    });
+
+    socketConnection.on('connect', () => {
+      console.log('🔌 Lawyer Chat: Connected to socket server');
+      // Join chat room with partner
+      socketConnection.emit('join_chat', {
+        partner_id: selectedContact.partner_id
+      });
+    });
+
+    socketConnection.on('receive_message', (message) => {
+      console.log('📥 Received message via socket:', message);
+      // Add new message to state if it's for this conversation
+      const partnerId = selectedContact.partner_id;
+      if (String(message.sender_id) === String(partnerId) ||
+        String(message.recipient_id) === String(partnerId)) {
+        setMessages(prev => {
+          // Avoid duplicates by checking if message ID exists
+          const exists = prev.some(m => m.id === message.id);
+          if (exists) return prev;
+          return [...prev, {
+            id: message.id,
+            sender_id: message.sender_id,
+            content: message.content || message.message,
+            created_at: message.created_at || message.sent_at,
+            is_read: message.is_read || false
+          }];
+        });
+      }
+    });
+
+    socketConnection.on('disconnect', () => {
+      console.log('🔌 Lawyer Chat: Disconnected from socket server');
+    });
+
+    setSocket(socketConnection);
+
+    return () => {
+      socketConnection.disconnect();
+    };
+  }, [selectedContact, user?.id]);
+
+  // 3. Fetch Messages when contact changes (initial load)
   useEffect(() => {
     if (!selectedContact) return;
 
@@ -58,8 +134,8 @@ const InAppChat = () => {
     };
 
     fetchMessages();
-    // In a real app, you'd set up polling or a socket connection here
-    const interval = setInterval(fetchMessages, 5000); // Simple polling every 5s
+    // Keep polling as backup (reduced to every 10 seconds since we have socket now)
+    const interval = setInterval(fetchMessages, 10000);
     return () => clearInterval(interval);
   }, [selectedContact]);
 
@@ -71,31 +147,106 @@ const InAppChat = () => {
   const handleSendMessage = async () => {
     if (!messageInput.trim() || !selectedContact) return;
 
+    const content = messageInput.trim();
+    const recipientId = selectedContact.partner_id;
+
+    // Optimistic update
+    const newMessage = {
+      id: Date.now(), // temporary ID
+      sender_id: user.id,
+      content: content,
+      created_at: new Date().toISOString(),
+      is_read: false
+    };
+    setMessages(prev => [...prev, newMessage]);
+    setMessageInput('');
+
     try {
-      const payload = {
-        recipient_id: selectedContact.partner_id,
-        content: messageInput
-      };
-
-      // Optimistic update
-      const newMessage = {
-        id: Date.now(), // temporary ID
-        sender_id: user.id,
-        content: messageInput,
-        created_at: new Date().toISOString(),
-        is_read: false
-      };
-      setMessages([...messages, newMessage]);
-      setMessageInput('');
-
-      await api.post('/chat/send', payload);
-      // Refresh to get server confirmed message
-      const response = await api.get(`/chat/history/${selectedContact.partner_id}`);
-      setMessages(response.data.messages || []);
-
+      // Send via socket for real-time delivery
+      if (socket && socket.connected) {
+        socket.emit('send_message', {
+          recipient_id: recipientId,
+          content: content,
+          message: content
+        });
+        console.log('📤 Message sent via socket');
+      } else {
+        // Fallback to HTTP API
+        await api.post('/chat/send', {
+          recipient_id: recipientId,
+          content: content
+        });
+        console.log('📤 Message sent via HTTP API');
+      }
     } catch (error) {
       console.error('Failed to send message:', error);
       toast.error('Failed to send message');
+    }
+  };
+
+  const handleFileSelect = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Reset input value to allow selecting same file again
+    e.target.value = '';
+
+    if (!selectedContact) {
+      toast.error('Please select a conversation first');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('client_id', selectedContact.partner_id);
+    formData.append('description', `Shared via chat`);
+
+    setIsUploading(true);
+    const toastId = toast.loading('Sharing document...');
+
+    try {
+      const response = await api.post('/lawyer/share-document', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+
+      toast.success('Document shared successfully', { id: toastId });
+
+      // Send a notification message in chat
+      const content = `📄 Shared a document: ${file.name}`;
+      const recipientId = selectedContact.partner_id;
+
+      // Send via socket
+      if (socket && socket.connected) {
+        socket.emit('send_message', {
+          recipient_id: recipientId,
+          content: content,
+          message: content
+        });
+      } else {
+        // Fallback HTTP
+        await api.post('/chat/send', {
+          recipient_id: recipientId,
+          content: content
+        });
+      }
+
+      // Optimistic update for chat UI
+      const newMessage = {
+        id: Date.now(),
+        sender_id: user.id,
+        content: content,
+        created_at: new Date().toISOString(),
+        is_read: false
+      };
+      setMessages(prev => [...prev, newMessage]);
+
+    } catch (error) {
+      console.error('Failed to share document:', error);
+      toast.error(error.response?.data?.error || 'Failed to share document', { id: toastId });
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -253,9 +404,21 @@ const InAppChat = () => {
             {/* Input Area */}
             <div className="p-4 border-t border-gray-200 bg-white">
               <div className="flex items-end gap-3">
-                <button className="p-3 bg-gray-100 text-slate-600 rounded-xl hover:bg-gray-200 transition">
-                  <Paperclip size={20} />
-                </button>
+                <input
+                  type="file"
+                  id="chat-file-upload"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                  accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png"
+                  disabled={isUploading}
+                />
+                <label
+                  htmlFor="chat-file-upload"
+                  className={`p-3 bg-gray-100 text-slate-600 rounded-xl hover:bg-gray-200 transition cursor-pointer flex items-center justify-center ${isUploading ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
+                  title="Share Document"
+                >
+                  {isUploading ? <Loader2 size={20} className="animate-spin" /> : <Paperclip size={20} />}
+                </label>
 
                 <div className="flex-1">
                   <textarea

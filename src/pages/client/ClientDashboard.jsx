@@ -19,7 +19,8 @@ import {
   Shield,
   Bell,
   ChevronRight,
-  LifeBuoy
+  LifeBuoy,
+  Sparkles
 } from 'lucide-react';
 
 const ClientDashboard = () => {
@@ -167,6 +168,10 @@ const ClientDashboard = () => {
             <button onClick={() => navigate('/client/support')} className="flex items-center gap-3 w-full px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium transition">
               <LifeBuoy size={20} />
               Support
+            </button>
+            <button onClick={() => navigate('/client/ai-summarizer')} className="flex items-center gap-3 w-full px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium transition">
+              <Sparkles size={20} />
+              AI Summarizer
             </button>
             <button onClick={() => navigate('/settings')} className="flex items-center gap-3 w-full px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium transition">
               <Settings size={20} />
