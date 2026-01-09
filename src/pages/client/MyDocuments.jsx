@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
-import { FileText, Download, Eye, FolderOpen } from 'lucide-react';
-import { mockDocuments } from '../../data/demoFixtures';
+import { FileText, Download, Eye, FolderOpen, Inbox } from 'lucide-react';
 import BackButton from '../../components/common/BackButton';
 
 const MyDocuments = () => {
@@ -13,12 +12,12 @@ const MyDocuments = () => {
   useEffect(() => {
     const fetchDocs = async () => {
       try {
-        const response = await api.get('/api/marketplace/documents/user/1');
-        setDocuments(response.data || []);
+        const response = await api.get('/client/documents');
+        setDocuments(response.data?.documents || []);
       } catch (err) {
-        console.error("Failed to load docs, using demo data");
-        // Fallback to mock data if API fails or returns empty
-        setDocuments(mockDocuments);
+        console.error("Failed to load docs:", err);
+        // No mock fallback - show empty state
+        setDocuments([]);
       } finally {
         setLoading(false);
       }
@@ -59,14 +58,14 @@ const MyDocuments = () => {
                     {new Date(doc.created_at).toLocaleDateString()}
                   </span>
                 </div>
-                
+
                 <h3 className="font-bold text-gray-900 mb-1 truncate" title={doc.original_name}>
                   {doc.original_name}
                 </h3>
                 <p className="text-sm text-gray-500 mb-6">Generated File</p>
-                
+
                 <div className="flex space-x-3">
-                  <button 
+                  <button
                     onClick={() => handleDownload(doc.url, doc.filename)}
                     className="flex-1 flex items-center justify-center py-2 border border-gray-200 rounded-lg text-sm font-semibold hover:bg-gray-50"
                   >
@@ -75,10 +74,12 @@ const MyDocuments = () => {
                 </div>
               </div>
             ))}
-            
+
             {documents.length === 0 && (
-              <div className="col-span-3 text-center py-12 text-gray-400">
-                You have no documents yet.
+              <div className="col-span-3 text-center py-16">
+                <Inbox className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+                <h3 className="text-lg font-semibold text-gray-700 mb-2">No Documents Yet</h3>
+                <p className="text-gray-500">Documents shared by your lawyer will appear here.</p>
               </div>
             )}
           </div>
