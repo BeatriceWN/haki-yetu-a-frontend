@@ -245,7 +245,7 @@ const LawyerVerification = () => {
                       </div>
                     ) : (
                       <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden shrink-0">
-                        <img src={`https://i.pravatar.cc/150?img=${lawyer.id}`} alt={lawyer.name} className="w-full h-full object-cover" />
+                        <img src={getFullUrl(lawyer.profile_picture_url || `https://i.pravatar.cc/150?img=${lawyer.id}`)} alt={lawyer.name} className="w-full h-full object-cover" />
                       </div>
                     )}
                     <div className="min-w-0">
@@ -287,7 +287,7 @@ const LawyerVerification = () => {
                   {selectedLawyer.initials ? (
                     <div className="w-full h-full bg-gray-100 flex items-center justify-center text-xl font-bold text-gray-500">{selectedLawyer.initials}</div>
                   ) : (
-                    <img src={`https://i.pravatar.cc/150?img=${selectedLawyer.id}`} className="w-full h-full object-cover" />
+                    <img src={getFullUrl(selectedLawyer.profile_picture_url || `https://i.pravatar.cc/150?img=${selectedLawyer.id}`)} className="w-full h-full object-cover" />
                   )}
                 </div>
                 <div>

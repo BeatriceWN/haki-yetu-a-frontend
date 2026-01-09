@@ -99,8 +99,8 @@ const Dashboard = () => {
         {[
           { label: 'Total Active Clients', val: stats?.total_users?.client || 0, change: '+12%', color: 'blue', icon: <Users className="w-5 h-5" /> },
           { label: 'Pending Lawyers', val: stats?.pending_lawyers_count || 0, change: '+5%', color: 'purple', icon: <Check className="w-5 h-5" /> },
-          { label: 'Total Revenue', val: `KES ${stats?.total_revenue?.toLocaleString() || 0}`, change: '+8%', color: 'green', icon: <DollarSign className="w-5 h-5" /> },
-          { label: 'Pending Verifications', val: stats?.pending_verifications || 0, change: '+2%', color: 'yellow', icon: <Activity className="w-5 h-5" /> },
+          { label: 'Total Revenue', val: `KES ${(stats?.total_revenue || 0).toLocaleString()}`, change: '+8%', color: 'green', icon: <DollarSign className="w-5 h-5" /> },
+          { label: 'Pending Verifications', val: stats?.pending_verifications?.total || stats?.pending_verifications || 0, change: '+2%', color: 'yellow', icon: <Activity className="w-5 h-5" /> },
         ].map((stat, idx) => (
           <div key={idx} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between h-32">
             <div className="flex justify-between items-start">
