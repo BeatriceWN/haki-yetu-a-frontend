@@ -30,6 +30,13 @@ const LawyerRegistrationForm = () => {
     barAdmission: ''
   });
 
+  // Step 3: Document state
+  const [documents, setDocuments] = useState({
+    practicing_certificate: null,
+    national_id: null,
+    resume: null
+  });
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [newSpecialization, setNewSpecialization] = useState('');
@@ -121,6 +128,12 @@ const LawyerRegistrationForm = () => {
           return false;
         }
         break;
+      case 3:
+        if (!documents.practicing_certificate || !documents.national_id || !documents.resume) {
+          setError('All required documents must be uploaded: Practicing Certificate, National ID/Passport, and CV');
+          return false;
+        }
+        break;
       default:
         break;
     }
@@ -128,9 +141,16 @@ const LawyerRegistrationForm = () => {
     return true;
   };
 
-  const nextStep = () => {
+  const handleNext = (e) => {
+    e.preventDefault(); // Prevent any form submission
+
+    console.log('handleNext called for step:', currentStep);
+
     if (validateStep(currentStep)) {
-      setCurrentStep(currentStep + 1);
+      console.log('Validation passed, moving to step:', currentStep + 1);
+      setCurrentStep(prev => prev + 1);
+    } else {
+      console.log('Validation failed for step:', currentStep);
     }
   };
 
@@ -145,31 +165,35 @@ const LawyerRegistrationForm = () => {
     setLoading(true);
 
     try {
-      // Prepare the profile payload
-      const lawyerProfileData = {
-        lsk_number: formData.lskNumber,
-        bio: formData.bio,
-        specialization: formData.specializations.join(', '), // Map array to single string
-        experience_years: parseInt(formData.yearsOfExperience, 10) || 0,
-        location: formData.location,
-        languages: formData.languages,
-        education: formData.education,
-        certifications: formData.certifications,
-        bar_admission: formData.barAdmission,
-        gender: formData.gender,
-        kra_pin: formData.kraPin
-      };
+      // Create FormData for file uploads
+      const formDataToSend = new FormData();
 
-      console.log("Submitting Payload:", lawyerProfileData);
+      // Add text fields
+      formDataToSend.append('lsk_number', formData.lskNumber);
+      formDataToSend.append('bio', formData.bio);
+      formDataToSend.append('specialization', formData.specializations.join(', ')); // Map array to single string
+      formDataToSend.append('experience_years', parseInt(formData.yearsOfExperience, 10) || 0);
+      formDataToSend.append('location', formData.location);
+      formDataToSend.append('languages', JSON.stringify(formData.languages));
+      formDataToSend.append('education', formData.education);
+      formDataToSend.append('certifications', formData.certifications);
+      formDataToSend.append('bar_admission', formData.barAdmission);
+      formDataToSend.append('gender', formData.gender);
+      formDataToSend.append('kra_pin', formData.kraPin);
+
+      // Add file fields
+      formDataToSend.append('practicing_certificate', documents.practicing_certificate);
+      formDataToSend.append('national_id', documents.national_id);
+      formDataToSend.append('resume', documents.resume);
+
+      console.log("Submitting FormData with files");
 
       if (user) {
-        // --- SCENARIO A: User is already logged in (The Fix) ---
-        // We do NOT call register(). We call the endpoint to create/update the profile.
+        // --- SCENARIO A: User is already logged in ---
         console.log("Submitting lawyer profile for existing user...");
 
-        // Note: Ensure this endpoint matches your backend route in app/lawyer/routes.py
-        // Commonly: /api/lawyer/profile or /api/lawyer/onboarding
-        await api.post('/api/lawyer/profile', lawyerProfileData);
+        // Use FormData endpoint (let Axios handle Content-Type automatically)
+        await api.post('/api/lawyer/profile', formDataToSend);
 
         toast.success("Profile submitted for verification!");
         navigate('/verification-pending'); // Send them to verification pending page
@@ -177,23 +201,32 @@ const LawyerRegistrationForm = () => {
       } else {
         // --- SCENARIO B: Brand new user (Fallback) ---
         // This runs if they somehow accessed this form without logging in first
+
+        // For new users, we need to handle registration differently since files are involved
+        // First register the user, then upload documents separately
         const registrationData = {
           name: formData.name,
           email: formData.email,
           password: formData.password,
-          role: 'lawyer', // Changed from 'advocate' to match your system
+          role: 'lawyer',
           phone: formData.phone,
-          lawyer_profile: lawyerProfileData
+          first_name: formData.name.split(' ')[0],
+          last_name: formData.name.split(' ').slice(1).join(' '),
+          gender: formData.gender,
+          kra_pin: formData.kraPin
         };
 
         const result = await register(registrationData);
 
         if (!result.success) {
           throw new Error(result.error || "Registration failed");
-        } else {
-          toast.success('Registration successful!');
-          navigate('/verification-pending');
         }
+
+        // After successful registration, upload the profile with documents
+        await api.post('/api/lawyer/profile', formDataToSend);
+
+        toast.success('Registration and documents submitted successfully!');
+        navigate('/verification-pending');
       }
 
     } catch (err) {
@@ -508,63 +541,197 @@ const LawyerRegistrationForm = () => {
     </div>
   );
 
+  // File handling functions
+  const handleFileChange = (field, event) => {
+    const file = event.target.files[0];
+    if (file) {
+      // Basic validation (size < 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error(`${field.replace('_', ' ')} is too large. Max size is 5MB.`);
+        return;
+      }
+      setDocuments({ ...documents, [field]: file });
+      toast.success(`${field.replace('_', ' ')} uploaded successfully`);
+    }
+  };
+
+  const removeFile = (field) => {
+    setDocuments({ ...documents, [field]: null });
+    // Clear the input value
+    const input = document.getElementById(field);
+    if (input) input.value = '';
+  };
+
   const renderStep3 = () => (
-    <div className="space-y-4">
-      <h3 className="text-lg font-medium text-gray-900 mb-4">Additional Information</h3>
+    <div className="space-y-6">
+      <h3 className="text-lg font-medium text-gray-900 mb-4">Document Verification</h3>
+      <p className="text-sm text-gray-600 mb-6">
+        Please upload the required documents to complete your registration. All documents are required for verification.
+      </p>
 
+      {/* Practicing Certificate */}
       <div>
-        <label htmlFor="education" className="block text-sm font-medium text-gray-700">
-          Education & Qualifications
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Practicing Certificate *
         </label>
-        <textarea
-          id="education"
-          name="education"
-          rows={3}
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-          placeholder="List your educational background and qualifications..."
-          value={formData.education}
-          onChange={handleChange}
-        />
+        {!documents.practicing_certificate ? (
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:bg-gray-50 transition cursor-pointer">
+            <input
+              type="file"
+              id="practicing_certificate"
+              onChange={(e) => handleFileChange('practicing_certificate', e)}
+              className="hidden"
+              accept=".pdf,.jpg,.jpeg,.png"
+            />
+            <label htmlFor="practicing_certificate" className="cursor-pointer">
+              <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <p className="text-sm text-gray-600 font-medium">Click to upload Practicing Certificate</p>
+              <p className="text-xs text-gray-400 mt-1">PDF, JPG or PNG (Max 5MB)</p>
+            </label>
+          </div>
+        ) : (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="bg-green-100 p-2 rounded-lg">
+                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-green-800">{documents.practicing_certificate.name}</p>
+                <p className="text-xs text-green-600">{(documents.practicing_certificate.size / 1024 / 1024).toFixed(2)} MB</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => removeFile('practicing_certificate')}
+              className="p-2 hover:bg-green-100 rounded-full text-green-700 transition"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
 
+      {/* National ID / Passport */}
       <div>
-        <label htmlFor="certifications" className="block text-sm font-medium text-gray-700">
-          Certifications & Awards
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          National ID / Passport *
         </label>
-        <textarea
-          id="certifications"
-          name="certifications"
-          rows={3}
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-          placeholder="List any relevant certifications, awards, or professional memberships..."
-          value={formData.certifications}
-          onChange={handleChange}
-        />
+        {!documents.national_id ? (
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:bg-gray-50 transition cursor-pointer">
+            <input
+              type="file"
+              id="national_id"
+              onChange={(e) => handleFileChange('national_id', e)}
+              className="hidden"
+              accept=".pdf,.jpg,.jpeg,.png"
+            />
+            <label htmlFor="national_id" className="cursor-pointer">
+              <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <p className="text-sm text-gray-600 font-medium">Click to upload National ID / Passport</p>
+              <p className="text-xs text-gray-400 mt-1">PDF, JPG or PNG (Max 5MB)</p>
+            </label>
+          </div>
+        ) : (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="bg-green-100 p-2 rounded-lg">
+                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-green-800">{documents.national_id.name}</p>
+                <p className="text-xs text-green-600">{(documents.national_id.size / 1024 / 1024).toFixed(2)} MB</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => removeFile('national_id')}
+              className="p-2 hover:bg-green-100 rounded-full text-green-700 transition"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
 
+      {/* Curriculum Vitae (CV) */}
       <div>
-        <label htmlFor="barAdmission" className="block text-sm font-medium text-gray-700">
-          Bar Admission Details
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Curriculum Vitae (CV) *
         </label>
-        <input
-          id="barAdmission"
-          name="barAdmission"
-          type="text"
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-          placeholder="Date and place of bar admission"
-          value={formData.barAdmission}
-          onChange={handleChange}
-        />
+        {!documents.resume ? (
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:bg-gray-50 transition cursor-pointer">
+            <input
+              type="file"
+              id="resume"
+              onChange={(e) => handleFileChange('resume', e)}
+              className="hidden"
+              accept=".pdf,.doc,.docx"
+            />
+            <label htmlFor="resume" className="cursor-pointer">
+              <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <p className="text-sm text-gray-600 font-medium">Click to upload Curriculum Vitae</p>
+              <p className="text-xs text-gray-400 mt-1">PDF, DOC or DOCX (Max 5MB)</p>
+            </label>
+          </div>
+        ) : (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="bg-green-100 p-2 rounded-lg">
+                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-green-800">{documents.resume.name}</p>
+                <p className="text-xs text-green-600">{(documents.resume.size / 1024 / 1024).toFixed(2)} MB</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => removeFile('resume')}
+              className="p-2 hover:bg-green-100 rounded-full text-green-700 transition"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6">
+      <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mt-6">
         <div className="flex">
           <div className="ml-3">
-            <h3 className="text-sm font-medium text-yellow-800">
-              Review Your Information
+            <h3 className="text-sm font-medium text-blue-800">
+              Document Requirements
             </h3>
-            <div className="mt-2 text-sm text-yellow-700">
-              <p>Once submitted, your registration will be reviewed by our admin team. You will receive an email notification once your account is approved.</p>
+            <div className="mt-2 text-sm text-blue-700">
+              <ul className="list-disc list-inside space-y-1">
+                <li>All documents must be clear and legible</li>
+                <li>Practicing Certificate must be current and valid</li>
+                <li>ID/Passport must show your full name and photo</li>
+                <li>CV should include your professional experience</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -613,7 +780,7 @@ const LawyerRegistrationForm = () => {
             {currentStep < 3 ? (
               <button
                 type="button"
-                onClick={nextStep}
+                onClick={handleNext}
                 className="px-6 py-2 bg-blue-600 border border-transparent rounded-md text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
                 Next
@@ -643,4 +810,6 @@ const LawyerRegistrationForm = () => {
   );
 };
 
+
 export default LawyerRegistrationForm;
+

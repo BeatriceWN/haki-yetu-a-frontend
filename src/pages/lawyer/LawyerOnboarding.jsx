@@ -11,13 +11,14 @@ import {
 const LawyerOnboarding = () => {
   const navigate = useNavigate();
   const fileInputRef = useRef(null); // Reference to hidden file input
-  
+
   const [selectedSpecializations, setSelectedSpecializations] = useState([]);
   const [certificateFile, setCertificateFile] = useState(null); // Store selected file
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     lskNumber: '',
-    yearOfAdmission: ''
+    yearOfAdmission: '',
+    firmName: ''
   });
 
   const specializations = [
@@ -65,18 +66,18 @@ const LawyerOnboarding = () => {
     e.preventDefault();
 
     if (!certificateFile) {
-        toast.error("Please upload your Practicing Certificate to continue.");
-        return;
+      toast.error("Please upload your Practicing Certificate to continue.");
+      return;
     }
 
     if (!formData.lskNumber.trim() || !formData.yearOfAdmission.trim()) {
-        toast.error("Please fill in all required fields.");
-        return;
+      toast.error("Please fill in all required fields.");
+      return;
     }
 
     if (selectedSpecializations.length === 0) {
-        toast.error("Please select at least one area of specialization.");
-        return;
+      toast.error("Please select at least one area of specialization.");
+      return;
     }
 
     setLoading(true);
@@ -85,6 +86,7 @@ const LawyerOnboarding = () => {
       const profileData = new FormData();
       profileData.append('lsk_number', formData.lskNumber);
       profileData.append('year_of_admission', formData.yearOfAdmission);
+      profileData.append('firm_name', formData.firmName);
       profileData.append('specializations', JSON.stringify(selectedSpecializations));
       profileData.append('practicing_certificate', certificateFile);
 
@@ -106,10 +108,10 @@ const LawyerOnboarding = () => {
       {/* Header */}
       <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-20">
         <div className="flex items-center gap-2">
-           <div className="bg-blue-600 p-1.5 rounded-lg">
-              <Shield className="text-white w-4 h-4" />
-           </div>
-           <span className="font-bold text-gray-900 text-lg">Haki Yetu</span>
+          <div className="bg-blue-600 p-1.5 rounded-lg">
+            <Shield className="text-white w-4 h-4" />
+          </div>
+          <span className="font-bold text-gray-900 text-lg">Haki Yetu</span>
         </div>
         <div className="flex items-center gap-4 text-sm">
           <button className="text-gray-500 hover:text-gray-900 font-medium">Help Center</button>
@@ -121,7 +123,7 @@ const LawyerOnboarding = () => {
 
       <div className="max-w-6xl mx-auto py-12 px-4">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
+
           {/* --- LEFT COLUMN: FORM --- */}
           <div className="lg:col-span-2 space-y-8">
             <div>
@@ -142,11 +144,11 @@ const LawyerOnboarding = () => {
 
             <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
               <form onSubmit={handleSave} className="space-y-8">
-                
+
                 {/* 1. Bar Admission */}
                 <div>
                   <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-4">
-                    <Briefcase size={20} className="text-blue-600" /> Bar Admission Details
+                    <Briefcase size={20} className="text-blue-600" /> Professional Details
                   </h3>
                   <div className="grid grid-cols-2 gap-6">
                     <div>
@@ -174,6 +176,17 @@ const LawyerOnboarding = () => {
                         required
                       />
                     </div>
+                    <div className="col-span-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Law Firm Name</label>
+                      <input
+                        type="text"
+                        name="firmName"
+                        placeholder="e.g. Wanjiku & Associates Advocates (Optional)"
+                        className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        value={formData.firmName}
+                        onChange={(e) => setFormData({ ...formData, firmName: e.target.value })}
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -191,11 +204,10 @@ const LawyerOnboarding = () => {
                         key={spec.id}
                         type="button"
                         onClick={() => toggleSpecialization(spec.id)}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium transition-all ${
-                          selectedSpecializations.includes(spec.id)
-                            ? 'bg-blue-50 border-blue-200 text-blue-700'
-                            : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300'
-                        }`}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium transition-all ${selectedSpecializations.includes(spec.id)
+                          ? 'bg-blue-50 border-blue-200 text-blue-700'
+                          : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300'
+                          }`}
                       >
                         <spec.icon size={16} />
                         {spec.label}
@@ -212,47 +224,47 @@ const LawyerOnboarding = () => {
                     <FileText size={20} className="text-blue-600" /> Document Verification
                   </h3>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Upload Current Practicing Certificate</label>
-                  
+
                   {/* Hidden Input */}
-                  <input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    onChange={handleFileChange} 
-                    className="hidden" 
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    className="hidden"
                     accept=".pdf,.jpg,.jpeg,.png"
                   />
 
                   {/* Interactive Upload Area */}
                   {!certificateFile ? (
-                    <div 
-                        onClick={handleFileClick}
-                        className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:bg-gray-50 hover:border-blue-300 transition cursor-pointer group"
+                    <div
+                      onClick={handleFileClick}
+                      className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:bg-gray-50 hover:border-blue-300 transition cursor-pointer group"
                     >
-                        <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                      <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
                         <Upload size={24} />
-                        </div>
-                        <p className="text-sm text-gray-600 font-medium">Click to upload or drag and drop</p>
-                        <p className="text-xs text-gray-400 mt-1">PDF, JPG or PNG (Max 5MB)</p>
+                      </div>
+                      <p className="text-sm text-gray-600 font-medium">Click to upload or drag and drop</p>
+                      <p className="text-xs text-gray-400 mt-1">PDF, JPG or PNG (Max 5MB)</p>
                     </div>
                   ) : (
                     // Success State (File Selected)
                     <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <div className="bg-green-100 p-2 rounded-lg">
-                                <FileCheck size={24} className="text-green-600" />
-                            </div>
-                            <div>
-                                <p className="text-sm font-bold text-green-800">{certificateFile.name}</p>
-                                <p className="text-xs text-green-600">{(certificateFile.size / 1024 / 1024).toFixed(2)} MB</p>
-                            </div>
+                      <div className="flex items-center gap-3">
+                        <div className="bg-green-100 p-2 rounded-lg">
+                          <FileCheck size={24} className="text-green-600" />
                         </div>
-                        <button 
-                            type="button" 
-                            onClick={removeFile}
-                            className="p-2 hover:bg-green-100 rounded-full text-green-700 transition"
-                        >
-                            <X size={18} />
-                        </button>
+                        <div>
+                          <p className="text-sm font-bold text-green-800">{certificateFile.name}</p>
+                          <p className="text-xs text-green-600">{(certificateFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={removeFile}
+                        className="p-2 hover:bg-green-100 rounded-full text-green-700 transition"
+                      >
+                        <X size={18} />
+                      </button>
                     </div>
                   )}
                 </div>
@@ -262,8 +274,8 @@ const LawyerOnboarding = () => {
                   <button type="button" className="px-6 py-3 border border-gray-200 rounded-xl text-gray-600 font-bold hover:bg-gray-50 transition">
                     Back
                   </button>
-                  <button 
-                    type="submit" 
+                  <button
+                    type="submit"
                     disabled={loading}
                     className="px-8 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-600/20 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -277,7 +289,7 @@ const LawyerOnboarding = () => {
 
           {/* --- RIGHT COLUMN: SIDEBAR --- */}
           <div className="space-y-6">
-            
+
             {/* Blue Card */}
             <div className="bg-blue-600 rounded-2xl p-6 text-white shadow-xl">
               <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center mb-4">

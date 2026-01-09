@@ -31,7 +31,7 @@ const isTokenExpired = (token) => {
 api.interceptors.request.use(
   async (config) => {
     let token = localStorage.getItem(TOKEN_KEY);
-    
+
     // Check if token is expired before making request
     if (token && isTokenExpired(token)) {
       try {
@@ -63,6 +63,12 @@ api.interceptors.response.use(
 
     // Handle 401 with retry
     if (error.response?.status === 401 && !originalRequest._retry) {
+      // Critical: Refresh failed, force logout to stop loop
+      if (originalRequest.url.includes('/auth/refresh')) {
+        localStorage.removeItem(TOKEN_KEY);
+        window.location.href = "/login";
+        return Promise.reject(error);
+      }
       originalRequest._retry = true;
 
       // Skip auto-logout for KYC endpoint
@@ -75,11 +81,11 @@ api.interceptors.response.use(
         const { data } = await axios.post(`${API_URL}${REFRESH_ENDPOINT}`, {}, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        
+
         const newToken = data.access_token || data.token;
         localStorage.setItem(TOKEN_KEY, newToken);
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        
+
         return api(originalRequest); // Retry with new token
       } catch {
         localStorage.removeItem(TOKEN_KEY);
@@ -98,7 +104,7 @@ api.interceptors.response.use(
     if (!error.response) {
       toast.error(
         "Unable to connect to Haki Yetu servers. Please check your internet connection.",
-        { 
+        {
           duration: 5000,
           icon: '🔌'
         }

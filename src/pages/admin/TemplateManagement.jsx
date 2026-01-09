@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Plus, Filter, FileText, Download, MoreVertical, Edit2, Trash2, X, UploadCloud, Loader } from 'lucide-react';
 import { getTemplates, createTemplate, updateTemplate, deleteTemplate } from '../../services/adminService';
+import { getFullUrl } from '../../utils/apiUtils';
 
 const TemplateManagement = () => {
   const [activeTab, setActiveTab] = useState('all');
@@ -8,6 +9,10 @@ const TemplateManagement = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [templates, setTemplates] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+
+
+
+
 
   // Form State
   const [formData, setFormData] = useState({
@@ -139,8 +144,8 @@ const TemplateManagement = () => {
               key={tab}
               onClick={() => setActiveTab(tab === 'All' ? 'all' : tab)}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${(activeTab === 'all' && tab === 'All') || activeTab === tab
-                  ? 'bg-blue-50 text-blue-600'
-                  : 'text-gray-600 hover:bg-gray-50'
+                ? 'bg-blue-50 text-blue-600'
+                : 'text-gray-600 hover:bg-gray-50'
                 }`}
             >
               {tab}
@@ -195,10 +200,16 @@ const TemplateManagement = () => {
                 <p className="text-sm text-gray-600 mb-4 line-clamp-2 h-10">
                   {template.description || 'No description provided.'}
                 </p>
-                <button className="w-full py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center justify-center space-x-2">
+                <a
+                  href={getFullUrl(template.file_path)}
+                  download
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center justify-center space-x-2"
+                >
                   <Download className="w-4 h-4" />
                   <span>Download {template.file_type ? template.file_type.toUpperCase() : 'File'}</span>
-                </button>
+                </a>
               </div>
             </div>
           ))}

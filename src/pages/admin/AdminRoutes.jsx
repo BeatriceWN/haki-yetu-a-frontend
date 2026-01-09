@@ -8,8 +8,11 @@ import DisputeResolutionCenter from './DisputeResolutionCenter';
 import PendingApprovals from './PendingApprovals';
 import SystemLogs from './SystemLogs';
 import NotificationCenter from '../../components/layout/NotificationCenter';
+
 import ClientVerification from './ClientVerification';
 import TemplateManagement from './TemplateManagement';
+import AdminSettings from './AdminSettings';
+import AdminMessages from './AdminMessages';
 
 export default function AdminRoutes() {
   return (
@@ -24,6 +27,8 @@ export default function AdminRoutes() {
           <Route path="/templates" element={<TemplateManagement />} />
           <Route path="/logs" element={<SystemLogs />} />
           <Route path="/notifications" element={<NotificationCenter />} />
+          <Route path="/messages" element={<AdminMessages />} />
+          <Route path="/settings" element={<AdminSettings />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </AdminLayout>

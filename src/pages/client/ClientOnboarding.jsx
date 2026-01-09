@@ -116,7 +116,7 @@ const ClientOnboarding = () => {
 
     setSaving(false);
     toast.success('Draft saved! You can continue later.');
-    navigate('/client/dashboard');
+    navigate('/');
   };
 
   const handleSubmit = async (e) => {
@@ -237,8 +237,8 @@ const ClientOnboarding = () => {
                     type="button"
                     onClick={() => setSelectedDocumentType('national_id')}
                     className={`py-2.5 px-4 rounded-lg border-2 font-bold text-sm transition ${selectedDocumentType === 'national_id'
-                        ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
-                        : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                      ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
+                      : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                       }`}
                   >
                     National ID
@@ -247,8 +247,8 @@ const ClientOnboarding = () => {
                     type="button"
                     onClick={() => setSelectedDocumentType('passport')}
                     className={`py-2.5 px-4 rounded-lg border-2 font-bold text-sm transition ${selectedDocumentType === 'passport'
-                        ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
-                        : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                      ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
+                      : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                       }`}
                   >
                     Passport
@@ -257,8 +257,8 @@ const ClientOnboarding = () => {
                     type="button"
                     onClick={() => setSelectedDocumentType('alien_id')}
                     className={`py-2.5 px-4 rounded-lg border-2 font-bold text-sm transition ${selectedDocumentType === 'alien_id'
-                        ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
-                        : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                      ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
+                      : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                       }`}
                   >
                     Alien ID
@@ -338,9 +338,54 @@ const ClientOnboarding = () => {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">County of Residence</label>
                 <select name="county" value={formData.county} onChange={handleChange} className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                  <option>Nairobi City</option>
+                  <option value="">Select County</option>
                   <option>Mombasa</option>
+                  <option>Kwale</option>
+                  <option>Kilifi</option>
+                  <option>Tana River</option>
+                  <option>Lamu</option>
+                  <option>Taita/Taveta</option>
+                  <option>Garissa</option>
+                  <option>Wajir</option>
+                  <option>Mandera</option>
+                  <option>Marsabit</option>
+                  <option>Isiolo</option>
+                  <option>Meru</option>
+                  <option>Tharaka-Nithi</option>
+                  <option>Embu</option>
+                  <option>Kitui</option>
+                  <option>Machakos</option>
+                  <option>Makueni</option>
+                  <option>Nyandarua</option>
+                  <option>Nyeri</option>
+                  <option>Kirinyaga</option>
+                  <option>Murang'a</option>
+                  <option>Kiambu</option>
+                  <option>Turkana</option>
+                  <option>West Pokot</option>
+                  <option>Samburu</option>
+                  <option>Trans Nzoia</option>
+                  <option>Uasin Gishu</option>
+                  <option>Elgeyo/Marakwet</option>
+                  <option>Nandi</option>
+                  <option>Baringo</option>
+                  <option>Laikipia</option>
+                  <option>Nakuru</option>
+                  <option>Narok</option>
+                  <option>Kajiado</option>
+                  <option>Kericho</option>
+                  <option>Bomet</option>
+                  <option>Kakamega</option>
+                  <option>Vihiga</option>
+                  <option>Bungoma</option>
+                  <option>Busia</option>
+                  <option>Siaya</option>
                   <option>Kisumu</option>
+                  <option>Homa Bay</option>
+                  <option>Migori</option>
+                  <option>Kisii</option>
+                  <option>Nyamira</option>
+                  <option>Nairobi City</option>
                 </select>
               </div>
 

@@ -82,39 +82,6 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Trust Ribbon */}
-      <section className="bg-gray-50 py-12 border-t border-gray-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-8">
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">
-              TRUSTED BY LEADING INSTITUTIONS
-            </p>
-          </div>
-          <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12">
-            <div className="flex items-center gap-3 text-gray-600">
-              <div className="w-10 h-10 bg-gray-300 rounded-lg flex items-center justify-center text-gray-700 font-bold">LSK</div>
-              <span className="font-medium">Law Society of Kenya</span>
-            </div>
-            <div className="flex items-center gap-3 text-gray-600">
-              <div className="w-10 h-10 bg-gray-300 rounded-lg flex items-center justify-center text-gray-700 font-bold">KRA</div>
-              <span className="font-medium">Kenya Revenue Authority</span>
-            </div>
-            <div className="flex items-center gap-3 text-gray-600">
-              <div className="w-10 h-10 bg-gray-300 rounded-lg flex items-center justify-center text-gray-700 font-bold">JUD</div>
-              <span className="font-medium">Judiciary</span>
-            </div>
-            <div className="flex items-center gap-3 text-gray-600">
-              <div className="w-10 h-10 bg-gray-300 rounded-lg flex items-center justify-center text-gray-700 font-bold">CIT</div>
-              <span className="font-medium">eCitizen</span>
-            </div>
-            <div className="flex items-center gap-3 text-gray-600">
-              <div className="w-10 h-10 bg-gray-300 rounded-lg flex items-center justify-center text-gray-700 font-bold">ARD</div>
-              <span className="font-medium">ArdhiSasa</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Core Services */}
       <section className="py-20 px-6 bg-[#F9FAFB]">
         <div className="max-w-7xl mx-auto">

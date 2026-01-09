@@ -1,17 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Search, Filter, Mail, Phone, Building,
   Download, FileText, Image as ImageIcon, Eye,
   AlertTriangle, Send, CheckSquare, XCircle, CheckCircle,
-  GripVertical, Loader
+  GripVertical, Loader, X, ChevronDown
 } from 'lucide-react';
 import {
   getPendingLawyerApplications,
   approveLawyerApplication,
   rejectLawyerApplication
 } from '../../services/adminService';
+import { getFullUrl } from '../../utils/apiUtils';
 
 const LawyerVerification = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('pending');
   const [selectedId, setSelectedId] = useState(null);
   const [sidebarWidth, setSidebarWidth] = useState(320); // Default width
@@ -20,31 +23,75 @@ const LawyerVerification = () => {
   const [isLoading, setIsLoading] = useState(true);
   const sidebarRef = useRef(null);
 
+  // Admin checks state
+  const [adminChecks, setAdminChecks] = useState({
+    identityVerified: false,
+    lskConfirmed: false,
+    documentsAuthentic: false
+  });
+
+  // Request info modal state
+  const [showRequestInfoModal, setShowRequestInfoModal] = useState(false);
+
+  // Helper function to get lawyer name with robust fallbacks
+  const getLawyerName = (lawyer) => {
+    if (lawyer.name) return lawyer.name; // Combined string from backend
+    if (lawyer.first_name && lawyer.last_name) return `${lawyer.first_name} ${lawyer.last_name}`; // CamelCase
+    if (lawyer.first_name && lawyer.last_name) return `${lawyer.first_name} ${lawyer.last_name}`; // snake_case
+    return "Unknown Lawyer"; // Final fallback
+  };
+
+
+
   // --- FETCH DATA ---
   const fetchLawyers = async () => {
     try {
       setIsLoading(true);
       const data = await getPendingLawyerApplications();
       // Map backend data to frontend structure if necessary, or use directly
-      const formattedData = data.map(l => ({
-        id: l.id,
-        name: `${l.first_name} ${l.last_name}`,
-        lsk: l.lsk_number || 'N/A',
-        type: l.specialization || 'General',
-        status: l.verification_status === 'pending' ? 'PENDING' : l.verification_status.toUpperCase(),
-        statusColor: l.verification_status === 'pending' ? 'yellow' : 'green', // simplified logic
-        location: 'Nairobi, KE', // Placeholder or fetch if available
-        submitted: l.created_at ? new Date(l.created_at).toLocaleDateString() : 'N/A',
-        email: l.email,
-        phone: '+254 ...', // Placeholder, backend should provide phone
-        firm: 'Coming Soon', // Placeholder
-        initials: `${l.first_name?.[0] || ''}${l.last_name?.[0] || ''}`,
-        docs: [
-          // Placeholders until we have document endpoints
-          { name: 'Practicing Certificate', type: 'PDF', size: 'Unknown' }
-        ],
-        flag: { active: false }
-      }));
+      const formattedData = data.map(l => {
+        // Use helper function for robust name handling
+        const lawyerName = getLawyerName(l);
+        return {
+          id: l.id,
+          user_id: l.id, // Explicitly map user_id for chat
+          name: lawyerName,
+          lsk: l.lsk_number || l.id_number || 'N/A',
+          lsk_number: l.lsk_number,
+          type: l.specialization || 'General',
+          specialization: l.specialization,
+          experience_years: l.experience_years,
+          bio: l.bio,
+          bar_admission_date: l.bar_admission_date,
+          status: l.verification_status === 'pending' ? 'PENDING' : (l.verification_status || 'PENDING').toUpperCase(),
+          statusColor: l.verification_status === 'pending' ? 'yellow' : 'green',
+          location: l.county || 'Nairobi, KE',
+          submitted: l.created_at ? new Date(l.created_at).toLocaleDateString() : 'N/A',
+          email: l.email,
+          phone: l.phone || l.phone_number || '+254 ...',
+          firm: l.firm_name || 'N/A',
+          initials: lawyerName !== "Unknown Lawyer" ? lawyerName.split(' ').map(n => n[0]).join('').slice(0, 2) : 'UL',
+          // Personal details
+          gender: l.gender,
+          id_number: l.id_number,
+          kra_pin: l.kra_pin,
+          date_of_birth: l.date_of_birth || l.dob,
+          address: l.address,
+          // Document URLs from backend
+          practicing_certificate_url: l.practicing_certificate_url,
+          national_id_url: l.national_id_url || l.id_front_url,
+          id_front_url: l.id_front_url,
+          id_back_url: l.id_back_url,
+          resume_url: l.resume_url || l.cv_url,
+          bar_certificate_url: l.bar_certificate_url,
+          docs: [
+            { name: "Practicing Certificate", url: l.practicing_certificate_url, type: "pdf" },
+            { name: "National ID", url: l.national_id_url || l.id_front_url, type: "img" },
+            { name: "Curriculum Vitae", url: l.resume_url || l.cv_url, type: "pdf" }
+          ].filter(doc => doc.url),
+          flag: { active: false }
+        };
+      });
       setLawyers(formattedData);
       if (formattedData.length > 0) setSelectedId(formattedData[0].id);
     } catch (error) {
@@ -202,7 +249,7 @@ const LawyerVerification = () => {
                       </div>
                     )}
                     <div className="min-w-0">
-                      <h4 className="font-bold text-gray-900 text-sm truncate">{lawyer.name}</h4>
+                      <h4 className="font-bold text-gray-900 text-sm truncate">{getLawyerName(lawyer)}</h4>
                       <p className="text-xs text-gray-500 truncate">{lawyer.lsk} • {lawyer.type}</p>
                     </div>
                   </div>
@@ -245,7 +292,7 @@ const LawyerVerification = () => {
                 </div>
                 <div>
                   <div className="flex items-center space-x-3">
-                    <h1 className="text-2xl font-bold text-gray-900">{selectedLawyer.name}</h1>
+                    <h1 className="text-2xl font-bold text-gray-900">{getLawyerName(selectedLawyer)}</h1>
                     <span className="bg-yellow-100 text-yellow-700 text-xs font-bold px-2 py-1 rounded border border-yellow-200">
                       {selectedLawyer.status} REVIEW
                     </span>
@@ -266,7 +313,10 @@ const LawyerVerification = () => {
               </div>
 
               <div className="flex space-x-3">
-                <button className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                <button
+                  onClick={() => setShowRequestInfoModal(true)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
                   <span className="font-bold text-gray-500 text-xs bg-gray-200 rounded-full w-4 h-4 flex items-center justify-center">?</span>
                   <span>Request Info</span>
                 </button>
@@ -290,13 +340,56 @@ const LawyerVerification = () => {
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-8 bg-white">
               <div className="flex space-x-6 border-b border-gray-100 mb-6">
-                <button className="text-sm font-semibold text-blue-600 border-b-2 border-blue-600 pb-2 px-1">Overview & Docs</button>
+                <button className="text-sm font-semibold text-blue-600 border-b-2 border-blue-600 pb-2 px-1">Submitted Data</button>
               </div>
 
               <div className="grid grid-cols-2 gap-8 items-start">
 
                 {/* -------- LEFT COLUMN -------- */}
                 <div className="space-y-6">
+
+                  {/* Lawyer Information Card - NEW */}
+                  <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
+                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-5">Lawyer Information</h3>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-xs text-gray-400 mb-0.5">LSK Number</p>
+                        <p className="text-sm font-semibold text-gray-800">{selectedLawyer.lsk_number || 'N/A'}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-400 mb-0.5">Specialization</p>
+                        <p className="text-sm font-semibold text-gray-800">{selectedLawyer.specialization || 'General Law'}</p>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-xs text-gray-400 mb-0.5">Experience (Years)</p>
+                          <p className="text-sm font-semibold text-gray-800">{selectedLawyer.experience_years || 'N/A'}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-gray-400 mb-0.5">Gender</p>
+                          <p className="text-sm font-semibold text-gray-800">{selectedLawyer.gender || 'N/A'}</p>
+                        </div>
+                      </div>
+                      {selectedLawyer.bar_admission_date && (
+                        <div>
+                          <p className="text-xs text-gray-400 mb-0.5">Bar Admission Date</p>
+                          <p className="text-sm font-semibold text-gray-800">{new Date(selectedLawyer.bar_admission_date).toLocaleDateString()}</p>
+                        </div>
+                      )}
+                      {selectedLawyer.bio && (
+                        <div>
+                          <p className="text-xs text-gray-400 mb-0.5">Bio</p>
+                          <p className="text-sm text-gray-700 leading-relaxed">{selectedLawyer.bio}</p>
+                        </div>
+                      )}
+                      {selectedLawyer.kra_pin && (
+                        <div>
+                          <p className="text-xs text-gray-400 mb-0.5">KRA PIN</p>
+                          <p className="text-sm font-semibold text-gray-800">{selectedLawyer.kra_pin}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
 
                   {/* Contact Details Card */}
                   <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
@@ -339,17 +432,32 @@ const LawyerVerification = () => {
                   <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
                     <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Admin Checks</h3>
                     <div className="space-y-4">
-                      <label className="flex items-center space-x-3 cursor-pointer select-none">
-                        <div className="bg-blue-600 text-white rounded w-5 h-5 flex items-center justify-center"><CheckSquare className="w-3.5 h-3.5" /></div>
-                        <span className="text-sm font-medium text-gray-700">Identity Verified</span>
+                      <label
+                        className="flex items-center space-x-3 cursor-pointer select-none"
+                        onClick={() => setAdminChecks(prev => ({ ...prev, identityVerified: !prev.identityVerified }))}
+                      >
+                        <div className={`${adminChecks.identityVerified ? 'bg-blue-600 text-white' : 'border border-gray-300'} rounded w-5 h-5 flex items-center justify-center transition-colors`}>
+                          {adminChecks.identityVerified && <CheckSquare className="w-3.5 h-3.5" />}
+                        </div>
+                        <span className={`text-sm font-medium ${adminChecks.identityVerified ? 'text-gray-700' : 'text-gray-500'}`}>Identity Verified</span>
                       </label>
-                      <label className="flex items-center space-x-3 cursor-pointer select-none">
-                        <div className="border border-gray-300 rounded w-5 h-5"></div>
-                        <span className="text-sm font-medium text-gray-500">LSK Portal Confirmed</span>
+                      <label
+                        className="flex items-center space-x-3 cursor-pointer select-none"
+                        onClick={() => setAdminChecks(prev => ({ ...prev, lskConfirmed: !prev.lskConfirmed }))}
+                      >
+                        <div className={`${adminChecks.lskConfirmed ? 'bg-blue-600 text-white' : 'border border-gray-300'} rounded w-5 h-5 flex items-center justify-center transition-colors`}>
+                          {adminChecks.lskConfirmed && <CheckSquare className="w-3.5 h-3.5" />}
+                        </div>
+                        <span className={`text-sm font-medium ${adminChecks.lskConfirmed ? 'text-gray-700' : 'text-gray-500'}`}>LSK Portal Confirmed</span>
                       </label>
-                      <label className="flex items-center space-x-3 cursor-pointer select-none">
-                        <div className="border border-gray-300 rounded w-5 h-5"></div>
-                        <span className="text-sm font-medium text-gray-500">Documents Authentic</span>
+                      <label
+                        className="flex items-center space-x-3 cursor-pointer select-none"
+                        onClick={() => setAdminChecks(prev => ({ ...prev, documentsAuthentic: !prev.documentsAuthentic }))}
+                      >
+                        <div className={`${adminChecks.documentsAuthentic ? 'bg-blue-600 text-white' : 'border border-gray-300'} rounded w-5 h-5 flex items-center justify-center transition-colors`}>
+                          {adminChecks.documentsAuthentic && <CheckSquare className="w-3.5 h-3.5" />}
+                        </div>
+                        <span className={`text-sm font-medium ${adminChecks.documentsAuthentic ? 'text-gray-700' : 'text-gray-500'}`}>Documents Authentic</span>
                       </label>
                     </div>
                   </div>
@@ -374,8 +482,12 @@ const LawyerVerification = () => {
                             <p className="text-xs text-gray-400">{doc.type} • {doc.size} • Uploaded today</p>
                           </div>
                           <div className="flex space-x-3 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Eye className="w-5 h-5 hover:text-gray-600" />
-                            <Download className="w-5 h-5 hover:text-gray-600" />
+                            <a href={getFullUrl(doc.url)} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">
+                              <Eye className="w-5 h-5" />
+                            </a>
+                            <a href={getFullUrl(doc.url)} download className="hover:text-blue-600">
+                              <Download className="w-5 h-5" />
+                            </a>
                           </div>
                         </div>
                       )) : (
@@ -423,7 +535,75 @@ const LawyerVerification = () => {
           </div>
         )}
       </div>
-    </div>
+
+      {/* Request Info Modal */}
+      {
+        showRequestInfoModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setShowRequestInfoModal(false)}>
+            <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 m-4" onClick={(e) => e.stopPropagation()}>
+              <div className="flex justify-between items-start mb-4">
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">Request Additional Information</h3>
+                  <p className="text-sm text-gray-500 mt-1">Contact {selectedLawyer?.name} for verification clarification</p>
+                </div>
+                <button onClick={() => setShowRequestInfoModal(false)} className="text-gray-400 hover:text-gray-600">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                <button
+                  onClick={() => {
+                    window.location.href = `mailto:${selectedLawyer?.email}?subject=Verification Information Request - Haki Yetu&body=Dear ${selectedLawyer?.name},%0D%0A%0D%0AWe are currently reviewing your lawyer verification application.%0D%0A%0D%0ATo complete the verification process, we need the following additional information:%0D%0A%0D%0A[Please specify what information you need]%0D%0A%0D%0AThank you for your cooperation.%0D%0A%0D%0ABest regards,%0D%0AHaki Yetu Verification Team`;
+                    setShowRequestInfoModal(false);
+                  }}
+                  className="w-full flex items-center justify-between p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all group"
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-sm font-semibold text-gray-900">Send Email Request</p>
+                      <p className="text-xs text-gray-500">Opens email client with pre-filled template</p>
+                    </div>
+                  </div>
+                  <ChevronDown className="w-5 h-5 text-gray-400 rotate-[-90deg]" />
+                </button>
+                <button
+                  onClick={() => {
+                    // Navigate to messages page with this lawyer using state for initiateChat
+                    navigate('/admin/messages', {
+                      state: {
+                        initiateChat: {
+                          userId: selectedLawyer.user_id || selectedLawyer.id,
+                          name: selectedLawyer.name,
+                          role: 'lawyer'
+                        }
+                      }
+                    });
+                    setShowRequestInfoModal(false);
+                  }}
+                  className="w-full flex items-center justify-between p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all group"
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center group-hover:bg-green-600 group-hover:text-white transition-colors">
+                      <Send className="w-5 h-5" />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-sm font-semibold text-gray-900">Open Chat</p>
+                      <p className="text-xs text-gray-500">Start a conversation in Messages</p>
+                    </div>
+                  </div>
+                  <ChevronDown className="w-5 h-5 text-gray-400 rotate-[-90deg]" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )
+      }
+
+    </div >
   );
 };
 

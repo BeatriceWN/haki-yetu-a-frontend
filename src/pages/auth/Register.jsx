@@ -14,7 +14,8 @@ const Register = () => {
     lastName: '',
     email: '',
     phone: '',
-    password: ''
+    password: '',
+    gender: ''
   });
 
   const { register, login } = useAuth();
@@ -35,7 +36,8 @@ const Register = () => {
         role: role,
         first_name: formData.firstName,
         last_name: formData.lastName,
-        phone: formData.phone
+        phone: formData.phone,
+        gender: formData.gender
       };
 
       // 1. REGISTER USER
@@ -228,6 +230,21 @@ const Register = () => {
                 value={formData.phone}
                 onChange={handleChange}
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+              <select
+                name="gender"
+                value={formData.gender}
+                onChange={handleChange}
+                className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
             </div>
 
             <div className="relative">

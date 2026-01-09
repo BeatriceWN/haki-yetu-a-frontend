@@ -44,9 +44,7 @@ const PendingVerification = () => {
             </div>
           </div>
 
-          <div className="mt-6 border-t border-gray-200 pt-6 flex justify-end">
-             <button onClick={logout} className="text-sm text-red-600 hover:text-red-500 font-medium">Log Out</button>
-          </div>
+
         </div>
       </div>
     </div>

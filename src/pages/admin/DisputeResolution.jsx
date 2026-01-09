@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import adminService from '../../services/adminService';
 import DataTable from '../../components/domain/admin/DataTable';
 
 export default function DisputeResolution() {
+  const navigate = useNavigate();
   const [disputes, setDisputes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedDispute, setSelectedDispute] = useState(null);
@@ -60,13 +62,12 @@ export default function DisputeResolution() {
       width: '15%',
       render: (value) => (
         <span
-          className={`px-3 py-1 rounded-full text-xs font-semibold inline-block ${
-            value === 'open'
+          className={`px-3 py-1 rounded-full text-xs font-semibold inline-block ${value === 'open'
               ? 'bg-red-100 text-red-800'
               : value === 'in_progress'
-              ? 'bg-yellow-100 text-yellow-800'
-              : 'bg-green-100 text-green-800'
-          }`}
+                ? 'bg-yellow-100 text-yellow-800'
+                : 'bg-green-100 text-green-800'
+            }`}
         >
           {value}
         </span>
@@ -165,6 +166,18 @@ export default function DisputeResolution() {
                 className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition font-medium"
               >
                 Close
+              </button>
+              <button
+                onClick={() => {
+                  const targetUser = selectedDispute.client_id; // Default to client? Or ask user? The prompt says "userId of client OR lawyer".
+                  // Let's pass client_id in state for now, assuming usually contacting client.
+                  navigate(`/admin/messages`, { state: { userId: selectedDispute.client_id } });
+                  // Or navigate to base and let them search? 
+                  // Prompt: "navigate to /messages (Chat) with the userId... passed in location.state."
+                }}
+                className="flex-1 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition font-medium"
+              >
+                Contact Parties
               </button>
               {selectedDispute.status === 'open' && (
                 <button

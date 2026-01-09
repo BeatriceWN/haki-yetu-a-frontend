@@ -176,11 +176,14 @@ function App() {
           <Route path="/dashboard/client" element={<ClientDashboard />} />
           <Route path="/chat" element={<Chat />} />
           <Route path="/chat/:id" element={<Chat />} />
+
+          <Route path="/profile" element={<UserProfileSettings />} />
+          <Route path="/settings" element={<ClientProfileSettings />} />
+          <Route path="/client/settings" element={<ClientProfileSettings />} />
         </Route>
 
         <Route path="/history" element={<OrderHistory />} />
         <Route path="/documents" element={<MyDocuments />} />
-        <Route path="/profile" element={<UserProfileSettings />} />
 
         {/* --- Catch-all for undefined routes --- */}
         <Route path="*" element={<div className="min-h-screen flex items-center justify-center bg-gray-50"><div className="text-center"><h1 className="text-4xl font-bold text-gray-900 mb-4">404</h1><p className="text-gray-600">Page not found</p><a href="/" className="text-blue-600 hover:underline mt-4 inline-block">Go Home</a></div></div>} />

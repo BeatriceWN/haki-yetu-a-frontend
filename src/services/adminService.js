@@ -248,6 +248,13 @@ const adminService = {
     return response.data;
   },
 
+  exportReports: async () => {
+    const response = await api.get('/api/admin/reports/export', {
+      responseType: 'blob'
+    });
+    return response.data;
+  },
+
 };
 
 // Named exports for individual functions
@@ -268,5 +275,6 @@ export const getTemplates = adminService.getTemplates;
 export const createTemplate = adminService.createTemplate;
 export const updateTemplate = adminService.updateTemplate;
 export const deleteTemplate = adminService.deleteTemplate;
+export const exportReports = adminService.exportReports;
 
 export default adminService;

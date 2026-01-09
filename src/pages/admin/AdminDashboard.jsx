@@ -4,6 +4,7 @@ import {
   Users, FileText, DollarSign, Activity,
   Search, Bell, Check, X, ArrowUpRight
 } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import adminService from '../../services/adminService';
 
 const Dashboard = () => {
@@ -27,6 +28,26 @@ const Dashboard = () => {
 
   const openDisputes = stats?.open_disputes_count || 0;
 
+  // Prepare Chart Data
+  const chartData = stats?.usage_trends?.dates?.map((date, index) => ({
+    name: date,
+    registrations: stats.usage_trends.counts[index]
+  })) || [];
+
+  const handleExport = async () => {
+    try {
+      const blob = await adminService.exportReports();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'haki_yetu_report.csv');
+      document.body.appendChild(link);
+      link.click();
+    } catch (error) {
+      console.error("Export failed", error);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header Section */}
@@ -36,10 +57,16 @@ const Dashboard = () => {
           <p className="text-gray-500 mt-1">Activity summary for {new Date().toLocaleDateString()}</p>
         </div>
         <div className="flex space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 bg-white hover:bg-gray-50 font-medium text-sm">
+          <button
+            onClick={handleExport}
+            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 bg-white hover:bg-gray-50 font-medium text-sm"
+          >
             Export Report
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm shadow-sm">
+          <button
+            onClick={() => navigate('/admin/templates')}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm shadow-sm"
+          >
             + New Template
           </button>
         </div>
@@ -70,10 +97,10 @@ const Dashboard = () => {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: 'Total Active Clients', val: '1,450', change: '+12%', color: 'blue', icon: <Users className="w-5 h-5" /> },
-          { label: 'Verified Advocates', val: '320', change: '+5%', color: 'purple', icon: <Check className="w-5 h-5" /> },
-          { label: 'Monthly Revenue', val: 'KES 450k', change: '+8%', color: 'green', icon: <DollarSign className="w-5 h-5" /> },
-          { label: 'Services Today', val: '28', change: '+2%', color: 'yellow', icon: <Activity className="w-5 h-5" /> },
+          { label: 'Total Active Clients', val: stats?.total_users?.client || 0, change: '+12%', color: 'blue', icon: <Users className="w-5 h-5" /> },
+          { label: 'Pending Lawyers', val: stats?.pending_lawyers_count || 0, change: '+5%', color: 'purple', icon: <Check className="w-5 h-5" /> },
+          { label: 'Total Revenue', val: `KES ${stats?.total_revenue?.toLocaleString() || 0}`, change: '+8%', color: 'green', icon: <DollarSign className="w-5 h-5" /> },
+          { label: 'Pending Verifications', val: stats?.pending_verifications || 0, change: '+2%', color: 'yellow', icon: <Activity className="w-5 h-5" /> },
         ].map((stat, idx) => (
           <div key={idx} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between h-32">
             <div className="flex justify-between items-start">
@@ -95,15 +122,16 @@ const Dashboard = () => {
         {/* Chart Section */}
         <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100 min-h-[320px] flex flex-col">
           <h3 className="font-bold text-gray-800 mb-6">Platform Usage Trends</h3>
-          <div className="flex-1 flex items-center justify-center bg-gray-50 rounded-lg border border-dashed border-gray-200 relative overflow-hidden group">
-            <div className="absolute inset-0 flex items-center justify-center text-gray-400 group-hover:scale-105 transition-transform duration-500">
-              {/* Simplified CSS-only chart representation for placeholder */}
-              <svg viewBox="0 0 500 150" className="w-full h-full opacity-50 stroke-blue-500 fill-none stroke-2">
-                <path d="M0,150 C100,100 200,150 250,50 C300,-50 400,100 500,80" />
-              </svg>
-            </div>
-            <span className="relative z-10 text-sm font-medium text-gray-500">[Line Chart Visualization Component]</span>
-            <div className="absolute bottom-4 right-4 text-xs text-gray-400">Last 30 Days</div>
+          <div className="flex-1 w-full h-[250px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }} />
+                <Line type="monotone" dataKey="registrations" stroke="#2563EB" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6 }} />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
@@ -111,11 +139,18 @@ const Dashboard = () => {
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <h3 className="font-bold text-gray-800 mb-6">Quick Actions</h3>
           <div className="grid grid-cols-2 gap-4">
-            {['Verify Lawyer', 'Upload Template', 'Broadcast Alert', 'Support Tickets'].map(action => (
-              <button key={action} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
-                {action}
-              </button>
-            ))}
+            <button onClick={() => navigate('/admin/lawyer-verification')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
+              Verify Lawyer
+            </button>
+            <button onClick={() => navigate('/admin/templates')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
+              Upload Template
+            </button>
+            <button onClick={() => window.alert('Broadcast feature coming soon')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
+              Broadcast Alert
+            </button>
+            <button onClick={() => navigate('/admin/support')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
+              Support Tickets
+            </button>
           </div>
         </div>
       </div>
@@ -127,29 +162,24 @@ const Dashboard = () => {
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <h3 className="font-bold text-gray-800 mb-6">Pending Verifications</h3>
           <div className="space-y-4">
-            {[
-              { name: 'Wanjiku & Associates', sub: 'LSK/2023/892', bg: 'bg-gray-200' },
-              { name: 'Omondi Law Chambers', sub: 'LSK/2023/104', bg: 'bg-gray-200' },
-              { name: 'Grace Achieng', sub: 'LSK/2023/441', bg: 'bg-gray-200' }
-            ].map((item, i) => (
-              <div key={i} className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors border border-transparent hover:border-gray-100">
-                <div className="flex items-center space-x-4">
-                  <div className={`w-10 h-10 rounded-full ${item.bg}`}></div>
-                  <div>
-                    <h4 className="font-bold text-sm text-gray-800">{item.name}</h4>
-                    <p className="text-xs text-gray-400">{item.sub}</p>
+            {stats?.pending_verifications_list?.length > 0 ? (
+              stats.pending_verifications_list.map((item, i) => (
+                <div key={i} className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors border border-transparent hover:border-gray-100">
+                  <div className="flex items-center space-x-4">
+                    <img src={item.avatar || `https://ui-avatars.com/api/?name=${item.name}`} alt={item.name} className="w-10 h-10 rounded-full object-cover" />
+                    <div>
+                      <h4 className="font-bold text-sm text-gray-800">{item.name}</h4>
+                      <p className="text-xs text-gray-400">{item.subtext}</p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex space-x-2">
-                  <button className="w-8 h-8 rounded bg-green-50 text-green-600 flex items-center justify-center hover:bg-green-100">
-                    <Check className="w-4 h-4" />
-                  </button>
-                  <button className="w-8 h-8 rounded bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100">
-                    <X className="w-4 h-4" />
+                  <button onClick={() => navigate('/admin/client-verification')} className="text-blue-600 text-xs font-bold hover:underline">
+                    View
                   </button>
                 </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="text-sm text-gray-500 italic">No pending verifications.</p>
+            )}
           </div>
         </div>
 
@@ -167,22 +197,22 @@ const Dashboard = () => {
                 </tr>
               </thead>
               <tbody className="text-sm">
-                <tr className="border-b border-gray-50 group">
-                  <td className="py-4 font-medium text-gray-800">Affidavit of Support</td>
-                  <td className="py-4 text-blue-600">John Kamau</td>
-                  <td className="py-4">
-                    <span className="bg-yellow-100 text-yellow-700 text-xs px-2 py-1 rounded font-bold">Pending</span>
-                  </td>
-                  <td className="py-4 text-right text-gray-600">KES 1,500</td>
-                </tr>
-                <tr className="group">
-                  <td className="py-4 font-medium text-gray-800">Land Sale Agrmt</td>
-                  <td className="py-4 text-blue-600">Mary Njoroge</td>
-                  <td className="py-4">
-                    <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded font-bold">Completed</span>
-                  </td>
-                  <td className="py-4 text-right text-gray-600">KES 5,000</td>
-                </tr>
+                {stats?.recent_transactions?.length > 0 ? (
+                  stats.recent_transactions.map((tx) => (
+                    <tr key={tx.id} className="border-b border-gray-50 group">
+                      <td className="py-4 font-medium text-gray-800">{tx.service}</td>
+                      <td className="py-4 text-blue-600">{tx.client}</td>
+                      <td className="py-4">
+                        <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded font-bold">{tx.status}</span>
+                      </td>
+                      <td className="py-4 text-right text-gray-600">KES {tx.amount.toLocaleString()}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="4" className="py-4 text-center text-gray-500 italic">No recent transactions.</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
