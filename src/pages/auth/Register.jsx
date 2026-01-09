@@ -102,17 +102,17 @@ const Register = () => {
       <div className="hidden lg:relative lg:flex lg:col-span-1 flex-col justify-between bg-slate-900 text-white p-8 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"
-            alt="Office Meeting"
-            className="w-full h-full object-cover opacity-20"
+            src="/kenya_flag_flowing.png"
+            alt="Kenya Flag"
+            className="w-full h-full object-cover"
+            style={{ opacity: 0.8 }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-slate-900/40"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
         </div>
 
         <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-8">
-            <Shield className="text-blue-500 w-6 h-6" />
-            <span className="text-xl font-bold tracking-tight">Haki Yetu</span>
+          <div className="flex items-center gap-3 mb-8">
+            <span className="text-3xl font-extrabold tracking-tight text-white drop-shadow-md border-b-4 border-[#FACC15] pb-2">Haki Yetu</span>
           </div>
 
           <div className="bg-white/10 backdrop-blur-md rounded-full inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-blue-100 border border-white/10 mb-6">
@@ -158,8 +158,8 @@ const Register = () => {
               type="button"
               onClick={() => setRole('client')}
               className={`flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-200 ${role === 'client'
-                  ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
+                ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
+                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
                 }`}
             >
               <User size={18} />
@@ -169,8 +169,8 @@ const Register = () => {
               type="button"
               onClick={() => setRole('lawyer')}
               className={`flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-200 ${role === 'lawyer'
-                  ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
+                ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
+                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
                 }`}
             >
               <Briefcase size={18} />

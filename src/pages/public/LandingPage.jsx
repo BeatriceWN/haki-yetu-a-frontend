@@ -51,7 +51,7 @@ const LandingPage = () => {
                 {user && (
                   <Link
                     to="/services"
-                    className="border-2 border-[#1E40AF] text-[#1E40AF] px-8 py-4 rounded-lg font-bold text-lg hover:bg-[#1E40AF] hover:text-white transition inline-flex items-center justify-center"
+                    className="hidden border-2 border-[#1E40AF] text-[#1E40AF] px-8 py-4 rounded-lg font-bold text-lg hover:bg-[#1E40AF] hover:text-white transition inline-flex items-center justify-center"
                   >
                     Browse Documents
                   </Link>
@@ -59,22 +59,44 @@ const LandingPage = () => {
               </div>
             </div>
 
-            {/* Right Column - Hero Visual */}
-            <div className="relative">
-              <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-8 border border-gray-200">
-                <div className="aspect-square bg-gradient-to-br from-[#1E40AF] to-blue-600 rounded-xl flex items-center justify-center relative overflow-hidden">
-                  <div className="text-center text-white relative z-10">
-                    <Shield className="h-20 w-20 mx-auto mb-6 opacity-90" />
-                    <p className="text-xl font-semibold">Legal Services Platform</p>
-                  </div>
-                  {/* Decorative elements */}
-                  <div className="absolute top-4 right-4 w-16 h-16 bg-white/10 rounded-full"></div>
-                  <div className="absolute bottom-4 left-4 w-12 h-12 bg-white/10 rounded-full"></div>
-                </div>
+            {/* Right Column - Creative Visual (White Box + Line Drawing) */}
+            <div className="relative transform hover:scale-105 transition-transform duration-500">
+              <div className="bg-white rounded-3xl p-1 shadow-2xl relative overflow-hidden group border border-gray-100">
 
-                {/* LSK Accreditation Badge - Overlay */}
-                <div className="absolute bottom-4 left-4 bg-[#FACC15] text-[#1E40AF] px-4 py-2 rounded-lg font-bold text-sm shadow-lg">
-                  Law Society of Kenya Accredited
+                <div className="aspect-square bg-white rounded-2xl flex flex-col items-center justify-center relative overflow-hidden z-10 p-8">
+
+                  {/* Animated SVG Justice Scales */}
+                  <div className="relative mb-8 w-48 h-48">
+                    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+                      {/* Scale Pole - Draws first */}
+                      <path d="M100 20 V180 M60 180 H140" stroke="#1E40AF" strokeWidth="4" strokeLinecap="round" className="animate-draw" />
+
+                      {/* Crossbar - Draws */}
+                      <path d="M40 50 Q100 20 160 50" stroke="#1E40AF" strokeWidth="4" strokeLinecap="round" className="animate-draw" style={{ animationDelay: '0.5s' }} />
+
+                      {/* Left Scale Strings */}
+                      <path d="M40 50 L20 120 M40 50 L60 120" stroke="#FACC15" strokeWidth="2" className="animate-draw" style={{ animationDelay: '1s' }} />
+
+                      {/* Right Scale Strings */}
+                      <path d="M160 50 L140 120 M160 50 L180 120" stroke="#FACC15" strokeWidth="2" className="animate-draw" style={{ animationDelay: '1.5s' }} />
+
+                      {/* Left Pan */}
+                      <path d="M20 120 Q40 150 60 120" stroke="#1E40AF" strokeWidth="4" fill="transparent" className="animate-draw" style={{ animationDelay: '2s' }} />
+
+                      {/* Right Pan */}
+                      <path d="M140 120 Q160 150 180 120" stroke="#1E40AF" strokeWidth="4" fill="transparent" className="animate-draw" style={{ animationDelay: '2.5s' }} />
+                    </svg>
+                  </div>
+
+                  {/* Slogan - Fades in after drawing */}
+                  <div className="text-center animate-fade-in opacity-0">
+                    <h2 className="text-4xl md:text-5xl font-extrabold text-[#1E40AF] tracking-tight mb-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                      Uko na Lawyer
+                    </h2>
+                    <p className="text-gray-500 font-medium text-lg tracking-wide">
+                      Justice drawn for you.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -197,7 +219,7 @@ const LandingPage = () => {
             {/* Company Info */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Shield className="h-8 w-8 text-[#FACC15]" />
+                <img src="/haki%20logo%201.png" alt="Haki Yetu" className="h-8 w-8 object-contain" />
                 <span className="text-2xl font-bold">Haki Yetu</span>
               </div>
               <p className="text-gray-400 mb-4 leading-relaxed">

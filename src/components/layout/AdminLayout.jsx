@@ -39,7 +39,7 @@ export default function AdminLayout({ children }) {
       {/* Sidebar */}
       <aside className="w-64 bg-white shadow-md flex flex-col z-10">
         <div className="p-6 flex items-center space-x-3">
-          <div className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-bold">HY</div>
+          <img src="/haki%20logo%201.png" alt="Haki Yetu" className="h-8 w-8 object-contain" />
           <span className="text-xl font-bold text-gray-800">Haki Yetu</span>
         </div>
 
