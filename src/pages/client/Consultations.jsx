@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Video, Calendar, Clock, User, MapPin, CheckCircle, XCircle, AlertCircle, Trash2 } from 'lucide-react';
+import { Video, Calendar, Clock, User, MapPin, CheckCircle, XCircle, AlertCircle, Trash2, MessageCircle } from 'lucide-react';
 import api from '../../services/api';
 import clientService from '../../services/client.service';
 import BackButton from '../../components/common/BackButton';
@@ -26,6 +26,7 @@ const Consultations = () => {
       // Map API response to component format
       const mappedConsultations = data.map(c => ({
         id: c.id,
+        lawyerId: c.lawyer_id,
         advocateName: c.lawyer_name || 'Lawyer',
         advocateImage: `https://ui-avatars.com/api/?name=${encodeURIComponent(c.lawyer_name || 'L')}&background=1E40AF&color=fff`,
         service: c.subject || c.service_type || 'Legal Consultation',
@@ -318,8 +319,12 @@ const Consultations = () => {
                         Book Again
                       </button>
                     )}
-                    <button className="text-gray-600 hover:text-gray-900 px-4 py-2 rounded-lg hover:bg-gray-100 transition">
-                      Details
+                    <button
+                      onClick={() => navigate('/client/messages', { state: { partnerId: consultation.lawyerId, partnerName: consultation.advocateName } })}
+                      className="border border-green-600 text-green-600 px-4 py-2 rounded-lg hover:bg-green-50 transition font-medium flex items-center gap-2"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      Message Lawyer
                     </button>
                   </div>
                 </div>
