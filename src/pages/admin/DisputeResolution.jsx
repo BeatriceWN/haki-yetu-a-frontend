@@ -28,6 +28,25 @@ export default function DisputeResolution() {
     }
   };
 
+  const handleContactParty = (userId, userName, role) => {
+    console.log('Contact Party clicked:', { userId, userName, role });
+
+    if (!userId) {
+      alert('Error: User ID not found in dispute data');
+      return;
+    }
+
+    navigate('/admin/messages', {
+      state: {
+        initiateChat: {
+          userId: userId,
+          name: userName || `User ${userId}`,
+          role: role
+        }
+      }
+    });
+  };
+
   const handleResolveDispute = async () => {
     if (!resolution.trim()) {
       alert('Please enter a resolution');
@@ -63,10 +82,10 @@ export default function DisputeResolution() {
       render: (value) => (
         <span
           className={`px-3 py-1 rounded-full text-xs font-semibold inline-block ${value === 'open'
-              ? 'bg-red-100 text-red-800'
-              : value === 'in_progress'
-                ? 'bg-yellow-100 text-yellow-800'
-                : 'bg-green-100 text-green-800'
+            ? 'bg-red-100 text-red-800'
+            : value === 'in_progress'
+              ? 'bg-yellow-100 text-yellow-800'
+              : 'bg-green-100 text-green-800'
             }`}
         >
           {value}
@@ -160,34 +179,49 @@ export default function DisputeResolution() {
               </div>
             )}
 
-            <div className="flex gap-2">
-              <button
-                onClick={() => setSelectedDispute(null)}
-                className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition font-medium"
-              >
-                Close
-              </button>
-              <button
-                onClick={() => {
-                  const targetUser = selectedDispute.client_id; // Default to client? Or ask user? The prompt says "userId of client OR lawyer".
-                  // Let's pass client_id in state for now, assuming usually contacting client.
-                  navigate(`/admin/messages`, { state: { userId: selectedDispute.client_id } });
-                  // Or navigate to base and let them search? 
-                  // Prompt: "navigate to /messages (Chat) with the userId... passed in location.state."
-                }}
-                className="flex-1 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition font-medium"
-              >
-                Contact Parties
-              </button>
-              {selectedDispute.status === 'open' && (
+            <div className="flex flex-col gap-3">
+              {/* Contact Parties - Separate buttons for Client and Lawyer */}
+              <div className="flex gap-2">
                 <button
-                  onClick={handleResolveDispute}
-                  disabled={resolving}
-                  className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-800 transition font-medium disabled:opacity-50"
+                  onClick={() => handleContactParty(
+                    selectedDispute.client_id,
+                    selectedDispute.client_name || `Client ${selectedDispute.client_id}`,
+                    'client'
+                  )}
+                  className="flex-1 px-3 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition text-sm font-medium"
                 >
-                  {resolving ? 'Resolving...' : 'Resolve Dispute'}
+                  Msg Client
                 </button>
-              )}
+                <button
+                  onClick={() => handleContactParty(
+                    selectedDispute.lawyer_id,
+                    selectedDispute.lawyer_name || `Lawyer ${selectedDispute.lawyer_id}`,
+                    'lawyer'
+                  )}
+                  className="flex-1 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition text-sm font-medium"
+                >
+                  Msg Lawyer
+                </button>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setSelectedDispute(null)}
+                  className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition font-medium"
+                >
+                  Close
+                </button>
+                {selectedDispute.status === 'open' && (
+                  <button
+                    onClick={handleResolveDispute}
+                    disabled={resolving}
+                    className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-800 transition font-medium disabled:opacity-50"
+                  >
+                    {resolving ? 'Resolving...' : 'Resolve Dispute'}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

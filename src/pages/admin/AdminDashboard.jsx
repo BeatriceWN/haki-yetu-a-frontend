@@ -123,7 +123,7 @@ const Dashboard = () => {
         <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100 min-h-[320px] flex flex-col">
           <h3 className="font-bold text-gray-800 mb-6">Platform Usage Trends</h3>
           <div className="flex-1 w-full h-[250px]">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" minHeight={200}>
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
                 <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
@@ -145,11 +145,8 @@ const Dashboard = () => {
             <button onClick={() => navigate('/admin/templates')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
               Upload Template
             </button>
-            <button onClick={() => window.alert('Broadcast feature coming soon')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
-              Broadcast Alert
-            </button>
-            <button onClick={() => navigate('/admin/support')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
-              Support Tickets
+            <button onClick={() => navigate('/admin/client-verification')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
+              Verify Client
             </button>
           </div>
         </div>
@@ -172,7 +169,11 @@ const Dashboard = () => {
                       <p className="text-xs text-gray-400">{item.subtext}</p>
                     </div>
                   </div>
-                  <button onClick={() => navigate('/admin/client-verification')} className="text-blue-600 text-xs font-bold hover:underline">
+                  <button onClick={() => {
+                    // Route based on user role from subtext (contains 'Lawyer' if lawyer)
+                    const isLawyer = item.subtext?.toLowerCase().includes('lawyer');
+                    navigate(isLawyer ? '/admin/lawyer-verification' : '/admin/client-verification');
+                  }} className="text-blue-600 text-xs font-bold hover:underline">
                     View
                   </button>
                 </div>

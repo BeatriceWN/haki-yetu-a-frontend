@@ -339,7 +339,6 @@ const ClientVerification = () => {
                 <div className="w-[35%] bg-white rounded-xl shadow-sm border border-gray-200 p-0 h-fit flex flex-col">
                   <div className="flex justify-between items-center p-5 border-b border-gray-100">
                     <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider">Submitted Data</h3>
-                    <button className="text-blue-600 text-xs font-semibold hover:underline">Edit</button>
                   </div>
 
                   <div className="p-6 space-y-6">

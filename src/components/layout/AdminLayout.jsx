@@ -84,14 +84,9 @@ export default function AdminLayout({ children }) {
           </div>
           <div className="flex items-center space-x-6">
             <Bell className="text-gray-500 cursor-pointer" size={20} />
-            <div className="flex items-center space-x-3">
-              <div className="text-right hidden md:block">
-                <div className="text-sm font-bold text-gray-800">{user?.name || 'Admin User'}</div>
-                <div className="text-xs text-gray-500">Super Admin</div>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
-                <img src="/api/placeholder/40/40" alt="Admin" />
-              </div>
+            <div className="text-right">
+              <div className="text-sm font-bold text-gray-800">{user?.name || 'Admin User'}</div>
+              <div className="text-xs text-gray-500">Super Admin</div>
             </div>
           </div>
         </header>

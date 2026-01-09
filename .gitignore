@@ -140,3 +140,4 @@ yarn.lock          # Uncomment to ignore
 *.tgz
 .yarn-integrity
 .env.test
+DISPUTE_FIX_INSTRUCTIONS.md
