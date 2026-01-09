@@ -13,18 +13,14 @@ const AdminMessages = () => {
     // Handle chat initiation from other pages
     useEffect(() => {
         if (location.state?.initiateChat) {
-            console.log('AdminMessages received initiateChat:', location.state.initiateChat);
             const { userId } = location.state.initiateChat;
             const selectExistingOrNew = async () => {
                 try {
                     const convs = await chatService.getConversations();
-                    console.log('Available conversations:', convs.length);
                     const existing = convs.find(c => String(c.participant.id) === String(userId));
                     if (existing) {
-                        console.log('Found existing conversation:', existing);
                         setSelectedConversation(existing);
                     } else {
-                        console.log('Creating new conversation with:', location.state.initiateChat);
                         setSelectedConversation({
                             id: 'new',
                             participant: location.state.initiateChat

@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import adminService from '../../services/adminService';
 import DataTable from '../../components/domain/admin/DataTable';
 
 export default function DisputeResolution() {
-  const navigate = useNavigate();
   const [disputes, setDisputes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedDispute, setSelectedDispute] = useState(null);
@@ -26,25 +24,6 @@ export default function DisputeResolution() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleContactParty = (userId, userName, role) => {
-    console.log('Contact Party clicked:', { userId, userName, role });
-
-    if (!userId) {
-      alert('Error: User ID not found in dispute data');
-      return;
-    }
-
-    navigate('/admin/messages', {
-      state: {
-        initiateChat: {
-          userId: userId,
-          name: userName || `User ${userId}`,
-          role: role
-        }
-      }
-    });
   };
 
   const handleResolveDispute = async () => {
@@ -179,49 +158,22 @@ export default function DisputeResolution() {
               </div>
             )}
 
-            <div className="flex flex-col gap-3">
-              {/* Contact Parties - Separate buttons for Client and Lawyer */}
-              <div className="flex gap-2">
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => setSelectedDispute(null)}
+                className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition font-medium"
+              >
+                Close
+              </button>
+              {selectedDispute.status === 'open' && (
                 <button
-                  onClick={() => handleContactParty(
-                    selectedDispute.client_id,
-                    selectedDispute.client_name || `Client ${selectedDispute.client_id}`,
-                    'client'
-                  )}
-                  className="flex-1 px-3 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition text-sm font-medium"
+                  onClick={handleResolveDispute}
+                  disabled={resolving}
+                  className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-800 transition font-medium disabled:opacity-50"
                 >
-                  Msg Client
+                  {resolving ? 'Resolving...' : 'Resolve Dispute'}
                 </button>
-                <button
-                  onClick={() => handleContactParty(
-                    selectedDispute.lawyer_id,
-                    selectedDispute.lawyer_name || `Lawyer ${selectedDispute.lawyer_id}`,
-                    'lawyer'
-                  )}
-                  className="flex-1 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition text-sm font-medium"
-                >
-                  Msg Lawyer
-                </button>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setSelectedDispute(null)}
-                  className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition font-medium"
-                >
-                  Close
-                </button>
-                {selectedDispute.status === 'open' && (
-                  <button
-                    onClick={handleResolveDispute}
-                    disabled={resolving}
-                    className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-800 transition font-medium disabled:opacity-50"
-                  >
-                    {resolving ? 'Resolving...' : 'Resolve Dispute'}
-                  </button>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </div>
