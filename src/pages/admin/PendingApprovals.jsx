@@ -4,7 +4,7 @@ import {
   Search, Filter, Mail, Phone, Building,
   Download, FileText, Image as ImageIcon, Eye,
   AlertTriangle, Send, CheckSquare, XCircle, CheckCircle,
-  GripVertical, Loader, X, ChevronDown
+  GripVertical, Loader, X
 } from 'lucide-react';
 import {
   getPendingLawyerApplications,
@@ -30,8 +30,7 @@ const LawyerVerification = () => {
     documentsAuthentic: false
   });
 
-  // Request info modal state
-  const [showRequestInfoModal, setShowRequestInfoModal] = useState(false);
+
 
   // Helper function to get lawyer name with robust fallbacks
   const getLawyerName = (lawyer) => {
@@ -313,13 +312,7 @@ const LawyerVerification = () => {
               </div>
 
               <div className="flex space-x-3">
-                <button
-                  onClick={() => setShowRequestInfoModal(true)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  <span className="font-bold text-gray-500 text-xs bg-gray-200 rounded-full w-4 h-4 flex items-center justify-center">?</span>
-                  <span>Request Info</span>
-                </button>
+
                 <button
                   onClick={handleReject}
                   className="flex items-center space-x-2 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg text-sm font-medium hover:bg-red-50"
@@ -536,72 +529,7 @@ const LawyerVerification = () => {
         )}
       </div>
 
-      {/* Request Info Modal */}
-      {
-        showRequestInfoModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setShowRequestInfoModal(false)}>
-            <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 m-4" onClick={(e) => e.stopPropagation()}>
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">Request Additional Information</h3>
-                  <p className="text-sm text-gray-500 mt-1">Contact {selectedLawyer?.name} for verification clarification</p>
-                </div>
-                <button onClick={() => setShowRequestInfoModal(false)} className="text-gray-400 hover:text-gray-600">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
 
-              <div className="space-y-3">
-                <button
-                  onClick={() => {
-                    window.location.href = `mailto:${selectedLawyer?.email}?subject=Verification Information Request - Haki Yetu&body=Dear ${selectedLawyer?.name},%0D%0A%0D%0AWe are currently reviewing your lawyer verification application.%0D%0A%0D%0ATo complete the verification process, we need the following additional information:%0D%0A%0D%0A[Please specify what information you need]%0D%0A%0D%0AThank you for your cooperation.%0D%0A%0D%0ABest regards,%0D%0AHaki Yetu Verification Team`;
-                    setShowRequestInfoModal(false);
-                  }}
-                  className="w-full flex items-center justify-between p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all group"
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                      <Mail className="w-5 h-5" />
-                    </div>
-                    <div className="text-left">
-                      <p className="text-sm font-semibold text-gray-900">Send Email Request</p>
-                      <p className="text-xs text-gray-500">Opens email client with pre-filled template</p>
-                    </div>
-                  </div>
-                  <ChevronDown className="w-5 h-5 text-gray-400 rotate-[-90deg]" />
-                </button>
-                <button
-                  onClick={() => {
-                    // Navigate to messages page with this lawyer using state for initiateChat
-                    navigate('/admin/messages', {
-                      state: {
-                        initiateChat: {
-                          userId: selectedLawyer.user_id || selectedLawyer.id,
-                          name: selectedLawyer.name,
-                          role: 'lawyer'
-                        }
-                      }
-                    });
-                    setShowRequestInfoModal(false);
-                  }}
-                  className="w-full flex items-center justify-between p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all group"
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center group-hover:bg-green-600 group-hover:text-white transition-colors">
-                      <Send className="w-5 h-5" />
-                    </div>
-                    <div className="text-left">
-                      <p className="text-sm font-semibold text-gray-900">Open Chat</p>
-                      <p className="text-xs text-gray-500">Start a conversation in Messages</p>
-                    </div>
-                  </div>
-                  <ChevronDown className="w-5 h-5 text-gray-400 rotate-[-90deg]" />
-                </button>
-              </div>
-            </div>
-          </div>
-        )
-      }
 
     </div >
   );

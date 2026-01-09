@@ -12,60 +12,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:5000';
 
 import { useNavigate } from 'react-router-dom';
 
-// --- MODAL COMPONENTS ---
-const RequestInfoModal = ({ onClose, client }) => (
-  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={onClose}>
-    <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 m-4" onClick={(e) => e.stopPropagation()}>
-      <div className="flex justify-between items-start mb-4">
-        <div>
-          <h3 className="text-lg font-bold text-gray-900">Request Additional Information</h3>
-          <p className="text-sm text-gray-500 mt-1">Contact {client?.name}</p>
-        </div>
-        <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
-      </div>
-      <div className="space-y-3">
-        <button
-          onClick={() => {
-            window.location.href = `mailto:${client?.email}?subject=Verification Request`;
-            onClose();
-          }}
-          className="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-blue-50"
-        >
-          <span className="font-semibold">Send Email Request</span>
-        </button>
-        <button
-          onClick={() => {
-            window.location.href = `/admin/messages?userId=${client?.id}`;
-            onClose();
-          }}
-          className="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-green-50"
-        >
-          <span className="font-semibold">Chat with Client</span>
-        </button>
-      </div>
-    </div>
-  </div>
-);
 
-const HistoryModal = ({ onClose, logs }) => (
-  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={onClose}>
-    <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 m-4 max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
-      <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-bold text-gray-900">Audit History</h3>
-        <button onClick={onClose}><X className="w-5 h-5 text-gray-400" /></button>
-      </div>
-      <div className="flex-1 overflow-y-auto space-y-4">
-        {logs && logs.length > 0 ? logs.map((log) => (
-          <div key={log.id} className="border-b border-gray-100 pb-3 last:border-0">
-            <p className="text-sm font-semibold text-gray-800">{log.action}</p>
-            <p className="text-xs text-gray-600 mt-1">{log.description}</p>
-            <p className="text-[10px] text-gray-400 mt-1">{new Date(log.timestamp).toLocaleString()}</p>
-          </div>
-        )) : <p className="text-center text-gray-500 py-4">No logs found.</p>}
-      </div>
-    </div>
-  </div>
-);
 
 const ClientVerification = () => {
   const [clients, setClients] = useState([]);
@@ -76,10 +23,7 @@ const ClientVerification = () => {
   const [sidebarWidth, setSidebarWidth] = useState(320);
   const [isResizing, setIsResizing] = useState(false);
 
-  // Modal States
-  const [showRequestModal, setShowRequestModal] = useState(false);
-  const [showHistoryModal, setShowHistoryModal] = useState(false);
-  const [auditLogs, setAuditLogs] = useState([]);
+
 
   const sidebarRef = useRef(null);
 
@@ -160,22 +104,7 @@ const ClientVerification = () => {
     }
   };
 
-  const handleFetchHistory = async () => {
-    if (!selectedId) return;
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE_URL}/api/admin/users/${selectedId}/audit-logs`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (response.ok) {
-        const data = await response.json();
-        setAuditLogs(data);
-        setShowHistoryModal(true);
-      }
-    } catch (error) {
-      console.error("Fetch history failed", error);
-    }
-  };
+
 
 
   // --- 3. HELPER: DATA & IMAGES ---
@@ -321,13 +250,7 @@ const ClientVerification = () => {
                   <Flag className="w-4 h-4" />
                   <span>{selectedClient.risk_status ? 'Unflag Risk' : 'Flag Risk'}</span>
                 </button>
-                <button
-                  onClick={handleFetchHistory}
-                  className="flex items-center space-x-2 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 font-medium"
-                >
-                  <Clock className="w-4 h-4" />
-                  <span>History</span>
-                </button>
+
               </div>
             </div>
 
@@ -459,13 +382,7 @@ const ClientVerification = () => {
                 <span className="text-xs">Verify all data matches the document before approving.</span>
               </div>
               <div className="flex space-x-3">
-                <button
-                  onClick={() => setShowRequestModal(true)}
-                  className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
-                >
-                  <div className="w-4 h-4 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-bold">?</div>
-                  <span>Request Info</span>
-                </button>
+
                 <button className="px-4 py-2 bg-red-50 border border-red-200 rounded-lg text-sm font-medium text-red-600 hover:bg-red-100 flex items-center space-x-2">
                   <X className="w-4 h-4" />
                   <span>Reject KYC</span>
@@ -483,8 +400,8 @@ const ClientVerification = () => {
       </div>
 
       {/* Modals */}
-      {showRequestModal && <RequestInfoModal onClose={() => setShowRequestModal(false)} client={selectedClient} />}
-      {showHistoryModal && <HistoryModal onClose={() => setShowHistoryModal(false)} logs={auditLogs} />}
+
+
 
     </div>
   );
