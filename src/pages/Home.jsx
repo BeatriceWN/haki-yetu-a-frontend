@@ -112,8 +112,8 @@ const Home = () => {
             {[
               {
                 icon: FileText,
-                title: "Instant Document Generator",
-                desc: "Create customized contracts, affidavits, and agreements in minutes using our AI-powered templates.",
+                title: "AI Document Summarizer",
+                desc: "Upload complex legal documents and get instant AI-powered summaries with key insights and risk analysis.",
                 color: "text-blue-600", bg: "bg-blue-50"
               },
               {
@@ -134,10 +134,7 @@ const Home = () => {
                   <service.icon className={`w-7 h-7 ${service.color}`} />
                 </div>
                 <h4 className="text-xl font-bold text-gray-900 mb-3">{service.title}</h4>
-                <p className="text-gray-600 leading-relaxed mb-6">{service.desc}</p>
-                <button className={`flex items-center gap-2 font-semibold ${service.color} hover:gap-3 transition-all`}>
-                  Start Now <ArrowRight size={16} />
-                </button>
+                <p className="text-gray-600 leading-relaxed">{service.desc}</p>
               </div>
             ))}
           </div>
