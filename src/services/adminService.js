@@ -11,7 +11,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     console.log("Dashboard Stats Received:", response.data);
     return response.data;
@@ -34,7 +33,6 @@ const adminService = {
         'Accept': 'application/json'
       },
       params: { page, limit },
-      withCredentials: true
     });
     return response.data;
   },
@@ -47,7 +45,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     return response.data;
   },
@@ -60,7 +57,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     return response.data;
   },
@@ -74,7 +70,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     return response.data;
   },
@@ -87,7 +82,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     return response.data;
   },
@@ -102,7 +96,6 @@ const adminService = {
         'Accept': 'application/json'
       },
       params: { page, limit },
-      withCredentials: true
     });
     return response.data;
   },
@@ -117,7 +110,6 @@ const adminService = {
         'Accept': 'application/json'
       },
       params,
-      withCredentials: true
     });
     return response.data;
   },
@@ -130,7 +122,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     return response.data;
   },
@@ -143,7 +134,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     return response.data;
   },
@@ -164,7 +154,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     return response.data;
   },
@@ -178,7 +167,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     return response.data;
   },
@@ -191,7 +179,6 @@ const adminService = {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      withCredentials: true
     });
     return response.data;
   },
@@ -203,8 +190,7 @@ const adminService = {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
         'Accept': 'application/json'
-      },
-      withCredentials: true
+      }
     });
     return response.data;
   },
