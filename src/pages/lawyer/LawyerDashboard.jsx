@@ -178,9 +178,11 @@ const LawyerDashboard = () => {
             {/* Header */}
             <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                <div>
-                  <h1 className="text-2xl font-bold text-[#0A1E41] dark:text-white">Karibu, Advocate {user?.last_name || 'Wanjiku'}</h1>
+                  <h1 className="text-2xl font-bold text-[#0A1E41] dark:text-white">
+                     {new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'}, Advocate {user?.last_name || 'Counselor'}
+                  </h1>
                   <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                     Here is your daily activity summary for <span className="font-medium text-slate-700 dark:text-slate-300">Tuesday, 24th Oct.</span>
+                     Here is your activity summary for <span className="font-medium text-slate-700 dark:text-slate-300">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                   </p>
                </div>
                <div className="flex gap-3">
