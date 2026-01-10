@@ -10,7 +10,7 @@ const Chat = () => {
   };
 
   return (
-    <div className="h-screen flex bg-white">
+    <div className="h-screen flex bg-white dark:bg-gray-900 transition-colors">
       {/* Sidebar */}
       <ChatSidebar
         onSelectConversation={handleSelectConversation}
