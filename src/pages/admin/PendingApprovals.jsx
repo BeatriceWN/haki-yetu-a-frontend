@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Search, Filter, Mail, Phone, Building,
+  Search, Filter, Mail, Phone, Building, Flag,
   Download, FileText, Image as ImageIcon, Eye,
   AlertTriangle, Send, CheckSquare, XCircle, CheckCircle,
   GripVertical, Loader, X
@@ -47,6 +47,19 @@ const LawyerVerification = () => {
     try {
       setIsLoading(true);
       const data = await getPendingLawyerApplications();
+
+      // Debug: Log document URLs from backend
+      console.log("📄 Backend lawyer data:", data);
+      if (data.length > 0) {
+        console.log("📎 First lawyer document URLs:", {
+          practicing_certificate_url: data[0].practicing_certificate_url,
+          national_id_url: data[0].national_id_url,
+          id_front_url: data[0].id_front_url,
+          resume_url: data[0].resume_url,
+          cv_url: data[0].cv_url
+        });
+      }
+
       // Map backend data to frontend structure if necessary, or use directly
       const formattedData = data.map(l => {
         // Use helper function for robust name handling
@@ -83,11 +96,14 @@ const LawyerVerification = () => {
           id_back_url: l.id_back_url,
           resume_url: l.resume_url || l.cv_url,
           bar_certificate_url: l.bar_certificate_url,
+          // Build docs array with robust fallbacks
           docs: [
-            { name: "Practicing Certificate", url: l.practicing_certificate_url, type: "pdf" },
-            { name: "National ID", url: l.national_id_url || l.id_front_url, type: "img" },
-            { name: "Curriculum Vitae", url: l.resume_url || l.cv_url, type: "pdf" }
-          ].filter(doc => doc.url),
+            l.practicing_certificate_url && { name: "Practicing Certificate", url: l.practicing_certificate_url, type: "PDF", size: "Document" },
+            (l.national_id_url || l.id_front_url) && { name: "National ID (Front)", url: l.national_id_url || l.id_front_url, type: "Image", size: "Document" },
+            l.id_back_url && { name: "National ID (Back)", url: l.id_back_url, type: "Image", size: "Document" },
+            (l.resume_url || l.cv_url) && { name: "Curriculum Vitae", url: l.resume_url || l.cv_url, type: "PDF", size: "Document" },
+            l.bar_certificate_url && { name: "Bar Certificate", url: l.bar_certificate_url, type: "PDF", size: "Document" }
+          ].filter(Boolean),
           flag: { active: false }
         };
       });
@@ -141,7 +157,30 @@ const LawyerVerification = () => {
     }
   };
 
-  // --- RESIZING LOGIC ---
+  // Download All documents handler
+  const handleDownloadAll = async () => {
+    if (!selectedLawyer?.docs || selectedLawyer.docs.length === 0) {
+      alert('No documents available to download.');
+      return;
+    }
+
+    for (const doc of selectedLawyer.docs) {
+      try {
+        const fullUrl = getFullUrl(doc.url);
+        const link = document.createElement('a');
+        link.href = fullUrl;
+        link.download = `${selectedLawyer.name}_${doc.name}`.replace(/\s+/g, '_');
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        // Small delay to ensure browser handles multiple downloads
+        await new Promise(resolve => setTimeout(resolve, 500));
+      } catch (error) {
+        console.error('Download failed for', doc.name, error);
+      }
+    }
+  };
   const startResizing = (e) => {
     setIsResizing(true);
     e.preventDefault();
@@ -314,6 +353,13 @@ const LawyerVerification = () => {
               <div className="flex space-x-3">
 
                 <button
+                  onClick={() => alert('Flag Risk functionality - API integration pending')}
+                  className="flex items-center space-x-2 px-4 py-2 bg-white border border-orange-200 text-orange-600 rounded-lg text-sm font-medium hover:bg-orange-50"
+                >
+                  <Flag className="w-4 h-4" />
+                  <span>Flag Risk</span>
+                </button>
+                <button
                   onClick={handleReject}
                   className="flex items-center space-x-2 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg text-sm font-medium hover:bg-red-50"
                 >
@@ -350,6 +396,10 @@ const LawyerVerification = () => {
                         <p className="text-sm font-semibold text-gray-800">{selectedLawyer.lsk_number || 'N/A'}</p>
                       </div>
                       <div>
+                        <p className="text-xs text-gray-400 mb-0.5">Firm Name</p>
+                        <p className="text-sm font-semibold text-gray-800">{selectedLawyer.firm || 'Independent Practice'}</p>
+                      </div>
+                      <div>
                         <p className="text-xs text-gray-400 mb-0.5">Specialization</p>
                         <p className="text-sm font-semibold text-gray-800">{selectedLawyer.specialization || 'General Law'}</p>
                       </div>
@@ -384,6 +434,53 @@ const LawyerVerification = () => {
                     </div>
                   </div>
 
+                  {/* Practice Areas Card */}
+                  <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
+                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Practice Areas</h3>
+                    <div className="flex flex-wrap gap-2">
+                      <span className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded text-xs font-medium border border-gray-200">{selectedLawyer.type}</span>
+                    </div>
+                  </div>
+
+                </div>
+
+                {/* -------- RIGHT COLUMN -------- */}
+                <div className="space-y-6">
+
+                  {/* Submitted Credentials Card */}
+                  <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
+                    <div className="flex justify-between items-center mb-5">
+                      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Submitted Credentials</h3>
+                      <button
+                        onClick={handleDownloadAll}
+                        className="text-xs text-blue-600 font-medium hover:underline"
+                      >
+                        Download All ({selectedLawyer.docs.length})
+                      </button>
+                    </div>
+                    <div className="space-y-4">
+                      {selectedLawyer.docs.length > 0 ? selectedLawyer.docs.map((doc, idx) => (
+                        <div key={idx} className="flex items-center group cursor-pointer">
+                          <div className="w-10 h-10 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mr-3"><FileText className="w-5 h-5" /></div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-gray-900 truncate">{doc.name}</p>
+                            <p className="text-xs text-gray-400">{doc.type} • {doc.size} • Uploaded today</p>
+                          </div>
+                          <div className="flex space-x-3 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href={getFullUrl(doc.url)} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">
+                              <Eye className="w-5 h-5" />
+                            </a>
+                            <a href={getFullUrl(doc.url)} download className="hover:text-blue-600">
+                              <Download className="w-5 h-5" />
+                            </a>
+                          </div>
+                        </div>
+                      )) : (
+                        <p className="text-sm text-gray-400 italic">No documents available.</p>
+                      )}
+                    </div>
+                  </div>
+
                   {/* Contact Details Card */}
                   <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
                     <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-5">Contact Details</h3>
@@ -402,26 +499,39 @@ const LawyerVerification = () => {
                           <p className="text-sm font-semibold text-gray-800">{selectedLawyer.phone}</p>
                         </div>
                       </div>
-                      <div className="flex items-start space-x-4">
-                        <div className="w-8 h-8 rounded bg-gray-50 flex items-center justify-center text-gray-400"><Building className="w-4 h-4" /></div>
+                    </div>
+                  </div>
+
+                  {/* Automated System Flag (Conditional) */}
+                  {selectedLawyer.flag && selectedLawyer.flag.active && (
+                    <div className="bg-orange-50 rounded-xl border border-orange-100 p-5">
+                      <div className="flex items-start space-x-3">
+                        <AlertTriangle className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-xs text-gray-400 mb-0.5">Firm Name</p>
-                          <p className="text-sm font-semibold text-gray-800">{selectedLawyer.firm}</p>
+                          <h4 className="font-bold text-orange-900 text-sm">Automated System Flag</h4>
+                          <p className="text-sm text-orange-800 mt-2 leading-relaxed">
+                            {selectedLawyer.flag.msg}
+                          </p>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  )}
 
-                  {/* Practice Areas Card */}
+                  {/* Internal Notes */}
                   <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
-                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Practice Areas</h3>
-                    <div className="flex flex-wrap gap-2">
-                      <span className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded text-xs font-medium border border-gray-200">{selectedLawyer.type}</span>
-                      <span className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded text-xs font-medium border border-gray-200">General Law</span>
+                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Internal Notes</h3>
+                    <div className="relative">
+                      <textarea
+                        className="w-full border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none h-20 placeholder:text-gray-300"
+                        placeholder="Add a note for other admins..."
+                      ></textarea>
+                      <button className="absolute bottom-3 right-3 bg-blue-600 text-white p-1.5 rounded-md hover:bg-blue-700">
+                        <Send className="w-3 h-3" />
+                      </button>
                     </div>
                   </div>
 
-                  {/* Admin Checks Card */}
+                  {/* Admin Checks Card - Moved from left column */}
                   <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
                     <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Admin Checks</h3>
                     <div className="space-y-4">
@@ -456,69 +566,6 @@ const LawyerVerification = () => {
                   </div>
 
                 </div>
-
-                {/* -------- RIGHT COLUMN -------- */}
-                <div className="space-y-6">
-
-                  {/* Submitted Credentials Card */}
-                  <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
-                    <div className="flex justify-between items-center mb-5">
-                      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Submitted Credentials</h3>
-                      <button className="text-xs text-blue-600 font-medium hover:underline">Download All</button>
-                    </div>
-                    <div className="space-y-4">
-                      {selectedLawyer.docs.length > 0 ? selectedLawyer.docs.map((doc, idx) => (
-                        <div key={idx} className="flex items-center group cursor-pointer">
-                          <div className="w-10 h-10 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mr-3"><FileText className="w-5 h-5" /></div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-900 truncate">{doc.name}</p>
-                            <p className="text-xs text-gray-400">{doc.type} • {doc.size} • Uploaded today</p>
-                          </div>
-                          <div className="flex space-x-3 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <a href={getFullUrl(doc.url)} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">
-                              <Eye className="w-5 h-5" />
-                            </a>
-                            <a href={getFullUrl(doc.url)} download className="hover:text-blue-600">
-                              <Download className="w-5 h-5" />
-                            </a>
-                          </div>
-                        </div>
-                      )) : (
-                        <p className="text-sm text-gray-400 italic">No documents available.</p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Automated System Flag (Conditional) */}
-                  {selectedLawyer.flag && selectedLawyer.flag.active && (
-                    <div className="bg-orange-50 rounded-xl border border-orange-100 p-5">
-                      <div className="flex items-start space-x-3">
-                        <AlertTriangle className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
-                        <div>
-                          <h4 className="font-bold text-orange-900 text-sm">Automated System Flag</h4>
-                          <p className="text-sm text-orange-800 mt-2 leading-relaxed">
-                            {selectedLawyer.flag.msg}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Internal Notes */}
-                  <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)]">
-                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Internal Notes</h3>
-                    <div className="relative">
-                      <textarea
-                        className="w-full border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none h-20 placeholder:text-gray-300"
-                        placeholder="Add a note for other admins..."
-                      ></textarea>
-                      <button className="absolute bottom-3 right-3 bg-blue-600 text-white p-1.5 rounded-md hover:bg-blue-700">
-                        <Send className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-
-                </div>
               </div>
             </div>
           </>
@@ -528,10 +575,7 @@ const LawyerVerification = () => {
           </div>
         )}
       </div>
-
-
-
-    </div >
+    </div>
   );
 };
 

@@ -8,12 +8,27 @@ import {
    FileCheck, DollarSign, ChevronRight, Star, TrendingUp
 } from 'lucide-react';
 const LawyerDashboard = () => {
-   const { user } = useAuth();
+   const { user, loading: authLoading } = useAuth();
    const navigate = useNavigate();
    const [loading, setLoading] = useState(true);
    const [isOnline, setIsOnline] = useState(true);
    const [autoAccept, setAutoAccept] = useState(true);
    const [dashboardData, setDashboardData] = useState(null);
+
+   // ✅ SECURITY CHECK: Redirect unverified lawyers immediately
+   useEffect(() => {
+      if (!authLoading && user) {
+         const isPending = user.verification_status === 'pending' ||
+            user.verification_status === 'submitted' ||
+            user.verification_status === 'unverified' ||
+            user.status === 'pending';
+
+         if (isPending) {
+            console.warn("⛔ Unverified lawyer attempted to access dashboard. Redirecting...");
+            navigate('/verification-pending', { replace: true });
+         }
+      }
+   }, [user, authLoading, navigate]);
 
    useEffect(() => {
       const fetchDashboardData = async () => {

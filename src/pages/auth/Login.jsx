@@ -71,19 +71,14 @@ const Login = () => {
           <img
             src="/kenya_flag_flowing.png"
             alt="Kenya Flag"
-            className="w-full h-full object-cover"
-            style={{ opacity: 0.8 }}
+            className="w-full h-full object-cover opacity-40"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
         </div>
 
         {/* Content */}
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-8">
-            <span className="text-3xl font-extrabold tracking-tight text-white drop-shadow-md border-b-4 border-[#FACC15] pb-2">Haki Yetu</span>
-          </div>
-
-          <h1 className="text-4xl font-extrabold leading-tight mb-4 drop-shadow-lg">
+          <h1 className="text-4xl font-extrabold leading-tight mb-4 drop-shadow-lg mt-8">
             Justice for All.
             <span className="block text-blue-400 mt-2">Empowered by Tech.</span>
           </h1>

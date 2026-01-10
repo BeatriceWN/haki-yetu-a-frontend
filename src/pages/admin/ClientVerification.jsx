@@ -23,7 +23,9 @@ const ClientVerification = () => {
   const [sidebarWidth, setSidebarWidth] = useState(320);
   const [isResizing, setIsResizing] = useState(false);
 
-
+  // Image manipulation state
+  const [imgRotation, setImgRotation] = useState(0);
+  const [imgZoom, setImgZoom] = useState(1);
 
   const sidebarRef = useRef(null);
 
@@ -133,6 +135,45 @@ const ClientVerification = () => {
   const startResizing = (e) => {
     setIsResizing(true);
     e.preventDefault();
+  };
+
+  // Reset image manipulation when client or tab changes
+  useEffect(() => {
+    setImgRotation(0);
+    setImgZoom(1);
+  }, [selectedClient, activeDocTab]);
+
+  // Image action handlers
+  const handleRotate = () => {
+    setImgRotation((prev) => prev + 90);
+  };
+
+  const handleZoom = () => {
+    // Toggle between 1x, 1.5x, and 2x zoom
+    setImgZoom((prev) => {
+      if (prev === 1) return 1.5;
+      if (prev === 1.5) return 2;
+      return 1;
+    });
+  };
+
+  const handleDownload = async (imageUrl) => {
+    if (!imageUrl) return;
+    try {
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `document_proof_${selectedClient?.id || 'doc'}_${activeDocTab}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download failed:', error);
+      alert("Could not download image. Try right-clicking and 'Save Image As'.");
+    }
   };
   const stopResizing = () => setIsResizing(false);
   const resize = (e) => {
@@ -250,7 +291,14 @@ const ClientVerification = () => {
                   <Flag className="w-4 h-4" />
                   <span>{selectedClient.risk_status ? 'Unflag Risk' : 'Flag Risk'}</span>
                 </button>
-
+                <button className="px-4 py-2 bg-red-50 border border-red-200 rounded-lg text-sm font-medium text-red-600 hover:bg-red-100 flex items-center space-x-2">
+                  <X className="w-4 h-4" />
+                  <span>Reject KYC</span>
+                </button>
+                <button onClick={handleVerify} className="px-4 py-2 bg-blue-600 border border-transparent rounded-lg text-sm font-medium text-white hover:bg-blue-700 flex items-center space-x-2 shadow-sm">
+                  <Check className="w-4 h-4" />
+                  <span>Verify Client</span>
+                </button>
               </div>
             </div>
 
@@ -343,9 +391,15 @@ const ClientVerification = () => {
                       ))}
                     </div>
                     <div className="flex space-x-4 text-gray-400">
-                      <ZoomIn className="w-4 h-4 cursor-pointer hover:text-gray-600" />
-                      <RotateCw className="w-4 h-4 cursor-pointer hover:text-gray-600" />
-                      <Download className="w-4 h-4 cursor-pointer hover:text-gray-600" />
+                      <button onClick={handleZoom} title={`Zoom (${imgZoom}x)`} className="hover:text-gray-600 transition">
+                        <ZoomIn className="w-4 h-4 cursor-pointer" />
+                      </button>
+                      <button onClick={handleRotate} title="Rotate 90°" className="hover:text-gray-600 transition">
+                        <RotateCw className="w-4 h-4 cursor-pointer" />
+                      </button>
+                      <button onClick={() => handleDownload(currentImageUrl)} title="Download" className="hover:text-gray-600 transition">
+                        <Download className="w-4 h-4 cursor-pointer" />
+                      </button>
                     </div>
                   </div>
 
@@ -355,10 +409,13 @@ const ClientVerification = () => {
                         <img
                           src={currentImageUrl}
                           alt={`${activeDocTab} view`}
-                          className="max-w-full max-h-[500px] object-contain"
+                          className="max-w-full max-h-[500px] object-contain transition-transform duration-300 ease-in-out"
+                          style={{
+                            transform: `scale(${imgZoom}) rotate(${imgRotation}deg)`
+                          }}
                         />
                         <div className="absolute bottom-4 right-4 bg-black/70 text-white text-[10px] px-2 py-1 rounded backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity">
-                          id_document.jpg • 2.4 MB
+                          id_document.jpg • {imgZoom > 1 ? `${imgZoom}x zoom` : 'Original'}
                         </div>
                       </div>
                     ) : (
@@ -376,21 +433,10 @@ const ClientVerification = () => {
             </div>
 
             {/* Footer */}
-            <div className="bg-white border-t border-gray-200 p-4 px-8 flex justify-between items-center shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)] shrink-0 z-20">
+            <div className="bg-white border-t border-gray-200 p-4 px-8 flex justify-center items-center shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)] shrink-0 z-20">
               <div className="flex items-center space-x-2 text-gray-500">
                 <div className="w-4 h-4 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-600">i</div>
                 <span className="text-xs">Verify all data matches the document before approving.</span>
-              </div>
-              <div className="flex space-x-3">
-
-                <button className="px-4 py-2 bg-red-50 border border-red-200 rounded-lg text-sm font-medium text-red-600 hover:bg-red-100 flex items-center space-x-2">
-                  <X className="w-4 h-4" />
-                  <span>Reject KYC</span>
-                </button>
-                <button onClick={handleVerify} className="px-4 py-2 bg-blue-600 border border-transparent rounded-lg text-sm font-medium text-white hover:bg-blue-700 flex items-center space-x-2 shadow-sm">
-                  <Check className="w-4 h-4" />
-                  <span>Verify Client</span>
-                </button>
               </div>
             </div>
           </>
