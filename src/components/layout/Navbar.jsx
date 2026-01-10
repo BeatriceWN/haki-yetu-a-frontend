@@ -35,6 +35,14 @@ const Navbar = () => {
     return '/client/dashboard';
   };
 
+  // Check if lawyer is verified (allowed to access dashboard)
+  const isLawyerVerified = () => {
+    if (!user) return false;
+    if (user.role !== 'lawyer') return true; // Non-lawyers always pass
+    const status = user.verification_status || user.status;
+    return status === 'verified' || status === 'approved';
+  };
+
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -62,10 +70,13 @@ const Navbar = () => {
                 </>
               ) : (
                 <>
-                  <Link to={getDashboardLink()} className="hover:text-primary transition flex items-center gap-1">
-                    <LayoutDashboard className="w-4 h-4" />
-                    Dashboard
-                  </Link>
+                  {/* Only show Dashboard link if user is verified (or not a pending lawyer) */}
+                  {isLawyerVerified() && (
+                    <Link to={getDashboardLink()} className="hover:text-primary transition flex items-center gap-1">
+                      <LayoutDashboard className="w-4 h-4" />
+                      Dashboard
+                    </Link>
+                  )}
                   {user.role === 'client' && (
                     <Link to="/marketplace" className="hover:text-primary transition">Services</Link>
                   )}
@@ -130,14 +141,17 @@ const Navbar = () => {
                         <Settings className="w-4 h-4" />
                         Account Settings
                       </Link>
-                      <Link
-                        to={getDashboardLink()}
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                      >
-                        <LayoutDashboard className="w-4 h-4" />
-                        Dashboard
-                      </Link>
+                      {/* Only show Dashboard link if user is verified (or not a pending lawyer) */}
+                      {isLawyerVerified() && (
+                        <Link
+                          to={getDashboardLink()}
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                        >
+                          <LayoutDashboard className="w-4 h-4" />
+                          Dashboard
+                        </Link>
+                      )}
 
                       <div className="border-t border-gray-100 my-1"></div>
 
@@ -206,10 +220,13 @@ const Navbar = () => {
                     <p className="text-xs text-gray-500">{user.email}</p>
                   </div>
                 </div>
-                <Link to={getDashboardLink()} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50">
-                  <LayoutDashboard className="w-5 h-5 text-gray-500" />
-                  <span>Dashboard</span>
-                </Link>
+                {/* Only show Dashboard link if user is verified (or not a pending lawyer) */}
+                {isLawyerVerified() && (
+                  <Link to={getDashboardLink()} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50">
+                    <LayoutDashboard className="w-5 h-5 text-gray-500" />
+                    <span>Dashboard</span>
+                  </Link>
+                )}
                 <Link to="/client/settings" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50">
                   <Settings className="w-5 h-5 text-gray-500" />
                   <span>Settings</span>
