@@ -23,6 +23,9 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import UserProfileSettings from './pages/auth/UserProfileSettings';
 import PendingVerification from './pages/auth/PendingVerification';
+import PrivacyPolicy from './pages/public/PrivacyPolicy';
+import TermsOfService from './pages/public/TermsOfService';
+import CookiePolicy from './pages/public/CookiePolicy';
 
 // Lawyer Module
 import LawyerRegistration from './pages/auth/LawyerRegistration';
@@ -100,6 +103,11 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verification-pending" element={<PendingVerification />} />
+
+        {/* --- Legal Routes --- */}
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms-of-service" element={<TermsOfService />} />
+        <Route path="/cookie-policy" element={<CookiePolicy />} />
 
         {/* --- Lawyer Routes --- */}
         <Route path="/lawyer/onboarding" element={<LawyerRegistration />} />
