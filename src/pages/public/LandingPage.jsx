@@ -60,36 +60,116 @@ const LandingPage = () => {
 
                 <div className="aspect-square bg-white dark:bg-gray-800 rounded-2xl flex flex-col items-center justify-center relative overflow-hidden z-10 p-8">
 
-                  {/* Animated SVG Justice Scales */}
-                  <div className="relative mb-8 w-48 h-48">
+                  {/* Kenyan Flag Background Splashes */}
+                  <div className="absolute inset-0 overflow-hidden opacity-20 dark:opacity-10">
+                    {/* Black stripe */}
+                    <div className="absolute -top-10 -left-10 w-40 h-40 bg-black rounded-full blur-3xl animate-pulse" style={{ animationDuration: '4s' }}></div>
+                    {/* Red stripe */}
+                    <div className="absolute top-1/4 -right-10 w-48 h-48 bg-red-600 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '5s', animationDelay: '1s' }}></div>
+                    {/* Green stripe */}
+                    <div className="absolute -bottom-10 left-1/4 w-44 h-44 bg-green-600 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '6s', animationDelay: '2s' }}></div>
+                    {/* White/Shield accent */}
+                    <div className="absolute bottom-1/3 right-1/4 w-32 h-32 bg-white rounded-full blur-2xl"></div>
+                  </div>
+
+                  {/* Animated SVG Justice Scales - Simple Clean Design */}
+                  <div className="relative mb-6 w-56 h-56 z-10">
                     <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-                      {/* Scale Pole - Draws first */}
-                      <path d="M100 20 V180 M60 180 H140" stroke="#1E40AF" strokeWidth="4" strokeLinecap="round" className="animate-draw" />
+                      {/* Top ornament */}
+                      <circle cx="100" cy="18" r="8" fill="#FACC15" className="animate-pulse" />
 
-                      {/* Crossbar - Draws */}
-                      <path d="M40 50 Q100 20 160 50" stroke="#1E40AF" strokeWidth="4" strokeLinecap="round" className="animate-draw" style={{ animationDelay: '0.5s' }} />
+                      {/* Main Pole */}
+                      <path d="M100 26 V170" stroke="url(#poleGradient)" strokeWidth="6" strokeLinecap="round" className="animate-draw" />
 
-                      {/* Left Scale Strings */}
-                      <path d="M40 50 L20 120 M40 50 L60 120" stroke="#FACC15" strokeWidth="2" className="animate-draw" style={{ animationDelay: '1s' }} />
+                      {/* Base */}
+                      <rect x="65" y="170" width="70" height="8" rx="4" fill="#1E40AF" className="animate-draw" />
+                      <rect x="80" y="178" width="40" height="5" rx="2" fill="#16A34A" className="animate-draw" style={{ animationDelay: '0.2s' }} />
 
-                      {/* Right Scale Strings */}
-                      <path d="M160 50 L140 120 M160 50 L180 120" stroke="#FACC15" strokeWidth="2" className="animate-draw" style={{ animationDelay: '1.5s' }} />
+                      {/* Crossbar */}
+                      <path d="M30 55 L170 55" stroke="url(#barGradient)" strokeWidth="5" strokeLinecap="round" className="animate-draw" style={{ animationDelay: '0.5s' }} />
 
-                      {/* Left Pan */}
-                      <path d="M20 120 Q40 150 60 120" stroke="#1E40AF" strokeWidth="4" fill="transparent" className="animate-draw" style={{ animationDelay: '2s' }} />
+                      {/* Center connector */}
+                      <circle cx="100" cy="55" r="6" fill="#1E40AF" stroke="#FACC15" strokeWidth="2" className="animate-draw" style={{ animationDelay: '0.6s' }} />
 
-                      {/* Right Pan */}
-                      <path d="M140 120 Q160 150 180 120" stroke="#1E40AF" strokeWidth="4" fill="transparent" className="animate-draw" style={{ animationDelay: '2.5s' }} />
+                      {/* Left Scale */}
+                      <path d="M30 55 L15 110" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" className="animate-draw" style={{ animationDelay: '1s' }} />
+                      <path d="M30 55 L45 110" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" className="animate-draw" style={{ animationDelay: '1s' }} />
+                      <ellipse cx="30" cy="115" rx="22" ry="8" fill="#1E40AF" className="animate-draw" style={{ animationDelay: '1.5s' }} />
+                      <path d="M8 115 Q15 135 30 140 Q45 135 52 115" fill="rgba(30, 64, 175, 0.3)" stroke="#1E40AF" strokeWidth="2" className="animate-draw" style={{ animationDelay: '1.6s' }} />
+
+                      {/* Right Scale */}
+                      <path d="M170 55 L155 110" stroke="#16A34A" strokeWidth="2" strokeLinecap="round" className="animate-draw" style={{ animationDelay: '1.2s' }} />
+                      <path d="M170 55 L185 110" stroke="#16A34A" strokeWidth="2" strokeLinecap="round" className="animate-draw" style={{ animationDelay: '1.2s' }} />
+                      <ellipse cx="170" cy="115" rx="22" ry="8" fill="#1E40AF" className="animate-draw" style={{ animationDelay: '1.8s' }} />
+                      <path d="M148 115 Q155 135 170 140 Q185 135 192 115" fill="rgba(30, 64, 175, 0.3)" stroke="#1E40AF" strokeWidth="2" className="animate-draw" style={{ animationDelay: '1.9s' }} />
+
+                      {/* Gradients */}
+                      <defs>
+                        <linearGradient id="poleGradient" x1="100" y1="26" x2="100" y2="170">
+                          <stop offset="0%" stopColor="#1E40AF" />
+                          <stop offset="50%" stopColor="#3B82F6" />
+                          <stop offset="100%" stopColor="#1E40AF" />
+                        </linearGradient>
+                        <linearGradient id="barGradient" x1="30" y1="55" x2="170" y2="55">
+                          <stop offset="0%" stopColor="#DC2626" />
+                          <stop offset="50%" stopColor="#FACC15" />
+                          <stop offset="100%" stopColor="#16A34A" />
+                        </linearGradient>
+                      </defs>
                     </svg>
                   </div>
 
-                  {/* Slogan - Fades in after drawing */}
-                  <div className="text-center animate-fade-in opacity-0">
-                    <h2 className="text-4xl md:text-5xl font-extrabold text-[#1E40AF] dark:text-blue-400 tracking-tight mb-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                      Uko na Lawyer
-                    </h2>
-                    <p className="text-gray-500 dark:text-gray-400 font-medium text-lg tracking-wide">
-                      Justice drawn for you.
+                  {/* Graffiti-style Slogan */}
+                  <div className="text-center animate-fade-in opacity-0 z-10 relative">
+                    {/* Graffiti text with hand-drawn effect */}
+                    <div className="relative inline-block">
+                      {/* Shadow/3D effect layers */}
+                      <h2
+                        className="text-4xl md:text-5xl font-black tracking-tight absolute -left-1 top-1 text-black/20 dark:text-black/40"
+                        style={{
+                          fontFamily: "'Permanent Marker', 'Comic Sans MS', cursive",
+                          transform: 'rotate(-2deg)'
+                        }}
+                      >
+                        Uko na Lawyer?
+                      </h2>
+                      {/* Main graffiti text */}
+                      <h2
+                        className="text-4xl md:text-5xl font-black tracking-tight relative"
+                        style={{
+                          fontFamily: "'Permanent Marker', 'Comic Sans MS', cursive",
+                          background: 'linear-gradient(135deg, #000 0%, #DC2626 25%, #16A34A 50%, #DC2626 75%, #000 100%)',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                          backgroundClip: 'text',
+                          transform: 'rotate(-2deg)',
+                          textShadow: '2px 2px 0px rgba(250, 204, 21, 0.3)'
+                        }}
+                      >
+                        Uko na Lawyer?
+                      </h2>
+                      {/* Decorative underline stroke */}
+                      <svg className="absolute -bottom-2 left-0 w-full h-4" viewBox="0 0 200 15">
+                        <path
+                          d="M5 8 Q50 3 100 10 T195 6"
+                          stroke="url(#underlineGradient)"
+                          strokeWidth="4"
+                          fill="none"
+                          strokeLinecap="round"
+                          className="animate-draw"
+                          style={{ animationDelay: '3s' }}
+                        />
+                        <defs>
+                          <linearGradient id="underlineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#000" />
+                            <stop offset="50%" stopColor="#DC2626" />
+                            <stop offset="100%" stopColor="#16A34A" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
+                    <p className="text-gray-600 dark:text-gray-400 font-medium text-lg tracking-wide mt-4 italic">
+                      ✨ Justice drawn for you ✨
                     </p>
                   </div>
                 </div>
@@ -154,13 +234,13 @@ const LandingPage = () => {
             <div className="grid md:grid-cols-4 gap-8 relative z-10">
               <ProcessStep
                 number="1"
-                title="Select Service"
-                description="Choose from our comprehensive range of legal services and document types."
+                title="Verify Identity"
+                description="Complete secure identity verification through our trusted partners."
               />
               <ProcessStep
                 number="2"
-                title="Verify Identity"
-                description="Complete secure identity verification through our trusted partners."
+                title="Select Service"
+                description="Choose from our comprehensive range of legal services and document types."
               />
               <ProcessStep
                 number="3"
