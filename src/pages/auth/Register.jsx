@@ -96,23 +96,23 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white font-sans">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white dark:bg-gray-900 font-sans transition-colors">
 
       {/* LEFT COLUMN: BRANDING (25%) */}
       <div className="hidden lg:relative lg:flex lg:col-span-1 flex-col justify-between bg-slate-900 text-white p-8 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"
-            alt="Office Meeting"
-            className="w-full h-full object-cover opacity-20"
+            src="/kenya_flag_flowing.png"
+            alt="Kenya Flag"
+            className="w-full h-full object-cover"
+            style={{ opacity: 0.8 }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-slate-900/40"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
         </div>
 
         <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-8">
-            <Shield className="text-blue-500 w-6 h-6" />
-            <span className="text-xl font-bold tracking-tight">Haki Yetu</span>
+          <div className="flex items-center gap-3 mb-8">
+            <span className="text-3xl font-extrabold tracking-tight text-white drop-shadow-md border-b-4 border-[#FACC15] pb-2">Haki Yetu</span>
           </div>
 
           <div className="bg-white/10 backdrop-blur-md rounded-full inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-blue-100 border border-white/10 mb-6">
@@ -143,23 +143,23 @@ const Register = () => {
       </div>
 
       {/* RIGHT COLUMN: FORM (75%) */}
-      <div className="lg:col-span-3 flex items-center justify-center p-8 sm:p-12 lg:p-16 bg-white">
+      <div className="lg:col-span-3 flex items-center justify-center p-8 sm:p-12 lg:p-16 bg-white dark:bg-gray-900 transition-colors">
         <div className="w-full max-w-md space-y-8">
 
           <div className="text-center lg:text-left">
-            <h2 className="text-3xl font-bold text-gray-900">Create your Account</h2>
-            <p className="mt-2 text-gray-600">
-              Join Haki Yetu today. <Link to="/login" className="font-semibold text-blue-600 hover:text-blue-500">Sign in</Link> if you already have an account.
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Create your Account</h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Join Haki Yetu today. <Link to="/login" className="font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-500 hover:underline">Sign in</Link> if you already have an account.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 p-1 bg-gray-100 rounded-xl">
+          <div className="grid grid-cols-2 gap-4 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl transition-colors">
             <button
               type="button"
               onClick={() => setRole('client')}
               className={`flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-200 ${role === 'client'
-                  ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
+                ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm ring-1 ring-gray-200 dark:ring-gray-600'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200/50 dark:hover:bg-gray-700/50'
                 }`}
             >
               <User size={18} />
@@ -169,8 +169,8 @@ const Register = () => {
               type="button"
               onClick={() => setRole('lawyer')}
               className={`flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-semibold transition-all duration-200 ${role === 'lawyer'
-                  ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
+                ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm ring-1 ring-gray-200 dark:ring-gray-600'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200/50 dark:hover:bg-gray-700/50'
                 }`}
             >
               <Briefcase size={18} />
@@ -181,25 +181,25 @@ const Register = () => {
           <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">First Name</label>
                 <input
                   type="text"
                   name="firstName"
                   required
                   placeholder="e.g. Wangari"
-                  className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  className="block w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                   value={formData.firstName}
                   onChange={handleChange}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Last Name</label>
                 <input
                   type="text"
                   name="lastName"
                   required
                   placeholder="e.g. Maathai"
-                  className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  className="block w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                   value={formData.lastName}
                   onChange={handleChange}
                 />
@@ -207,38 +207,38 @@ const Register = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
               <input
                 type="email"
                 name="email"
                 required
                 placeholder="name@example.com"
-                className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                className="block w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                 value={formData.email}
                 onChange={handleChange}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone Number</label>
               <input
                 type="tel"
                 name="phone"
                 required
                 placeholder="07XX XXX XXX"
-                className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                className="block w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                 value={formData.phone}
                 onChange={handleChange}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Gender</label>
               <select
                 name="gender"
                 value={formData.gender}
                 onChange={handleChange}
-                className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                className="block w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
               >
                 <option value="">Select Gender</option>
                 <option value="Male">Male</option>
@@ -248,26 +248,26 @@ const Register = () => {
             </div>
 
             <div className="relative">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   required
                   placeholder="••••••••"
-                  className="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition pr-10"
+                  className="block w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition pr-10"
                   value={formData.password}
                   onChange={handleChange}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
                 >
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
-              <p className="mt-1 text-xs text-gray-500">Must be at least 8 characters</p>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Must be at least 8 characters</p>
             </div>
 
             <div className="flex items-center">
@@ -276,10 +276,10 @@ const Register = () => {
                 name="terms"
                 type="checkbox"
                 required
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer"
+                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded cursor-pointer bg-gray-50 dark:bg-gray-800"
               />
-              <label htmlFor="terms" className="ml-2 block text-sm text-gray-600 cursor-pointer">
-                I agree to the <a href="#" className="text-blue-600 hover:text-blue-500 font-medium">Terms of Service</a> and <a href="#" className="text-blue-600 hover:text-blue-500 font-medium">Privacy Policy</a>.
+              <label htmlFor="terms" className="ml-2 block text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
+                I agree to the <a href="#" className="text-blue-600 dark:text-blue-400 hover:text-blue-500 hover:underline font-medium">Terms of Service</a> and <a href="#" className="text-blue-600 dark:text-blue-400 hover:text-blue-500 hover:underline font-medium">Privacy Policy</a>.
               </label>
             </div>
 
@@ -291,7 +291,7 @@ const Register = () => {
               {isLoading ? <Loader className="animate-spin w-5 h-5" /> : 'Create Account'}
             </button>
 
-            <div className="flex items-center justify-center gap-2 text-xs text-gray-400 mt-4">
+            <div className="flex items-center justify-center gap-2 text-xs text-gray-400 dark:text-gray-500 mt-4">
               <Shield size={12} className="text-green-500" />
               <span>Verified by Law Society of Kenya Standards</span>
             </div>

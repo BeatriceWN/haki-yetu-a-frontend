@@ -62,7 +62,7 @@ const Login = () => {
 
   return (
     // Changed grid-cols-2 to grid-cols-4 for a 25/75 split
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white font-sans">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white dark:bg-gray-900 font-sans transition-colors">
 
       {/* --- LEFT COLUMN: BRANDING (Now takes 1/4 of width) --- */}
       <div className="hidden lg:relative lg:flex lg:col-span-1 flex-col justify-between bg-slate-900 text-white p-8 overflow-hidden">
@@ -101,7 +101,7 @@ const Login = () => {
       </div>
 
       {/* --- RIGHT COLUMN: FORM (Now takes 3/4 of width) --- */}
-      <div className="lg:col-span-3 flex items-center justify-center p-8 sm:p-12 lg:p-16 bg-white">
+      <div className="lg:col-span-3 flex items-center justify-center p-8 sm:p-12 lg:p-16 bg-white dark:bg-gray-900 transition-colors">
         <div className="w-full max-w-md space-y-8">
 
           {/* --- NOTIFICATION POP-UP --- */}
@@ -129,15 +129,15 @@ const Login = () => {
           )}
 
           <div className="text-center lg:text-left">
-            <h2 className="text-3xl font-bold text-gray-900">Sign In</h2>
-            <p className="mt-2 text-gray-600">
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Sign In</h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
               New to Haki Yetu? <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-500">Create an account</Link>
             </p>
           </div>
 
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Mail size={20} className="text-gray-400" />
@@ -148,7 +148,7 @@ const Login = () => {
                   autoComplete="username"
                   required
                   placeholder="name@example.com"
-                  className="block w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  className="block w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                   value={formData.email}
                   onChange={handleChange}
                 />
@@ -157,7 +157,7 @@ const Login = () => {
 
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="block text-sm font-medium text-gray-700">Password</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
                 <a href="#" className="text-sm font-semibold text-blue-600 hover:text-blue-500">Forgot Password?</a>
               </div>
               <div className="relative">
@@ -170,7 +170,7 @@ const Login = () => {
                   autoComplete="current-password"
                   required
                   placeholder="••••••••"
-                  className="block w-full pl-10 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  className="block w-full pl-10 pr-10 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                   value={formData.password}
                   onChange={handleChange}
                 />

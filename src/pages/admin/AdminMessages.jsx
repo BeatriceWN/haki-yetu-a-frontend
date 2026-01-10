@@ -65,7 +65,7 @@ const AdminMessages = () => {
     }, [targetUserId]);
 
     return (
-        <div className="flex h-[calc(100vh-100px)] bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm m-6">
+        <div className="flex h-[calc(100vh-100px)] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-sm m-6 transition-colors">
             <ChatSidebar
                 onSelectConversation={setSelectedConversation}
                 selectedConversationId={selectedConversation?.id}

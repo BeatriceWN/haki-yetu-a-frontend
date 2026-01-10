@@ -53,8 +53,8 @@ const Dashboard = () => {
       {/* Header Section */}
       <div className="flex justify-between items-end">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
-          <p className="text-gray-500 mt-1">Activity summary for {new Date().toLocaleDateString()}</p>
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Dashboard Overview</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">Activity summary for {new Date().toLocaleDateString()}</p>
         </div>
         <div className="flex space-x-3">
           <button
@@ -74,12 +74,12 @@ const Dashboard = () => {
 
       {/* Alert Banner */}
       {openDisputes > 0 && (
-        <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 flex items-center justify-between">
+        <div className="bg-orange-50 dark:bg-orange-900/30 border border-orange-200 dark:border-orange-700 rounded-xl p-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <div className="w-2 h-2 rounded-full bg-orange-500 shrink-0"></div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="font-bold text-gray-800">New Disputes Attention Required</span>
+                <span className="font-bold text-gray-800 dark:text-white">New Disputes Attention Required</span>
                 <span className="bg-orange-200 text-orange-800 text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-wide">Action Needed</span>
               </div>
               <p className="text-sm text-gray-600 mt-1">{openDisputes} new disputes have been submitted and are awaiting resolution.</p>
@@ -102,7 +102,7 @@ const Dashboard = () => {
           { label: 'Total Revenue', val: `KES ${(stats?.total_revenue || 0).toLocaleString()}`, change: '+8%', color: 'green', icon: <DollarSign className="w-5 h-5" /> },
           { label: 'Pending Verifications', val: stats?.pending_verifications?.total || stats?.pending_verifications || 0, change: '+2%', color: 'yellow', icon: <Activity className="w-5 h-5" /> },
         ].map((stat, idx) => (
-          <div key={idx} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between h-32">
+          <div key={idx} className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col justify-between h-32">
             <div className="flex justify-between items-start">
               <div className={`w-10 h-10 rounded-lg bg-${stat.color}-50 text-${stat.color}-600 flex items-center justify-center`}>
                 {stat.icon}
@@ -110,8 +110,8 @@ const Dashboard = () => {
               <span className="bg-green-50 text-green-700 text-xs px-2 py-1 rounded-full font-bold">{stat.change}</span>
             </div>
             <div>
-              <p className="text-gray-500 text-xs font-medium uppercase tracking-wide">{stat.label}</p>
-              <h3 className="text-2xl font-bold text-gray-800 mt-1">{stat.val}</h3>
+              <p className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wide">{stat.label}</p>
+              <h3 className="text-2xl font-bold text-gray-800 dark:text-white mt-1">{stat.val}</h3>
             </div>
           </div>
         ))}
@@ -120,8 +120,8 @@ const Dashboard = () => {
       {/* Middle Section: Trends & Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Chart Section */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100 min-h-[320px] flex flex-col">
-          <h3 className="font-bold text-gray-800 mb-6">Platform Usage Trends</h3>
+        <div className="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 min-h-[320px] flex flex-col">
+          <h3 className="font-bold text-gray-800 dark:text-white mb-6">Platform Usage Trends</h3>
           <div className="flex-1 w-full h-[250px]">
             <ResponsiveContainer width="100%" height="100%" minHeight={200}>
               <LineChart data={chartData}>
@@ -136,16 +136,16 @@ const Dashboard = () => {
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h3 className="font-bold text-gray-800 mb-6">Quick Actions</h3>
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+          <h3 className="font-bold text-gray-800 dark:text-white mb-6">Quick Actions</h3>
           <div className="grid grid-cols-2 gap-4">
-            <button onClick={() => navigate('/admin/lawyer-verification')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
+            <button onClick={() => navigate('/admin/lawyer-verification')} className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
               Verify Lawyer
             </button>
-            <button onClick={() => navigate('/admin/templates')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
+            <button onClick={() => navigate('/admin/templates')} className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
               Upload Template
             </button>
-            <button onClick={() => navigate('/admin/client-verification')} className="p-4 bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200">
+            <button onClick={() => navigate('/admin/client-verification')} className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 hover:text-blue-600 hover:shadow-sm transition-all text-center flex flex-col items-center justify-center h-24 border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
               Verify Client
             </button>
           </div>
@@ -156,8 +156,8 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-8">
 
         {/* Pending Verifications */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h3 className="font-bold text-gray-800 mb-6">Pending Verifications</h3>
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+          <h3 className="font-bold text-gray-800 dark:text-white mb-6">Pending Verifications</h3>
           <div className="space-y-4">
             {stats?.pending_verifications_list?.length > 0 ? (
               stats.pending_verifications_list.map((item, i) => (
@@ -185,8 +185,8 @@ const Dashboard = () => {
         </div>
 
         {/* Recent Transactions */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h3 className="font-bold text-gray-800 mb-6">Recent Transactions</h3>
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+          <h3 className="font-bold text-gray-800 dark:text-white mb-6">Recent Transactions</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
