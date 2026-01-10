@@ -12,7 +12,7 @@ const LawyerDashboard = () => {
    const navigate = useNavigate();
    const [loading, setLoading] = useState(true);
    const [isOnline, setIsOnline] = useState(true);
-   const [autoAccept, setAutoAccept] = useState(true);
+
    const [dashboardData, setDashboardData] = useState(null);
 
    // ✅ SECURITY CHECK: Redirect unverified lawyers immediately
@@ -352,50 +352,7 @@ const LawyerDashboard = () => {
                      </button>
                   </div>
 
-                  {/* Quick Availability */}
-                  <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                     <h3 className="font-bold text-[#0A1E41] text-sm mb-4">Quick Availability</h3>
-                     <div className="bg-slate-50 rounded-xl p-3 mb-4">
-                        <div className="flex justify-between text-xs mb-2">
-                           <span className="text-slate-500">Today, 24th Oct</span>
-                           <span className="font-bold text-slate-700">3 slots open</span>
-                        </div>
-                        <div className="flex gap-2 flex-wrap">
-                           {['9:00', '11:00', '14:00', '16:00'].map((time, idx) => (
-                              <span
-                                 key={time}
-                                 className={`px-2 py-1 rounded text-[10px] font-medium ${idx === 0
-                                    ? 'bg-gray-200 text-gray-400'
-                                    : 'bg-[#2563EB] text-white'
-                                    }`}
-                              >
-                                 {time}
-                              </span>
-                           ))}
-                        </div>
-                     </div>
-                     <div className="flex items-center justify-between mb-4 bg-slate-50 rounded-xl p-3">
-                        <div className="flex items-center gap-2">
-                           <Calendar size={14} className="text-slate-400" />
-                           <div>
-                              <p className="text-xs font-semibold text-slate-700">Auto-Accept</p>
-                              <p className="text-[10px] text-slate-400">Instant bookings</p>
-                           </div>
-                        </div>
-                        <div
-                           onClick={() => setAutoAccept(!autoAccept)}
-                           className={`w-10 h-5 ${autoAccept ? 'bg-[#2563EB]' : 'bg-gray-300'} rounded-full relative cursor-pointer transition-colors`}
-                        >
-                           <div className={`w-4 h-4 bg-white rounded-full absolute top-0.5 shadow transition-transform ${autoAccept ? 'right-0.5' : 'left-0.5'}`}></div>
-                        </div>
-                     </div>
-                     <button
-                        onClick={() => navigate('/lawyer/availability')}
-                        className="w-full py-2 bg-gray-100 text-slate-600 text-xs font-bold rounded-lg hover:bg-gray-200 transition"
-                     >
-                        Manage Full Schedule
-                     </button>
-                  </div>
+
 
 
                </div>
