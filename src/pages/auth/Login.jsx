@@ -69,25 +69,26 @@ const Login = () => {
         {/* Background Overlay */}
         <div className="absolute inset-0 z-0">
           <img
-            src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"
-            alt="Law Library"
-            className="w-full h-full object-cover opacity-20"
+            src="/kenya_flag_flowing.png"
+            alt="Kenya Flag"
+            className="w-full h-full object-cover"
+            style={{ opacity: 0.8 }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-slate-900/40"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
         </div>
 
         {/* Content */}
         <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-8">
-            <Shield className="text-blue-500 w-6 h-6" />
-            <span className="text-xl font-bold tracking-tight">Haki Yetu</span>
+          <div className="flex items-center gap-3 mb-8">
+            <span className="text-3xl font-extrabold tracking-tight text-white drop-shadow-md border-b-4 border-[#FACC15] pb-2">Haki Yetu</span>
           </div>
 
-          <h1 className="text-3xl font-bold leading-tight mb-4">
-            Welcome Back.
+          <h1 className="text-4xl font-extrabold leading-tight mb-4 drop-shadow-lg">
+            Justice for All.
+            <span className="block text-blue-400 mt-2">Empowered by Tech.</span>
           </h1>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Log in to manage your legal documents, consultations, and case files securely.
+          <p className="text-base text-slate-100 leading-relaxed font-medium drop-shadow">
+            Access expert legal counsel, manage your documents, and assert your rights with confidence.
           </p>
         </div>
 
