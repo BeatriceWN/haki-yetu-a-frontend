@@ -8,7 +8,7 @@ const ServicesPage = () => {
     {
       title: "Document Services",
       description: "Legal document creation and processing",
-      icon: <FileText className="h-8 w-8 text-[#1E40AF]" />,
+      icon: <FileText className="h-8 w-8 text-[#1E40AF] dark:text-blue-400" />,
       services: [
         { name: "Contract Drafting", price: "From KES 2,500", route: "/services" },
         { name: "Will Writing", price: "From KES 3,000", route: "/services" },
@@ -19,7 +19,7 @@ const ServicesPage = () => {
     {
       title: "Notarization Services",
       description: "Official document authentication",
-      icon: <Shield className="h-8 w-8 text-[#1E40AF]" />,
+      icon: <Shield className="h-8 w-8 text-[#1E40AF] dark:text-blue-400" />,
       services: [
         { name: "Document Notarization", price: "From KES 500", route: "/services/notarization" },
         { name: "Affidavit Preparation", price: "From KES 2,000", route: "/services" },
@@ -30,7 +30,7 @@ const ServicesPage = () => {
     {
       title: "Legal Consultation",
       description: "Expert legal advice and guidance",
-      icon: <Users className="h-8 w-8 text-[#1E40AF]" />,
+      icon: <Users className="h-8 w-8 text-[#1E40AF] dark:text-blue-400" />,
       services: [
         { name: "Initial Consultation", price: "KES 2,000/session", route: "/advocates" },
         { name: "Legal Review", price: "From KES 5,000", route: "/advocates" },
@@ -41,7 +41,7 @@ const ServicesPage = () => {
     {
       title: "Property & Land Services",
       description: "Real estate and property law",
-      icon: <Home className="h-8 w-8 text-[#1E40AF]" />,
+      icon: <Home className="h-8 w-8 text-[#1E40AF] dark:text-blue-400" />,
       services: [
         { name: "Land Search", price: "From KES 1,500", route: "/services" },
         { name: "Title Deed Verification", price: "From KES 2,000", route: "/services" },
@@ -52,7 +52,7 @@ const ServicesPage = () => {
     {
       title: "Business Law",
       description: "Corporate and commercial legal services",
-      icon: <Briefcase className="h-8 w-8 text-[#1E40AF]" />,
+      icon: <Briefcase className="h-8 w-8 text-[#1E40AF] dark:text-blue-400" />,
       services: [
         { name: "Company Registration", price: "From KES 15,000", route: "/services" },
         { name: "Business Contracts", price: "From KES 5,000", route: "/services" },
@@ -63,7 +63,7 @@ const ServicesPage = () => {
     {
       title: "Dispute Resolution",
       description: "Mediation and legal dispute services",
-      icon: <Scale className="h-8 w-8 text-[#1E40AF]" />,
+      icon: <Scale className="h-8 w-8 text-[#1E40AF] dark:text-blue-400" />,
       services: [
         { name: "Mediation Services", price: "From KES 10,000", route: "/services" },
         { name: "Arbitration Support", price: "From KES 15,000", route: "/services" },
@@ -81,16 +81,16 @@ const ServicesPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] font-sans">
+    <div className="min-h-screen bg-[#F9FAFB] dark:bg-gray-900 font-sans transition-colors">
 
 
       {/* Hero Section */}
-      <section className="bg-white py-20 px-6">
+      <section className="bg-white dark:bg-gray-800 py-20 px-6 transition-colors">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
             Legal Services Catalog
           </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
             Comprehensive legal services tailored for Kenyan citizens and businesses. All services delivered by verified LSK advocates.
           </p>
 
@@ -101,7 +101,7 @@ const ServicesPage = () => {
               <input
                 type="text"
                 placeholder="Search services..."
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent"
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
               />
             </div>
           </div>
@@ -127,22 +127,22 @@ const ServicesPage = () => {
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {categories.map((category, index) => (
-              <div key={index} className="bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition duration-300 border border-gray-100">
+              <div key={index} className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md hover:shadow-lg transition duration-300 border border-gray-100 dark:border-gray-700">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="p-3 bg-gray-100 rounded-lg">
+                  <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-lg">
                     {category.icon}
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900">{category.title}</h3>
-                    <p className="text-gray-600">{category.description}</p>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">{category.title}</h3>
+                    <p className="text-gray-600 dark:text-gray-400">{category.description}</p>
                   </div>
                 </div>
 
                 <div className="space-y-4 mb-6">
                   {category.services.map((service, serviceIndex) => (
-                    <div key={serviceIndex} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
-                      <span className="text-gray-800 font-medium">{service.name}</span>
-                      <span className="text-[#1E40AF] font-semibold">{service.price}</span>
+                    <div key={serviceIndex} className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700 last:border-b-0">
+                      <span className="text-gray-800 dark:text-gray-200 font-medium">{service.name}</span>
+                      <span className="text-[#1E40AF] dark:text-blue-400 font-semibold">{service.price}</span>
                     </div>
                   ))}
                 </div>
