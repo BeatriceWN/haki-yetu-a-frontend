@@ -78,13 +78,13 @@ const Consultations = () => {
   const getStatusColor = (status) => {
     switch (status) {
       case 'upcoming':
-        return 'bg-blue-100 text-blue-700';
+        return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300';
       case 'completed':
-        return 'bg-green-100 text-green-700';
+        return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300';
       case 'cancelled':
-        return 'bg-red-100 text-red-700';
+        return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
       default:
-        return 'bg-gray-100 text-gray-700';
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300';
     }
   };
 
@@ -112,7 +112,7 @@ const Consultations = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="max-w-7xl mx-auto">
         <BackButton className="mb-6" />
 
@@ -120,8 +120,8 @@ const Consultations = () => {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">My Consultations</h1>
-              <p className="text-gray-600 mt-1">Manage your legal consultations and video meetings</p>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">My Consultations</h1>
+              <p className="text-gray-600 dark:text-gray-400 mt-1">Manage your legal consultations and video meetings</p>
             </div>
             <button
               onClick={() => navigate('/advocates')}
@@ -134,38 +134,38 @@ const Consultations = () => {
 
           {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 transition-colors">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-500 mb-1">Total Consultations</p>
-                  <h3 className="text-3xl font-bold text-gray-900">{consultations.length}</h3>
+                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Total Consultations</p>
+                  <h3 className="text-3xl font-bold text-gray-900 dark:text-white">{consultations.length}</h3>
                 </div>
-                <div className="p-3 bg-blue-50 rounded-full">
-                  <Video className="w-6 h-6 text-blue-600" />
+                <div className="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-full">
+                  <Video className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 transition-colors">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-500 mb-1">Upcoming</p>
-                  <h3 className="text-3xl font-bold text-gray-900">{upcomingCount}</h3>
+                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Upcoming</p>
+                  <h3 className="text-3xl font-bold text-gray-900 dark:text-white">{upcomingCount}</h3>
                 </div>
-                <div className="p-3 bg-orange-50 rounded-full">
-                  <Clock className="w-6 h-6 text-orange-600" />
+                <div className="p-3 bg-orange-50 dark:bg-orange-900/30 rounded-full">
+                  <Clock className="w-6 h-6 text-orange-600 dark:text-orange-400" />
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 transition-colors">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-500 mb-1">Completed</p>
-                  <h3 className="text-3xl font-bold text-gray-900">{completedCount}</h3>
+                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Completed</p>
+                  <h3 className="text-3xl font-bold text-gray-900 dark:text-white">{completedCount}</h3>
                 </div>
-                <div className="p-3 bg-green-50 rounded-full">
-                  <CheckCircle className="w-6 h-6 text-green-600" />
+                <div className="p-3 bg-green-50 dark:bg-green-900/30 rounded-full">
+                  <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
                 </div>
               </div>
             </div>
@@ -173,13 +173,13 @@ const Consultations = () => {
         </div>
 
         {/* Filter Tabs */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-6 transition-colors">
           <div className="flex items-center gap-2 p-2">
             <button
               onClick={() => setFilter('all')}
               className={`px-4 py-2 rounded-lg font-medium transition ${filter === 'all'
                 ? 'bg-blue-600 text-white'
-                : 'text-gray-600 hover:bg-gray-100'
+                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                 }`}
             >
               All Consultations
@@ -188,7 +188,7 @@ const Consultations = () => {
               onClick={() => setFilter('upcoming')}
               className={`px-4 py-2 rounded-lg font-medium transition ${filter === 'upcoming'
                 ? 'bg-blue-600 text-white'
-                : 'text-gray-600 hover:bg-gray-100'
+                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                 }`}
             >
               Upcoming
@@ -197,7 +197,7 @@ const Consultations = () => {
               onClick={() => setFilter('completed')}
               className={`px-4 py-2 rounded-lg font-medium transition ${filter === 'completed'
                 ? 'bg-blue-600 text-white'
-                : 'text-gray-600 hover:bg-gray-100'
+                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                 }`}
             >
               Past
@@ -209,13 +209,13 @@ const Consultations = () => {
         {loading ? (
           <div className="text-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-            <p className="text-gray-600 mt-4">Loading consultations...</p>
+            <p className="text-gray-600 dark:text-gray-400 mt-4">Loading consultations...</p>
           </div>
         ) : filteredConsultations.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
-            <Video className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No Consultations Found</h3>
-            <p className="text-gray-600 mb-6">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center transition-colors">
+            <Video className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">No Consultations Found</h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
               {filter === 'all'
                 ? "You haven't booked any consultations yet."
                 : filter === 'upcoming'
@@ -234,24 +234,24 @@ const Consultations = () => {
             {filteredConsultations.map((consultation) => (
               <div
                 key={consultation.id}
-                className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition"
+                className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition duration-200"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-start gap-4">
                     <img
                       src={consultation.advocateImage}
                       alt={consultation.advocateName}
-                      className="w-16 h-16 rounded-full border-2 border-gray-200"
+                      className="w-16 h-16 rounded-full border-2 border-gray-200 dark:border-gray-600"
                     />
                     <div>
-                      <h3 className="text-lg font-bold text-gray-900 mb-1">
+                      <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
                         {consultation.service}
                       </h3>
-                      <p className="text-gray-600 flex items-center gap-1 mb-2">
+                      <p className="text-gray-600 dark:text-gray-300 flex items-center gap-1 mb-2">
                         <User className="w-4 h-4" />
                         {consultation.advocateName}
                       </p>
-                      <div className="flex items-center gap-4 text-sm text-gray-500">
+                      <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
                           {formatDate(consultation.date)}
@@ -275,15 +275,15 @@ const Consultations = () => {
                 </div>
 
                 {consultation.notes && (
-                  <div className="bg-gray-50 p-3 rounded-lg mb-4">
-                    <p className="text-sm text-gray-700">
+                  <div className="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg mb-4">
+                    <p className="text-sm text-gray-700 dark:text-gray-300">
                       <span className="font-medium">Notes:</span> {consultation.notes}
                     </p>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                  <div className="text-lg font-bold text-gray-900">
+                <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
+                  <div className="text-lg font-bold text-gray-900 dark:text-white">
                     KES {consultation.amount.toLocaleString()}
                   </div>
 
@@ -292,7 +292,7 @@ const Consultations = () => {
                       <button
                         onClick={() => handleCancel(consultation.id)}
                         disabled={cancelling === consultation.id}
-                        className="border border-red-500 text-red-500 px-4 py-2 rounded-lg hover:bg-red-50 transition font-medium flex items-center gap-2 disabled:opacity-50"
+                        className="border border-red-500 text-red-500 px-4 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition font-medium flex items-center gap-2 disabled:opacity-50"
                       >
                         {cancelling === consultation.id ? (
                           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-500"></div>
@@ -314,14 +314,14 @@ const Consultations = () => {
                     {consultation.status === 'completed' && (
                       <button
                         onClick={() => navigate('/advocates')}
-                        className="border border-blue-600 text-blue-600 px-6 py-2 rounded-lg hover:bg-blue-50 transition font-medium"
+                        className="border border-blue-600 text-blue-600 px-6 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 transition font-medium"
                       >
                         Book Again
                       </button>
                     )}
                     <button
                       onClick={() => navigate('/client/messages', { state: { partnerId: consultation.lawyerId, partnerName: consultation.advocateName } })}
-                      className="border border-green-600 text-green-600 px-4 py-2 rounded-lg hover:bg-green-50 transition font-medium flex items-center gap-2"
+                      className="border border-green-600 text-green-600 px-4 py-2 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 transition font-medium flex items-center gap-2"
                     >
                       <MessageCircle className="w-4 h-4" />
                       Message Lawyer

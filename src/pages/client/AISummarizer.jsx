@@ -1,6 +1,8 @@
+import BackButton from '../../components/common/BackButton';
+
 import React, { useState, useRef } from 'react';
-import { Upload, FileText, AlertTriangle, CheckCircle, Sparkles, Download, Copy, Check } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { Upload, FileText, Sparkles, Check, Copy, Download, AlertTriangle, X } from 'lucide-react';
+import toast from 'react-hot-toast';
 import api from '../../services/api';
 
 const AISummarizer = () => {
@@ -208,23 +210,25 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] py-8">
+    <div className="min-h-screen bg-[#F9FAFB] dark:bg-gray-900 py-8 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
+        <BackButton className="mb-4" />
+
         {/* Breadcrumb */}
-        <div className="mb-4 text-sm text-slate-500">
+        <div className="mb-4 text-sm text-slate-500 dark:text-gray-400">
           <span>Home</span> <span className="mx-2">›</span>
           <span>Tools</span> <span className="mx-2">›</span>
-          <span className="text-[#0A1E41] font-medium">AI Summarizer</span>
+          <span className="text-[#0A1E41] dark:text-white font-medium">AI Summarizer</span>
         </div>
 
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-bold text-[#0A1E41]">AI Legal Document Summarizer</h1>
-            <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full uppercase">Beta Feature</span>
+            <h1 className="text-3xl font-bold text-[#0A1E41] dark:text-white">AI Legal Document Summarizer</h1>
+            <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs font-bold rounded-full uppercase">Beta Feature</span>
           </div>
-          <p className="text-slate-500">
+          <p className="text-slate-500 dark:text-gray-400">
             Instantly analyze Kenyan contracts, court orders, and affidavits. Simplified for wananchi.
           </p>
         </div>
@@ -233,8 +237,8 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
 
           {/* LEFT: Upload Section */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-6">
-              <h3 className="font-bold text-[#0A1E41] mb-4">Source Document</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 mb-6 transition-colors">
+              <h3 className="font-bold text-[#0A1E41] dark:text-white mb-4">Source Document</h3>
 
               {/* Upload Area */}
               <div
@@ -243,8 +247,8 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
                 onDragOver={handleDrag}
                 onDrop={handleDrop}
                 className={`border-2 border-dashed rounded-xl p-8 text-center transition ${dragActive
-                  ? 'border-[#2563EB] bg-blue-50'
-                  : 'border-gray-300 hover:border-[#2563EB] hover:bg-gray-50'
+                  ? 'border-[#2563EB] bg-blue-50 dark:bg-blue-900/20'
+                  : 'border-gray-300 dark:border-gray-600 hover:border-[#2563EB] hover:bg-gray-50 dark:hover:bg-gray-700/50'
                   }`}
               >
                 {/* Hidden file input */}
@@ -257,11 +261,11 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
                 />
 
                 <div className="flex flex-col items-center">
-                  <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
-                    <Upload size={32} className="text-[#2563EB]" />
+                  <div className="w-16 h-16 bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-4">
+                    <Upload size={32} className="text-[#2563EB] dark:text-blue-400" />
                   </div>
-                  <h4 className="font-bold text-[#0A1E41] mb-2">Drop your legal document here</h4>
-                  <p className="text-sm text-slate-500 mb-4">Supports PDF, DOCX, DOC, TXT (Max 20MB)</p>
+                  <h4 className="font-bold text-[#0A1E41] dark:text-white mb-2">Drop your legal document here</h4>
+                  <p className="text-sm text-slate-500 dark:text-gray-400 mb-4">Supports PDF, DOCX, DOC, TXT (Max 20MB)</p>
                   <button
                     onClick={handleButtonClick}
                     className="px-6 py-2.5 bg-[#2563EB] text-white font-bold rounded-xl hover:bg-blue-700 transition"
@@ -269,7 +273,7 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
                     Upload a file or drag and drop
                   </button>
                   {selectedFile && (
-                    <p className="text-sm text-green-600 mt-3 font-medium">
+                    <p className="text-sm text-green-600 dark:text-green-400 mt-3 font-medium">
                       Selected: {selectedFile.name}
                     </p>
                   )}
@@ -279,8 +283,8 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
               {/* Options */}
               <div className="mt-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-bold text-[#0A1E41] mb-2">LENGTH</label>
-                  <select className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20">
+                  <label className="block text-sm font-bold text-[#0A1E41] dark:text-gray-300 mb-2">LENGTH</label>
+                  <select className="w-full px-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
                     <option>Standard</option>
                     <option>Brief</option>
                     <option>Detailed</option>
@@ -288,8 +292,8 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-[#0A1E41] mb-2">FOCUS</label>
-                  <select className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20">
+                  <label className="block text-sm font-bold text-[#0A1E41] dark:text-gray-300 mb-2">FOCUS</label>
+                  <select className="w-full px-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
                     <option>Risk Analysis</option>
                     <option>Key Terms</option>
                     <option>Obligations</option>
@@ -301,17 +305,17 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
 
             {/* Recent Uploads */}
             {recentUploads.length > 0 && (
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-                <h3 className="font-bold text-[#0A1E41] mb-4 text-sm uppercase tracking-wider">Recent Uploads</h3>
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 transition-colors">
+                <h3 className="font-bold text-[#0A1E41] dark:text-white mb-4 text-sm uppercase tracking-wider">Recent Uploads</h3>
                 <div className="space-y-3">
                   {recentUploads.map((upload) => (
-                    <div key={upload.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                      <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <FileText size={18} className="text-red-600" />
+                    <div key={upload.id} className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl">
+                      <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <FileText size={18} className="text-red-600 dark:text-red-400" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-[#0A1E41] truncate">{upload.name}</p>
-                        <p className="text-xs text-slate-400">{upload.size} • {upload.uploadedAt}</p>
+                        <p className="text-sm font-semibold text-[#0A1E41] dark:text-white truncate">{upload.name}</p>
+                        <p className="text-xs text-slate-400 dark:text-gray-400">{upload.size} • {upload.uploadedAt}</p>
                       </div>
                     </div>
                   ))}
@@ -323,33 +327,33 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
           {/* RIGHT: Results Section */}
           <div className="lg:col-span-2">
             {analyzing ? (
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-12 text-center transition-colors">
                 <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-[#2563EB] mx-auto mb-4"></div>
-                <h3 className="text-xl font-bold text-[#0A1E41] mb-2">Analyzing Document...</h3>
-                <p className="text-slate-500">Our AI is reviewing your document for key insights</p>
+                <h3 className="text-xl font-bold text-[#0A1E41] dark:text-white mb-2">Analyzing Document...</h3>
+                <p className="text-slate-500 dark:text-gray-400">Our AI is reviewing your document for key insights</p>
               </div>
             ) : uploaded ? (
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden transition-colors">
                 {/* Header */}
-                <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-blue-50 to-white">
+                <div className="p-6 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gradient-to-r from-blue-50 to-white dark:from-gray-700 dark:to-gray-800">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-[#2563EB] rounded-lg flex items-center justify-center">
                       <Sparkles size={20} className="text-white" />
                     </div>
                     <div>
-                      <h2 className="font-bold text-[#0A1E41]">Executive Summary</h2>
-                      <p className="text-xs text-slate-500">AI-generated analysis • Verified by Haki Yetu</p>
+                      <h2 className="font-bold text-[#0A1E41] dark:text-white">Executive Summary</h2>
+                      <p className="text-xs text-slate-500 dark:text-gray-300">AI-generated analysis • Verified by Haki Yetu</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleCopySummary}
-                      className="px-4 py-2 bg-gray-100 text-slate-600 font-medium rounded-lg hover:bg-gray-200 transition flex items-center gap-2"
+                      className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-slate-600 dark:text-gray-200 font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition flex items-center gap-2"
                     >
-                      {copied ? <Check size={16} className="text-green-600" /> : <Copy size={16} />}
+                      {copied ? <Check size={16} className="text-green-600 dark:text-green-400" /> : <Copy size={16} />}
                       {copied ? 'Copied!' : 'Copy Summary'}
                     </button>
-                    <button className="px-4 py-2 bg-gray-100 text-slate-600 font-medium rounded-lg hover:bg-gray-200 transition flex items-center gap-2">
+                    <button className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-slate-600 dark:text-gray-200 font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition flex items-center gap-2">
                       <Download size={16} />
                       Export PDF
                     </button>
@@ -359,52 +363,52 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
                 {/* Content */}
                 <div className="p-8">
                   {/* Document Type */}
-                  <div className="mb-6 pb-6 border-b border-gray-100">
-                    <p className="text-sm text-slate-500 mb-2">Document Type</p>
-                    <p className="text-lg font-bold text-[#0A1E41]">{summary?.documentType || 'Legal Document'}</p>
+                  <div className="mb-6 pb-6 border-b border-gray-100 dark:border-gray-700">
+                    <p className="text-sm text-slate-500 dark:text-gray-400 mb-2">Document Type</p>
+                    <p className="text-lg font-bold text-[#0A1E41] dark:text-white">{summary?.documentType || 'Legal Document'}</p>
                   </div>
 
                   {/* Parties - only show if available */}
                   {summary?.parties && (
-                    <div className="mb-6 pb-6 border-b border-gray-100">
-                      <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Parties Involved</p>
+                    <div className="mb-6 pb-6 border-b border-gray-100 dark:border-gray-700">
+                      <p className="text-sm font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-4">Parties Involved</p>
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 bg-gray-50 rounded-xl">
-                          <p className="text-xs text-slate-400 mb-1">Party 1</p>
-                          <p className="font-semibold text-[#0A1E41]">{summary.parties.party1 || 'Not specified'}</p>
+                        <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl">
+                          <p className="text-xs text-slate-400 dark:text-gray-400 mb-1">Party 1</p>
+                          <p className="font-semibold text-[#0A1E41] dark:text-white">{summary.parties.party1 || 'Not specified'}</p>
                         </div>
-                        <div className="p-4 bg-gray-50 rounded-xl">
-                          <p className="text-xs text-slate-400 mb-1">Party 2</p>
-                          <p className="font-semibold text-[#0A1E41]">{summary.parties.party2 || 'Not specified'}</p>
+                        <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl">
+                          <p className="text-xs text-slate-400 dark:text-gray-400 mb-1">Party 2</p>
+                          <p className="font-semibold text-[#0A1E41] dark:text-white">{summary.parties.party2 || 'Not specified'}</p>
                         </div>
                       </div>
                     </div>
                   )}
 
                   {/* Summary */}
-                  <div className="mb-6 pb-6 border-b border-gray-100">
-                    <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Summary</p>
-                    <p className="text-slate-700 leading-relaxed whitespace-pre-wrap">{summary?.executiveSummary || 'No summary available.'}</p>
+                  <div className="mb-6 pb-6 border-b border-gray-100 dark:border-gray-700">
+                    <p className="text-sm font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-4">Summary</p>
+                    <p className="text-slate-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{summary?.executiveSummary || 'No summary available.'}</p>
                   </div>
 
                   {/* Alerts - only show if available */}
                   {summary?.alerts?.length > 0 && summary.alerts.map((alert, index) => (
-                    <div key={alert.id || index} className="mb-6 p-6 bg-red-50 border-l-4 border-red-500 rounded-xl">
+                    <div key={alert.id || index} className="mb-6 p-6 bg-red-50 dark:bg-red-900/10 border-l-4 border-red-500 rounded-xl">
                       <div className="flex items-start gap-4">
                         <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
                           <AlertTriangle size={20} className="text-white" />
                         </div>
                         <div className="flex-1">
-                          <h4 className="font-bold text-red-900 mb-2">{alert.clause || alert.title || 'Alert'}</h4>
-                          <p className="text-sm text-red-800">{alert.description || alert.message}</p>
+                          <h4 className="font-bold text-red-900 dark:text-red-200 mb-2">{alert.clause || alert.title || 'Alert'}</h4>
+                          <p className="text-sm text-red-800 dark:text-red-300">{alert.description || alert.message}</p>
                         </div>
                       </div>
                     </div>
                   ))}
 
                   {/* Disclaimer */}
-                  <div className="mt-8 p-4 bg-yellow-50 rounded-xl border border-yellow-200">
-                    <p className="text-xs text-yellow-800 flex items-start gap-2">
+                  <div className="mt-8 p-4 bg-yellow-50 dark:bg-yellow-900/10 rounded-xl border border-yellow-200 dark:border-yellow-700/30">
+                    <p className="text-xs text-yellow-800 dark:text-yellow-200 flex items-start gap-2">
                       <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
                       <span>AI-generated summary. Consult a verified Advocate for advice.</span>
                     </p>
@@ -412,12 +416,12 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
 
                   {/* CTA */}
                   <div className="mt-6 flex gap-4">
-                    <button className="flex-1 py-3 bg-[#0A1E41] text-white font-bold rounded-xl hover:bg-slate-800 transition">
+                    <button className="flex-1 py-3 bg-[#0A1E41] dark:bg-blue-600 text-white font-bold rounded-xl hover:bg-slate-800 dark:hover:bg-blue-700 transition">
                       Ask an Advocate
                     </button>
                     <button
                       onClick={handleAnalyzeAnother}
-                      className="flex-1 py-3 bg-white border-2 border-gray-200 text-slate-700 font-bold rounded-xl hover:bg-gray-50 transition"
+                      className="flex-1 py-3 bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 text-slate-700 dark:text-white font-bold rounded-xl hover:bg-gray-50 dark:hover:bg-gray-600 transition"
                     >
                       Analyze Another Document
                     </button>
@@ -425,12 +429,12 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
-                <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Sparkles size={40} className="text-[#2563EB]" />
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-12 text-center transition-colors">
+                <div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Sparkles size={40} className="text-[#2563EB] dark:text-blue-400" />
                 </div>
-                <h3 className="text-xl font-bold text-[#0A1E41] mb-2">Upload a Document to Begin</h3>
-                <p className="text-slate-500 max-w-md mx-auto">
+                <h3 className="text-xl font-bold text-[#0A1E41] dark:text-white mb-2">Upload a Document to Begin</h3>
+                <p className="text-slate-500 dark:text-gray-400 max-w-md mx-auto">
                   Our AI will analyze your legal document and provide a detailed summary with key insights and risk analysis.
                 </p>
               </div>

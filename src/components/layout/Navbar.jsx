@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { MessageSquare, LogOut, User, Menu, X, Settings, ChevronDown, LayoutDashboard } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import NotificationBell from './NotificationBell';
+import ThemeToggle from '../common/ThemeToggle';
 
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
@@ -44,15 +45,15 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+    <nav className="bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-24">
+        <div className="flex justify-between h-16">
 
           {/* Logo and Primary Nav */}
           <div className="flex items-center gap-8">
             <Link to="/" className="flex items-center gap-2 group">
-              <img src="/haki%20logo%201.png" alt="Haki Yetu" className="h-20 w-20 object-contain rounded-full border border-gray-200 shadow-sm" />
-              <span className="text-3xl font-extrabold text-gray-900 tracking-tighter">Haki Yetu</span>
+              <img src="/haki%20logo%201.png" alt="Haki Yetu" className="h-10 w-10 object-contain rounded-full border border-gray-200 dark:border-gray-600 shadow-sm" />
+              <span className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Haki Yetu</span>
             </Link>
 
             {/* Desktop Nav Links */}
@@ -66,8 +67,8 @@ const Navbar = () => {
                 </>
               ) : (
                 <>
-                  {/* Only show Dashboard link if user is verified (or not a pending lawyer) */}
-                  {isLawyerVerified() && (
+                  {/* Only show Dashboard link if user is verified AND not an admin (admins use sidebar) */}
+                  {isLawyerVerified() && user.role !== 'admin' && (
                     <Link to={getDashboardLink()} className="hover:text-primary transition flex items-center gap-1">
                       <LayoutDashboard className="w-4 h-4" />
                       Dashboard
@@ -79,10 +80,13 @@ const Navbar = () => {
                   {user.role === 'client' && (
                     <Link to="/advocates" className="hover:text-primary transition">Advocates</Link>
                   )}
-                  <Link to="/chat" className="hover:text-primary transition flex items-center gap-1">
-                    <MessageSquare className="w-4 h-4" />
-                    Messages
-                  </Link>
+                  {/* Hide Messages for admins */}
+                  {user.role !== 'admin' && (
+                    <Link to="/chat" className="hover:text-primary transition flex items-center gap-1">
+                      <MessageSquare className="w-4 h-4" />
+                      Messages
+                    </Link>
+                  )}
                 </>
               )}
             </div>
@@ -94,6 +98,7 @@ const Navbar = () => {
             {/* Authenticated State */}
             {user ? (
               <div className="flex items-center gap-3">
+                <ThemeToggle />
                 <NotificationBell />
 
                 {/* User Dropdown */}
@@ -137,8 +142,8 @@ const Navbar = () => {
                         <Settings className="w-4 h-4" />
                         Account Settings
                       </Link>
-                      {/* Only show Dashboard link if user is verified (or not a pending lawyer) */}
-                      {isLawyerVerified() && (
+                      {/* Only show Dashboard link if user is verified AND not an admin */}
+                      {isLawyerVerified() && user.role !== 'admin' && (
                         <Link
                           to={getDashboardLink()}
                           onClick={() => setUserMenuOpen(false)}
@@ -165,9 +170,10 @@ const Navbar = () => {
             ) : (
               /* Public State Buttons */
               <div className="hidden md:flex items-center gap-3">
+                <ThemeToggle />
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition"
+                  className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition"
                 >
                   Log In
                 </Link>
@@ -216,8 +222,8 @@ const Navbar = () => {
                     <p className="text-xs text-gray-500">{user.email}</p>
                   </div>
                 </div>
-                {/* Only show Dashboard link if user is verified (or not a pending lawyer) */}
-                {isLawyerVerified() && (
+                {/* Only show Dashboard link if user is verified AND not an admin */}
+                {isLawyerVerified() && user.role !== 'admin' && (
                   <Link to={getDashboardLink()} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50">
                     <LayoutDashboard className="w-5 h-5 text-gray-500" />
                     <span>Dashboard</span>
