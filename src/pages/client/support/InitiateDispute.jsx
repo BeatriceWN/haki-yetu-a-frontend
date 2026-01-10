@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Info, FileText, Calendar, MousePointer } from 'lucide-react';
-import { mockOrders } from '../../../data/mockDisputes';
 
 const InitiateDispute = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [serviceType, setServiceType] = useState('All Services');
   const [dateRange, setDateRange] = useState('Last 30 Days');
+
+  // TODO: Replace with API call to fetch orders
+  const mockOrders = [];
 
   const filteredOrders = mockOrders.filter(order => {
     const matchesSearch = order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||

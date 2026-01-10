@@ -1,17 +1,26 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, useParams } from 'react-router-dom';
-import { 
-  LayoutDashboard, FileText, Briefcase, Calendar, MessageSquare, 
+import {
+  LayoutDashboard, FileText, Briefcase, Calendar, MessageSquare,
   User, Settings, Search, Filter, Clock, AlertTriangle,
   FileCheck, DollarSign, ChevronRight, ChevronDown, Download, Eye
 } from 'lucide-react';
-import { notarizationQueue, lawyerStats } from '../../data/mockLawyerData';
 
 const NotarizationQueue = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterUrgency, setFilterUrgency] = useState('all');
   const [isOnline, setIsOnline] = useState(true);
+
+  // TODO: Replace with API call to fetch notarization queue data
+  const notarizationQueue = [];
+  const lawyerStats = {
+    pendingNotarizations: 0,
+    todaysConsultations: 0,
+    totalEarnings: 0,
+    earnedToday: 0,
+    clientRating: 0,
+  };
 
   // Filter queue items
   const filteredQueue = notarizationQueue.filter(item => {

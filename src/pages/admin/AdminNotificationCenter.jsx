@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Search, Filter, Bell, ChevronDown } from 'lucide-react';
-import { mockNotifications } from '../../data/mockNotifications';
 
 const AdminNotificationCenter = () => {
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('Newest');
+
+  // TODO: Replace with API call to fetch notifications
+  const mockNotifications = [];
 
   const getBadgeClass = (badge) => {
     switch (badge) {

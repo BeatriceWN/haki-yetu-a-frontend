@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import { Search, Filter, FileText, Check, XCircle, Upload } from 'lucide-react';
 import FileUpload from '../../components/domain/marketplace/FileUpload'; // Import the new component
-import { mockTransactions } from '../../data/demoFixtures';
 import BackButton from '../../components/common/BackButton';
 
 const OrderHistory = () => {
@@ -22,9 +21,8 @@ const OrderHistory = () => {
         const response = await api.get('/api/marketplace/orders/user/1');
         setOrders(response.data || []);
       } catch (err) {
-        console.error("Failed to load history, using demo data");
-        // Fallback to mock data if API fails or returns empty
-        setOrders(mockTransactions);
+        console.error("Failed to load history:", err);
+        setOrders([]);
       } finally {
         setLoading(false);
       }

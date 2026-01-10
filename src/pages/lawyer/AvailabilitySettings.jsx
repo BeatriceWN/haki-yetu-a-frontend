@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Clock, Calendar as CalendarIcon, CheckCircle, Video, User } from 'lucide-react';
+import { Save, Clock, Calendar as CalendarIcon, CheckCircle, Video, User, X, AlertCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import lawyerService from '../../services/lawyer.service';
 
@@ -8,6 +8,13 @@ const AvailabilitySettings = () => {
   const [loading, setLoading] = useState(false);
   const [fetchingData, setFetchingData] = useState(true);
   const [bookings, setBookings] = useState([]);
+  const [showRescheduleModal, setShowRescheduleModal] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [rescheduleData, setRescheduleData] = useState({
+    newDate: '',
+    newTimeSlot: '',
+    reason: ''
+  });
 
   // Default Schedule: M-F, 9am - 5pm
   const [schedule, setSchedule] = useState({
@@ -81,6 +88,87 @@ const AvailabilitySettings = () => {
     } catch (error) {
       console.error('Backend Error:', error);
       toast.success('Schedule saved locally! (Backend: ' + (error.response?.data?.message || error.message) + ')', { icon: '⚠️', duration: 5000 });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const openRescheduleModal = (booking) => {
+    setSelectedBooking(booking);
+    setRescheduleData({
+      newDate: booking.date,
+      newTimeSlot: booking.time_slot,
+      reason: ''
+    });
+    setShowRescheduleModal(true);
+  };
+
+  const closeRescheduleModal = () => {
+    setShowRescheduleModal(false);
+    setSelectedBooking(null);
+    setRescheduleData({
+      newDate: '',
+      newTimeSlot: '',
+      reason: ''
+    });
+  };
+
+  const handleRescheduleSubmit = async () => {
+    if (!rescheduleData.newDate || !rescheduleData.newTimeSlot) {
+      toast.error('Please select a new date and time');
+      return;
+    }
+
+    if (!rescheduleData.reason.trim()) {
+      toast.error('Please provide a reason for rescheduling');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await lawyerService.rescheduleConsultation(
+        selectedBooking.id,
+        rescheduleData.newDate,
+        rescheduleData.newTimeSlot,
+        rescheduleData.reason
+      );
+
+      toast.success('Consultation rescheduled successfully! Client has been notified.', {
+        icon: '✅',
+        duration: 4000
+      });
+
+      // Update the booking locally with new date/time
+      setBookings(bookings.map(b =>
+        b.id === selectedBooking.id
+          ? { ...b, date: rescheduleData.newDate, time_slot: rescheduleData.newTimeSlot }
+          : b
+      ));
+
+      closeRescheduleModal();
+    } catch (error) {
+      console.error('Reschedule Error:', error);
+
+      // Fallback for demo when backend is not ready
+      if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
+        toast.success('⚠️ Demo Mode: Reschedule simulated (Backend not connected). Client would be notified in production.', {
+          duration: 5000
+        });
+
+        // Update the booking locally for demo
+        setBookings(bookings.map(b =>
+          b.id === selectedBooking.id
+            ? { ...b, date: rescheduleData.newDate, time_slot: rescheduleData.newTimeSlot }
+            : b
+        ));
+
+        closeRescheduleModal();
+      } else {
+        toast.error('Failed to reschedule: ' + (error.response?.data?.message || error.message), {
+          icon: '❌',
+          duration: 5000
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -161,7 +249,10 @@ const AvailabilitySettings = () => {
                           </div>
                         </div>
                         <div className="flex gap-2 w-full md:w-auto">
-                          <button className="flex-1 md:flex-none px-4 py-2 border border-gray-200 rounded-lg text-sm font-bold text-gray-700 hover:bg-gray-50 transition">
+                          <button
+                            onClick={() => openRescheduleModal(booking)}
+                            className="flex-1 md:flex-none px-4 py-2 border border-gray-200 rounded-lg text-sm font-bold text-gray-700 hover:bg-gray-50 transition"
+                          >
                             Reschedule
                           </button>
                           <button className="flex-1 md:flex-none px-4 py-2 bg-[#2563EB] text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition">
@@ -258,6 +349,131 @@ const AvailabilitySettings = () => {
               </div>
             )}
           </>
+        )}
+
+        {/* Reschedule Modal */}
+        {showRescheduleModal && selectedBooking && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+              {/* Modal Header */}
+              <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-6 text-white">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h2 className="text-2xl font-bold mb-1">Reschedule Consultation</h2>
+                    <p className="text-blue-100 text-sm">Client ID: {selectedBooking.client_id}</p>
+                  </div>
+                  <button
+                    onClick={closeRescheduleModal}
+                    className="text-white hover:bg-white/20 rounded-lg p-2 transition"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Modal Body */}
+              <div className="p-6 space-y-4">
+                {/* Current Booking Info */}
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle size={18} className="text-amber-600 mt-0.5 flex-shrink-0" />
+                    <div className="text-sm">
+                      <p className="font-bold text-amber-900 mb-1">Current Booking</p>
+                      <p className="text-amber-700">
+                        {new Date(selectedBooking.date).toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} at {selectedBooking.time_slot}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* New Date Input */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    New Date
+                  </label>
+                  <input
+                    type="date"
+                    value={rescheduleData.newDate}
+                    onChange={(e) => setRescheduleData({ ...rescheduleData, newDate: e.target.value })}
+                    min={new Date().toISOString().split('T')[0]}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+
+                {/* New Time Slot Input */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    New Time Slot
+                  </label>
+                  <select
+                    value={rescheduleData.newTimeSlot}
+                    onChange={(e) => setRescheduleData({ ...rescheduleData, newTimeSlot: e.target.value })}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  >
+                    <option value="">Select time slot</option>
+                    <option value="09:00">09:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="13:00">01:00 PM</option>
+                    <option value="14:00">02:00 PM</option>
+                    <option value="15:00">03:00 PM</option>
+                    <option value="16:00">04:00 PM</option>
+                    <option value="17:00">05:00 PM</option>
+                  </select>
+                </div>
+
+                {/* Reason for Rescheduling */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    Reason for Rescheduling <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    value={rescheduleData.reason}
+                    onChange={(e) => setRescheduleData({ ...rescheduleData, reason: e.target.value })}
+                    placeholder="Please explain why you need to reschedule (client will see this)"
+                    rows={3}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-none"
+                  />
+                </div>
+
+                {/* Info Note */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <p className="text-xs text-blue-800">
+                    <strong>Note:</strong> The client will receive an email and in-app notification about this change.
+                  </p>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="p-6 bg-gray-50 border-t border-gray-200 flex gap-3">
+                <button
+                  onClick={closeRescheduleModal}
+                  disabled={loading}
+                  className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-bold text-gray-700 hover:bg-gray-100 transition disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleRescheduleSubmit}
+                  disabled={loading}
+                  className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {loading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      Rescheduling...
+                    </>
+                  ) : (
+                    <>
+                      <CalendarIcon size={16} />
+                      Confirm Reschedule
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

@@ -1,16 +1,36 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, FileText, Briefcase, Calendar, MessageSquare, 
-  User, Settings, DollarSign, TrendingUp, Download, 
+import {
+  LayoutDashboard, FileText, Briefcase, Calendar, MessageSquare,
+  User, Settings, DollarSign, TrendingUp, Download,
   FileCheck, Star, ChevronRight, ArrowUpRight
 } from 'lucide-react';
-import { earningsData, lawyerStats } from '../../data/mockLawyerData';
 
 const LawyerEarnings = () => {
   const navigate = useNavigate();
   const [isOnline, setIsOnline] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState('monthly');
+
+  // TODO: Replace with API call to fetch earnings data
+  const earningsData = {
+    totalEarnings: 0,
+    pendingPayouts: 0,
+    completedServices: 0,
+    clientRating: 0,
+    reviewCount: 0,
+    availableBalance: 0,
+    minimumPayout: 5000,
+    revenueHistory: [],
+    earningsByService: [],
+    recentTransactions: [],
+  };
+
+  const lawyerStats = {
+    pendingNotarizations: 0,
+    todaysConsultations: 0,
+    totalEarnings: 0,
+    clientRating: 0,
+  };
 
   const handleRequestPayout = () => {
     alert('Payout Request Submitted! Funds will be transferred to your M-Pesa within 24-48 hours.');

@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
 import { Star, Upload, Send, HelpCircle } from 'lucide-react';
-import { feedbackServices } from '../../data/mockChatData';
 
 const FeedbackForm = () => {
+  const feedbackServices = [
+    { value: '', label: 'Select a service (e.g., Remote Notarization)' },
+    { value: 'remote-notarization', label: 'Remote Notarization' },
+    { value: 'document-generation', label: 'Document Generation' },
+    { value: 'legal-consultation', label: 'Legal Consultation' },
+    { value: 'land-search', label: 'Land Search' },
+    { value: 'affidavit-drafting', label: 'Affidavit Drafting' },
+    { value: 'other', label: 'Other' },
+  ];
+
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [service, setService] = useState('');

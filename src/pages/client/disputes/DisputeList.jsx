@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Filter, Eye, RotateCcw, Download, Grid, FileText, User, ClipboardList } from 'lucide-react';
-import { mockDisputes } from '../../../data/mockDisputes';
 
 const DisputeList = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('active');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterBy, setFilterBy] = useState('all');
+
+  // TODO: Replace with API call to fetch disputes
+  const mockDisputes = [];
 
   const getStatusBadgeClass = (status) => {
     switch (status) {

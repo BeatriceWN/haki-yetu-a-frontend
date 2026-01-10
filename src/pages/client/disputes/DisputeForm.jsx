@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Shield, Upload, X, Mail, Phone, MessageSquare, Lock, ChevronDown } from 'lucide-react';
-import { disputeCategories } from '../../../data/mockDisputes';
 
 import clientService from '../../../services/client.service';
 
@@ -10,6 +9,16 @@ const DisputeForm = () => {
   const location = useLocation();
   const order = location.state?.order;
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // TODO: Replace with API call to fetch dispute categories
+  const disputeCategories = [
+    'Service Not Delivered',
+    'Poor Quality of Service',
+    'Billing Dispute',
+    'Communication Issues',
+    'Breach of Agreement',
+    'Other'
+  ];
 
   const [formData, setFormData] = useState({
     category: '',

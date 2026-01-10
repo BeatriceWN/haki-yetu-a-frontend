@@ -1,12 +1,41 @@
 import React, { useState } from 'react';
 import { Copy, Gift, Users, TrendingUp, CheckCircle, Clock, Share2 } from 'lucide-react';
-import { referralData } from '../../data/mockChatData';
 
 const ReferralDashboard = () => {
   const [copied, setCopied] = useState(false);
 
+  // TODO: Replace with API call to fetch referral data
+  const referralData = {
+    referralLink: 'user123',
+    totalWalletBalance: 0,
+    lifetimeEarned: 0,
+    nextReward: 500,
+    totalReferrals: 0,
+    pendingCredits: 0,
+    pendingUsers: 0,
+    howItWorks: [
+      {
+        step: 1,
+        title: 'Share Your Link',
+        description: 'Send your unique link to friends via WhatsApp or Email.',
+      },
+      {
+        step: 2,
+        title: 'Friend Registers',
+        description: 'They get 10% off their first legal service or consultation.',
+      },
+      {
+        step: 3,
+        title: 'You Earn Rewards',
+        description: 'Receive KES 500 credit immediately after their service completion.',
+      },
+    ],
+    referralHistory: [],
+    activityFeed: [],
+  };
+
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(`https://${referralData.referralLink}`);
+    navigator.clipboard.writeText(`https://haki-yetu.co.ke/ref/${referralData.referralLink}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

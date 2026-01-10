@@ -74,6 +74,25 @@ const lawyerService = {
   getConsultations: async () => {
     const response = await api.get('/api/documents/consultations');
     return response.data.consultations || [];
+  },
+
+  rescheduleConsultation: async (consultationId, newDate, newTimeSlot, reason) => {
+    const payload = {
+      consultation_id: consultationId,
+      new_date: newDate,
+      new_time_slot: newTimeSlot,
+      reason: reason
+    };
+    const response = await api.put(`/api/documents/consultations/${consultationId}/reschedule`, payload);
+    return response.data;
+  },
+
+  cancelConsultation: async (consultationId, reason) => {
+    const payload = {
+      cancellation_reason: reason
+    };
+    const response = await api.put(`/api/documents/consultations/${consultationId}/cancel`, payload);
+    return response.data;
   }
 };
 

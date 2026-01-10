@@ -4,12 +4,31 @@ import {
   ArrowLeft, Star, MapPin, Briefcase, Award, Calendar,
   MessageCircle, CheckCircle, Clock, ChevronRight
 } from 'lucide-react';
-import { lawyerProfile } from '../../data/mockLawyerData';
 
 const LawyerProfileView = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const [activeTab, setActiveTab] = useState('biography');
+
+  // TODO: Replace with API call to fetch lawyer profile data based on id
+  const lawyerProfile = {
+    id: id || 'ADV-001',
+    name: 'Advocate Profile',
+    title: 'Advocate of the High Court of Kenya',
+    lskNumber: 'Loading...',
+    experience: 'N/A',
+    casesHandled: 'N/A',
+    rating: 0,
+    reviewCount: 0,
+    consultationFee: 0,
+    verified: false,
+    avatar: 'https://ui-avatars.com/api/?name=Lawyer&background=0A1E41&color=fff&size=200',
+    specializations: [],
+    biography: 'Profile loading...',
+    education: [],
+    availableSlots: [],
+    reviews: [],
+  };
 
   const tabs = ['biography', 'specializations', 'education', 'reviews'];
 
