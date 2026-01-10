@@ -321,18 +321,24 @@ const PricingPage = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="bg-[#1E40AF] text-white py-16 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            Ready to Get Started?
-          </h2>
-          <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-            Join thousands of Kenyans who trust Haki Yetu for their legal needs. Start your free trial today.
-          </p>
+      {/* Animated Visual Section */}
+      <section className="bg-[#1E40AF] py-24 px-6 relative overflow-hidden">
+        {/* Animated Background Pulse */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            {/* Buttons removed as per request */}
+        <div className="max-w-4xl mx-auto flex flex-col items-center justify-center relative z-10">
+          {/* Floating Shield Icon */}
+          <div className="animate-bounce" style={{ animationDuration: '3s' }}>
+            <div className="bg-white/10 p-8 rounded-full backdrop-blur-md border border-white/20 shadow-2xl">
+              <Shield className="h-20 w-20 text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]" strokeWidth={1.5} />
+            </div>
+          </div>
+
+          {/* Decorative Animated Lines */}
+          <div className="mt-12 flex items-center gap-4 opacity-40">
+            <div className="w-32 h-0.5 bg-gradient-to-r from-transparent to-white rounded-full"></div>
+            <div className="w-3 h-3 bg-white rounded-full animate-ping"></div>
+            <div className="w-32 h-0.5 bg-gradient-to-l from-transparent to-white rounded-full"></div>
           </div>
         </div>
       </section>
