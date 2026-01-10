@@ -255,10 +255,15 @@ const ClientDashboard = () => {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-                Jambo, {user?.first_name || 'User'} <span className="text-3xl">👋</span>
+                {(() => {
+                  const hour = new Date().getHours();
+                  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+                  const title = user?.gender === 'female' ? 'Madam' : 'Mr';
+                  return `${greeting}, ${title} ${user?.last_name || user?.first_name || 'Client'}`;
+                })()}
               </h1>
               <p className="text-gray-600 dark:text-gray-400 text-lg">
-                Here is your legal overview. You have <span className="font-semibold text-primary">{cases?.filter(c => c?.status === 'Open')?.length || 0} active cases</span>.
+                Welcome to your legal dashboard. You have <span className="font-semibold text-primary">{cases?.filter(c => c?.status === 'Open')?.length || 0} active cases</span>.
               </p>
             </div>
             <button
