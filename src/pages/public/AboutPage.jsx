@@ -4,7 +4,7 @@ import { Shield, Users, Lock, CheckCircle, Award, Heart, Target, Scale, Twitter,
 
 const AboutPage = () => {
   return (
-    <div className="min-h-screen bg-[#F9FAFB] font-sans">
+    <div className="min-h-screen bg-[#F9FAFB] dark:bg-gray-900 font-sans transition-colors">
 
 
       {/* Hero Section */}
@@ -20,10 +20,10 @@ const AboutPage = () => {
       </section>
 
       {/* Mission Section */}
-      <section className="py-20 px-6 bg-white">
+      <section className="py-20 px-6 bg-white dark:bg-gray-800 transition-colors">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6">
               Our Mission
             </h2>
             <div className="w-24 h-1 bg-[#1E40AF] mx-auto mb-8"></div>
@@ -31,28 +31,28 @@ const AboutPage = () => {
 
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
                 Bridging the Justice Gap Through Technology
               </h3>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
+              <p className="text-lg text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
                 In Kenya, millions of citizens lack access to affordable legal services due to geographic barriers, high costs, and complex legal processes. Haki Yetu was founded to change this reality.
               </p>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
+              <p className="text-lg text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
                 We combine cutting-edge technology with deep legal expertise to provide secure, affordable, and professional legal services that anyone can access from their smartphone or computer.
               </p>
-              <p className="text-lg text-gray-600 leading-relaxed">
+              <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
                 Our platform connects verified lawyers with clients through a secure digital ecosystem, ensuring that justice is not a privilege but a right accessible to all Kenyans.
               </p>
             </div>
 
-            <div className="bg-[#F9FAFB] p-8 rounded-lg border border-gray-200">
+            <div className="bg-[#F9FAFB] dark:bg-gray-700 p-8 rounded-lg border border-gray-200 dark:border-gray-600">
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-12 h-12 bg-[#1E40AF] rounded-lg flex items-center justify-center">
                   <Target className="h-6 w-6 text-white" />
                 </div>
-                <h4 className="text-xl font-bold text-gray-900">Our Vision</h4>
+                <h4 className="text-xl font-bold text-gray-900 dark:text-white">Our Vision</h4>
               </div>
-              <p className="text-gray-600 leading-relaxed">
+              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
                 To create a Kenya where every citizen has equal access to justice, where technology removes barriers, and where legal services are transparent, affordable, and trustworthy.
               </p>
             </div>
@@ -61,13 +61,13 @@ const AboutPage = () => {
       </section>
 
       {/* Values Grid */}
-      <section className="py-20 px-6 bg-[#F9FAFB]">
+      <section className="py-20 px-6 bg-[#F9FAFB] dark:bg-gray-900 transition-colors">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6">
               Our Core Values
             </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
               These principles guide everything we do and ensure we deliver on our promise of accessible justice.
             </p>
           </div>
@@ -96,50 +96,50 @@ const AboutPage = () => {
       </section>
 
       {/* Legal Compliance Section */}
-      <section className="py-20 px-6 bg-white">
+      <section className="py-20 px-6 bg-white dark:bg-gray-800 transition-colors">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6">
               Legal Compliance & Security
             </h2>
             <div className="w-24 h-1 bg-[#1E40AF] mx-auto mb-8"></div>
           </div>
 
-          <div className="bg-[#F9FAFB] p-8 rounded-lg border border-gray-200 mb-12">
-            <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+          <div className="bg-[#F9FAFB] dark:bg-gray-700 p-8 rounded-lg border border-gray-200 dark:border-gray-600 mb-12">
+            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-3">
               <Shield className="h-8 w-8 text-[#1E40AF]" />
               Advocates Act Compliance
             </h3>
-            <p className="text-lg text-gray-600 mb-6 leading-relaxed">
+            <p className="text-lg text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
               Haki Yetu operates in full compliance with the Advocates Act of Kenya and all relevant regulations. Our platform maintains the highest standards of legal practice while making services more accessible.
             </p>
             <div className="grid md:grid-cols-2 gap-6">
               <div className="flex items-start gap-3">
                 <CheckCircle className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">LSK Accreditation Required</h4>
-                  <p className="text-gray-600">All lawyers must provide valid Law Society of Kenya membership numbers.</p>
+                  <h4 className="font-semibold text-gray-900 dark:text-white mb-2">LSK Accreditation Required</h4>
+                  <p className="text-gray-600 dark:text-gray-300">All lawyers must provide valid Law Society of Kenya membership numbers.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <CheckCircle className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Professional Indemnity</h4>
-                  <p className="text-gray-600">Lawyers maintain professional indemnity insurance as required by law.</p>
+                  <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Professional Indemnity</h4>
+                  <p className="text-gray-600 dark:text-gray-300">Lawyers maintain professional indemnity insurance as required by law.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <CheckCircle className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Code of Conduct</h4>
-                  <p className="text-gray-600">All advocates adhere to the LSK Code of Conduct and Ethics.</p>
+                  <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Code of Conduct</h4>
+                  <p className="text-gray-600 dark:text-gray-300">All advocates adhere to the LSK Code of Conduct and Ethics.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <CheckCircle className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Continuing Education</h4>
-                  <p className="text-gray-600">Lawyers maintain required continuing legal education credits.</p>
+                  <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Continuing Education</h4>
+                  <p className="text-gray-600 dark:text-gray-300">Lawyers maintain required continuing legal education credits.</p>
                 </div>
               </div>
             </div>
@@ -302,13 +302,13 @@ const AboutPage = () => {
 
 // Value Card Component
 const ValueCard = ({ icon, title, description, detail }) => (
-  <div className="bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition duration-300 border border-gray-100">
+  <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md hover:shadow-lg transition duration-300 border border-gray-100 dark:border-gray-700">
     <div className="flex items-center justify-center w-16 h-16 bg-[#1E40AF] text-white rounded-lg mb-6 mx-auto">
       {icon}
     </div>
-    <h3 className="text-xl font-bold text-gray-900 mb-3 text-center">{title}</h3>
-    <p className="text-gray-600 mb-4 text-center leading-relaxed">{description}</p>
-    <p className="text-sm text-gray-500 text-center italic">{detail}</p>
+    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 text-center">{title}</h3>
+    <p className="text-gray-600 dark:text-gray-300 mb-4 text-center leading-relaxed">{description}</p>
+    <p className="text-sm text-gray-500 dark:text-gray-400 text-center italic">{detail}</p>
   </div>
 );
 
@@ -324,3 +324,4 @@ const StatCard = ({ number, label, icon }) => (
 );
 
 export default AboutPage;
+
