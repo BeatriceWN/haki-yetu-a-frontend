@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Paperclip, Phone, Video, MessageCircle } from 'lucide-react';
+import { Send, Paperclip, Phone, Video, MessageCircle, ArrowLeft } from 'lucide-react';
 import { io } from 'socket.io-client';
 import { useAuth } from '../../../context/AuthContext';
 import chatService from '../../../services/chat.service';
@@ -25,11 +25,9 @@ const ChatWindow = ({ selectedConversation }) => {
     if (selectedConversation && selectedConversation.participant) {
       setLoading(true);
       setMessages([]);
-      // Use partner_id to fetch chat history
       const partnerId = selectedConversation.participant.id;
       chatService.getConversationMessages(partnerId)
         .then(msgs => {
-          // Map to UI format
           const formatted = (msgs || []).map(m => ({
             id: m.id,
             content: m.message || m.content,
@@ -47,7 +45,6 @@ const ChatWindow = ({ selectedConversation }) => {
   useEffect(() => {
     if (!selectedConversation) return;
 
-    // Initialize socket connection
     const token = localStorage.getItem('token');
     const socketConnection = io('http://localhost:5000', {
       auth: { token }
@@ -55,7 +52,6 @@ const ChatWindow = ({ selectedConversation }) => {
 
     socketConnection.on('connect', () => {
       console.log('Connected to chat server');
-      // Join chat room with partner
       socketConnection.emit('join_chat', {
         partner_id: selectedConversation.participant.id
       });
@@ -89,23 +85,12 @@ const ChatWindow = ({ selectedConversation }) => {
     const recipientId = selectedConversation.participant.id;
     const content = newMessage.trim();
 
-    const messageData = {
-      content,
-      recipient_id: recipientId,
-      message: content // duplicative but safe
-    };
-
     try {
-      // Emit message via socket (which also saves to DB)
-      socket.emit('send_message', messageData);
-
-      // Optimistically add message to UI (Socket usually echoes back receive_message, but for speed we can add pending)
-      // Actually, we rely on the socket 'receive_message' or 'message_sent' ack.
-      // But standard practice: add immediately.
-      // However, if we add immediately AND listen to receive_message, we might duplicate if not checking IDs.
-      // The socket event 'receive_message' is broadcast to the room, including sender.
-      // So we can just wait for that. Or filter duplicates.
-
+      socket.emit('send_message', {
+        content,
+        recipient_id: recipientId,
+        message: content
+      });
       setNewMessage('');
     } catch (error) {
       console.error('Error sending message:', error);
@@ -117,46 +102,71 @@ const ChatWindow = ({ selectedConversation }) => {
     return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
+  // Empty state - no conversation selected
   if (!selectedConversation) {
     return (
-      <div className="flex-1 bg-gray-50 flex items-center justify-center">
-        <div className="text-center text-gray-500">
-          <MessageCircle className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <h3 className="text-lg font-medium mb-2">Select a conversation</h3>
-          <p>Choose a contact to start chatting</p>
+      <div className="flex-1 bg-gray-100 dark:bg-gray-900 flex items-center justify-center transition-colors">
+        <div className="text-center">
+          <div className="w-20 h-20 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+            <MessageCircle className="w-10 h-10 text-gray-400" />
+          </div>
+          <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">Your Messages</h3>
+          <p className="text-gray-500 dark:text-gray-400">Select a conversation to start chatting</p>
         </div>
       </div>
     );
   }
 
+  const participant = selectedConversation.participant;
+  const isLawyer = participant.role === 'lawyer' || participant.role === 'advocate';
+
   return (
-    <div className="flex-1 bg-gray-50 flex flex-col">
-      {/* Chat Header */}
-      <div className="bg-white border-b border-gray-200 p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center overflow-hidden">
-              {selectedConversation.participant.avatar ? (
-                <img src={selectedConversation.participant.avatar} alt="avatar" className="w-full h-full object-cover" />
+    <div className="flex-1 flex flex-col bg-white dark:bg-gray-900 transition-colors">
+      {/* Chat Header - Clear display of who you're chatting with */}
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
+        <div className="flex items-center gap-3">
+          {/* Avatar */}
+          <div className="relative">
+            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-full flex items-center justify-center font-bold text-lg">
+              {participant.avatar ? (
+                <img src={participant.avatar} alt={participant.name} className="w-full h-full rounded-full object-cover" />
               ) : (
-                <span className="text-sm font-medium">{selectedConversation.participant.name[0]}</span>
+                participant.name?.charAt(0).toUpperCase()
               )}
             </div>
-            <div>
-              <h3 className="font-medium text-gray-900">
-                {selectedConversation.participant.name}
-              </h3>
-              <p className="text-sm text-gray-500">
-                {selectedConversation.participant.role}
-              </p>
-            </div>
+            {/* Online indicator */}
+            <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></span>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <button className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
+          {/* Name and role */}
+          <div className="flex-1">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+              {participant.name}
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
+              {isLawyer ? (
+                <>
+                  <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                  Advocate
+                </>
+              ) : (
+                <>
+                  <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                  Client
+                </>
+              )}
+              {selectedConversation.serviceName && (
+                <span className="text-gray-400 ml-2">• {selectedConversation.serviceName}</span>
+              )}
+            </p>
+          </div>
+
+          {/* Action buttons */}
+          <div className="flex items-center gap-1">
+            <button className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-full transition">
               <Phone className="w-5 h-5" />
             </button>
-            <button className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
+            <button className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-full transition">
               <Video className="w-5 h-5" />
             </button>
           </div>
@@ -164,68 +174,62 @@ const ChatWindow = ({ selectedConversation }) => {
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 bg-gray-50 dark:bg-gray-900">
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
+            <p>No messages yet. Say hello! 👋</p>
           </div>
         ) : (
-          messages.map((message, index) => (
-            <div
-              key={message.id || index}
-              className={`flex ${message.isMine ? 'justify-end' : 'justify-start'}`}
-            >
+          <div className="space-y-3">
+            {messages.map((message, index) => (
               <div
-                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${message.isMine
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-gray-200 text-gray-900'
-                  }`}
+                key={message.id || index}
+                className={`flex ${message.isMine ? 'justify-end' : 'justify-start'}`}
               >
-                <p className="text-sm">{message.content}</p>
-                <p
-                  className={`text-xs mt-1 ${message.isMine ? 'text-blue-100' : 'text-gray-500'
+                <div
+                  className={`max-w-[70%] px-4 py-2.5 rounded-2xl ${message.isMine
+                    ? 'bg-blue-600 text-white rounded-br-md'
+                    : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 rounded-bl-md'
                     }`}
                 >
-                  {formatTime(message.timestamp)}
-                </p>
+                  <p className="text-sm leading-relaxed">{message.content}</p>
+                  <p className={`text-xs mt-1 ${message.isMine ? 'text-blue-200' : 'text-gray-400'}`}>
+                    {formatTime(message.timestamp)}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Message Input */}
-      <div className="bg-white border-t border-gray-200 p-4">
-        <form onSubmit={handleSendMessage} className="flex items-end space-x-3">
+      {/* Message Input - Clean and simple */}
+      <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-3">
+        <form onSubmit={handleSendMessage} className="flex items-center gap-2">
           <button
             type="button"
-            className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100"
+            className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition"
           >
             <Paperclip className="w-5 h-5" />
           </button>
 
-          <div className="flex-1">
-            <textarea
-              value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
-              onKeyPress={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSendMessage(e);
-                }
-              }}
-              placeholder="Type your message..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-              rows="1"
-              style={{ minHeight: '40px', maxHeight: '120px' }}
-            />
-          </div>
+          <input
+            type="text"
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            placeholder="Type a message..."
+            className="flex-1 px-4 py-2.5 bg-gray-100 dark:bg-gray-700 border-0 rounded-full text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
 
           <button
             type="submit"
             disabled={!newMessage.trim()}
-            className="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="p-2.5 bg-blue-600 text-white rounded-full hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
             <Send className="w-5 h-5" />
           </button>
