@@ -335,11 +335,16 @@ const PricingPage = () => {
           </div>
 
           {/* Decorative Animated Lines */}
-          <div className="mt-12 flex items-center gap-4 opacity-40">
+          <div className="mt-12 flex items-center gap-4 opacity-40 mb-8">
             <div className="w-32 h-0.5 bg-gradient-to-r from-transparent to-white rounded-full"></div>
             <div className="w-3 h-3 bg-white rounded-full animate-ping"></div>
             <div className="w-32 h-0.5 bg-gradient-to-l from-transparent to-white rounded-full"></div>
           </div>
+
+          {/* Localized Tagline */}
+          <h2 className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-100 via-white to-blue-100 animate-pulse tracking-tight">
+            Uko na Lawyer?
+          </h2>
         </div>
       </section>
 
