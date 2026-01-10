@@ -227,11 +227,16 @@ const ClientDashboard = () => {
           {/* Welcome Section */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-1">
-                Jambo, {user?.first_name || 'User'} <span className="text-3xl">👋</span>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                {(() => {
+                  const gender = (user?.gender || '').toLowerCase();
+                  const title = gender === 'male' ? 'Mr.' : gender === 'female' ? 'Madam' : '';
+                  const name = user?.last_name || user?.first_name || 'User';
+                  return title ? `Hi ${title} ${name}` : `Hi ${name}`;
+                })()}
               </h1>
               <p className="text-gray-600 text-lg">
-                Here is your legal overview. You have <span className="font-semibold text-primary">{cases?.filter(c => c?.status === 'Open')?.length || 0} active cases</span>.
+                We are honored to have you with us. You have <span className="font-semibold text-primary">{cases?.filter(c => c?.status === 'Open')?.length || 0} active cases</span>.
               </p>
             </div>
             <button
