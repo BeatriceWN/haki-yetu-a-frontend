@@ -47,13 +47,20 @@ const Navbar = () => {
   return (
     <nav className="bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
+        <div className="flex justify-between h-20">
 
           {/* Logo and Primary Nav */}
           <div className="flex items-center gap-8">
-            <Link to="/" className="flex items-center gap-2 group">
-              <img src="/haki%20logo%201.png" alt="Haki Yetu" className="h-10 w-10 object-contain rounded-full border border-gray-200 dark:border-gray-600 shadow-sm" />
-              <span className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Haki Yetu</span>
+            <Link to="/" className="flex items-center gap-3 group">
+              <img src="/haki%20logo%201.png" alt="Haki Yetu" className="h-16 w-16 object-contain rounded-full border-2 border-gray-200 dark:border-gray-600 shadow-lg group-hover:shadow-xl transition-shadow" />
+              <div className="flex flex-col">
+                <span className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-[#1E40AF] via-blue-600 to-[#FACC15] bg-clip-text text-transparent">
+                  Haki Yetu
+                </span>
+                <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400 tracking-widest uppercase -mt-1">
+                  Digital Justice
+                </span>
+              </div>
             </Link>
 
             {/* Desktop Nav Links */}
@@ -199,41 +206,48 @@ const Navbar = () => {
 
       {/* Mobile Menu Panel */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-gray-200 bg-white">
+        <div className="md:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
           <div className="px-4 py-4 space-y-3">
             {!user ? (
               <>
-                <Link to="/services" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-50">Services</Link>
-                <Link to="/advocates" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-50">Advocates</Link>
-                <Link to="/pricing" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-50">Pricing</Link>
+                <div className="flex items-center justify-between px-3 py-2 border-b border-gray-100 dark:border-gray-700 mb-2">
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Theme</span>
+                  <ThemeToggle />
+                </div>
+                <Link to="/services" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Services</Link>
+                <Link to="/advocates" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Advocates</Link>
+                <Link to="/pricing" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">Pricing</Link>
                 <div className="pt-4 flex flex-col gap-3">
-                  <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="w-full text-center px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium">Log In</Link>
+                  <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="w-full text-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium">Log In</Link>
                   <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="w-full text-center px-4 py-2 bg-primary text-white rounded-lg font-medium">Get Started</Link>
                 </div>
               </>
             ) : (
               <>
-                <div className="flex items-center gap-3 px-3 pb-3 border-b border-gray-100">
-                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
-                    {user.first_name ? user.first_name[0] : 'U'}
+                <div className="flex items-center justify-between px-3 pb-3 border-b border-gray-100 dark:border-gray-700">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-300 font-bold">
+                      {user.first_name ? user.first_name[0] : 'U'}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900 dark:text-white">{user.first_name} {user.last_name}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{user.email}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold text-gray-900">{user.first_name} {user.last_name}</p>
-                    <p className="text-xs text-gray-500">{user.email}</p>
-                  </div>
+                  <ThemeToggle />
                 </div>
                 {/* Only show Dashboard link if user is verified AND not an admin */}
                 {isLawyerVerified() && user.role !== 'admin' && (
-                  <Link to={getDashboardLink()} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50">
-                    <LayoutDashboard className="w-5 h-5 text-gray-500" />
+                  <Link to={getDashboardLink()} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200">
+                    <LayoutDashboard className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                     <span>Dashboard</span>
                   </Link>
                 )}
-                <Link to="/client/settings" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50">
-                  <Settings className="w-5 h-5 text-gray-500" />
+                <Link to="/client/settings" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200">
+                  <Settings className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                   <span>Settings</span>
                 </Link>
-                <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-red-50 text-red-600">
+                <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400">
                   <LogOut className="w-5 h-5" />
                   <span>Sign Out</span>
                 </button>
