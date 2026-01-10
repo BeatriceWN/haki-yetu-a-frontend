@@ -12,6 +12,7 @@ const LawyerDashboard = () => {
    const navigate = useNavigate();
    const [loading, setLoading] = useState(true);
    const [isOnline, setIsOnline] = useState(true);
+   const [autoAccept, setAutoAccept] = useState(true);
    const [dashboardData, setDashboardData] = useState(null);
 
    useEffect(() => {
@@ -366,8 +367,11 @@ const LawyerDashboard = () => {
                               <p className="text-[10px] text-slate-400">Instant bookings</p>
                            </div>
                         </div>
-                        <div className="w-10 h-5 bg-[#2563EB] rounded-full relative cursor-pointer">
-                           <div className="w-4 h-4 bg-white rounded-full absolute right-0.5 top-0.5 shadow"></div>
+                        <div
+                           onClick={() => setAutoAccept(!autoAccept)}
+                           className={`w-10 h-5 ${autoAccept ? 'bg-[#2563EB]' : 'bg-gray-300'} rounded-full relative cursor-pointer transition-colors`}
+                        >
+                           <div className={`w-4 h-4 bg-white rounded-full absolute top-0.5 shadow transition-transform ${autoAccept ? 'right-0.5' : 'left-0.5'}`}></div>
                         </div>
                      </div>
                      <button
@@ -378,58 +382,6 @@ const LawyerDashboard = () => {
                      </button>
                   </div>
 
-                  {/* Tax Reporting */}
-                  <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                     <div className="flex justify-between items-center mb-4">
-                        <h3 className="font-bold text-[#0A1E41] text-sm flex items-center gap-2">
-                           <FileText size={14} /> Tax Reporting
-                        </h3>
-                        <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold">KRA Compliant</span>
-                     </div>
-
-                     <div className="bg-slate-50 rounded-xl p-4 mb-4">
-                        <div className="flex justify-between items-center mb-2">
-                           <div>
-                              <p className="text-[10px] text-slate-400 uppercase tracking-wider">Tax Year</p>
-                              <p className="text-sm font-semibold text-slate-700">2023</p>
-                           </div>
-                           <div>
-                              <p className="text-[10px] text-slate-400 uppercase tracking-wider">Period</p>
-                              <p className="text-sm font-semibold text-slate-700">Annual</p>
-                           </div>
-                        </div>
-                     </div>
-
-                     <div className="bg-slate-50 rounded-xl p-4 mb-4">
-                        <div className="flex justify-between items-baseline mb-1">
-                           <p className="text-[10px] text-slate-400 uppercase tracking-wider">Taxable Income</p>
-                           <span className="text-[10px] text-green-600 font-bold flex items-center gap-1">
-                              <TrendingUp size={10} /> +12%
-                           </span>
-                        </div>
-                        <h3 className="text-xl font-bold text-[#0A1E41]">KES 4,500,250</h3>
-                        <div className="w-full bg-gray-200 h-1.5 rounded-full mt-3 overflow-hidden">
-                           <div className="bg-[#2563EB] w-3/4 h-full rounded-full"></div>
-                        </div>
-                        <div className="flex justify-between mt-1 text-[10px] text-slate-400">
-                           <span>Gross: KES 5.2M</span>
-                           <span>Deductions: KES 700K</span>
-                        </div>
-                     </div>
-
-                     <div className="flex gap-2 mb-4">
-                        <button className="flex-1 py-2 bg-white border border-gray-200 text-slate-600 text-xs font-bold rounded-lg hover:bg-gray-50 transition flex items-center justify-center gap-1">
-                           <FileText size={12} className="text-red-500" /> PDF Report
-                        </button>
-                        <button className="flex-1 py-2 bg-white border border-gray-200 text-slate-600 text-xs font-bold rounded-lg hover:bg-gray-50 transition flex items-center justify-center gap-1">
-                           <FileText size={12} className="text-green-500" /> CSV Data
-                        </button>
-                     </div>
-
-                     <button className="w-full py-2.5 bg-[#0A1E41] text-white text-xs font-bold rounded-lg hover:bg-slate-800 transition flex items-center justify-center gap-2">
-                        Generate Full Tax Report <ChevronRight size={12} />
-                     </button>
-                  </div>
 
                </div>
             </div>
