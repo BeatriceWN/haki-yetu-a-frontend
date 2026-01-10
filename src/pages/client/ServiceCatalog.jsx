@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import SkeletonLoader from '../../components/common/SkeletonLoader';
 import BackButton from '../../components/common/BackButton';
+import Footer from '../../components/layout/Footer';
 import {
   Search,
   Briefcase,
@@ -236,8 +237,8 @@ const ServiceCatalog = () => {
                         key={category.id}
                         onClick={() => setSelectedCategory(category.id)}
                         className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition ${selectedCategory === category.id
-                            ? 'bg-blue-50 text-blue-600'
-                            : 'text-gray-700 hover:bg-gray-50'
+                          ? 'bg-blue-50 text-blue-600'
+                          : 'text-gray-700 hover:bg-gray-50'
                           }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -295,8 +296,8 @@ const ServiceCatalog = () => {
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition ${activeTab === tab.id
-                          ? 'bg-gray-100 text-gray-900 font-medium'
-                          : 'text-gray-600 hover:bg-gray-50'
+                        ? 'bg-gray-100 text-gray-900 font-medium'
+                        : 'text-gray-600 hover:bg-gray-50'
                         }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -549,60 +550,7 @@ const ServiceCatalog = () => {
       </div>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-gray-200 mt-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <div className="bg-blue-600 p-1.5 rounded">
-                  <Scale className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-xl font-bold text-gray-900">Haki Yetu</span>
-              </div>
-              <p className="text-sm text-gray-600">
-                Democratizing access to justice in Kenya through technology
-              </p>
-            </div>
-
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-4">Services</h4>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li><a href="#" className="hover:text-gray-900">Notarization</a></li>
-                <li><a href="#" className="hover:text-gray-900">Business Registration</a></li>
-                <li><a href="#" className="hover:text-gray-900">Land Transfers</a></li>
-                <li><a href="#" className="hover:text-gray-900">Wills & Probate</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-4">Company</h4>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li><a href="#" className="hover:text-gray-900">About Us</a></li>
-                <li><a href="#" className="hover:text-gray-900">Advocates</a></li>
-                <li><a href="#" className="hover:text-gray-900">Careers</a></li>
-                <li><a href="#" className="hover:text-gray-900">Contact</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-4">Legal</h4>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li><a href="#" className="hover:text-gray-900">Terms of Service</a></li>
-                <li><a href="#" className="hover:text-gray-900">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-gray-900">Data Protection</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-8 pt-8 border-t border-gray-200 flex items-center justify-between">
-            <p className="text-sm text-gray-600">© 2024 Haki Yetu. All rights reserved. Powered by KCBInnovations</p>
-            <div className="flex items-center gap-2">
-              <img src="/mpesa-icon.png" alt="M-Pesa" className="h-6" onError={(e) => e.target.style.display = 'none'} />
-              <span className="text-sm text-gray-600">Secure Payment</span>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };
