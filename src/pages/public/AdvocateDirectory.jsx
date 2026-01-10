@@ -68,23 +68,23 @@ const AdvocateDirectory = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] font-sans">
+    <div className="min-h-screen bg-[#F9FAFB] dark:bg-gray-900 font-sans transition-colors">
 
 
       {/* Back Button */}
-      <div className="bg-gray-50 py-4 px-6 border-b border-gray-200">
+      <div className="bg-gray-50 dark:bg-gray-800 py-4 px-6 border-b border-gray-200 dark:border-gray-700 transition-colors">
         <div className="max-w-7xl mx-auto">
           <BackButton to="/services" />
         </div>
       </div>
 
       {/* Hero Section */}
-      <section className="bg-white py-16 px-6 border-b border-gray-200">
+      <section className="bg-white dark:bg-gray-800 py-16 px-6 border-b border-gray-200 dark:border-gray-700 transition-colors">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
             Find Your Legal Advocate
           </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
             Connect with verified Kenyan lawyers specializing in your area of need. All advocates are registered with the Law Society of Kenya.
           </p>
 
@@ -97,7 +97,7 @@ const AdvocateDirectory = () => {
                 placeholder="Search by name, specialization, or location..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent"
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
               />
             </div>
             <div className="relative">
@@ -105,7 +105,7 @@ const AdvocateDirectory = () => {
               <select
                 value={selectedSpecialization}
                 onChange={(e) => setSelectedSpecialization(e.target.value)}
-                className="pl-10 pr-8 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent appearance-none bg-white"
+                className="pl-10 pr-8 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent appearance-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
               >
                 {specializations.map(spec => (
                   <option key={spec} value={spec}>{spec}</option>
@@ -114,7 +114,7 @@ const AdvocateDirectory = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-6 text-sm text-gray-600">
+          <div className="flex items-center justify-center gap-6 text-sm text-gray-600 dark:text-gray-400">
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-green-500" />
               <span>All advocates verified</span>
@@ -136,24 +136,24 @@ const AdvocateDirectory = () => {
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredAdvocates.map((advocate) => (
-              <div key={advocate.id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300 border border-gray-100 overflow-hidden">
+              <div key={advocate.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
                 {/* Header */}
-                <div className="p-6 border-b border-gray-100">
+                <div className="p-6 border-b border-gray-100 dark:border-gray-700">
                   <div className="flex items-start gap-4">
                     <img
                       src={advocate.image}
                       alt={advocate.name}
-                      className="w-16 h-16 rounded-full border-2 border-gray-200"
+                      className="w-16 h-16 rounded-full border-2 border-gray-200 dark:border-gray-600"
                     />
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="text-lg font-bold text-gray-900">{advocate.name}</h3>
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white">{advocate.name}</h3>
                         {advocate.verified && (
                           <Shield className="h-4 w-4 text-green-500" title="Verified LSK Member" />
                         )}
                       </div>
-                      <p className="text-[#1E40AF] font-medium mb-1">{advocate.specialization}</p>
-                      <p className="text-sm text-gray-500">{advocate.lskNumber}</p>
+                      <p className="text-[#1E40AF] dark:text-blue-400 font-medium mb-1">{advocate.specialization}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{advocate.lskNumber}</p>
                     </div>
                   </div>
                 </div>
@@ -162,40 +162,40 @@ const AdvocateDirectory = () => {
                 <div className="p-6">
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
-                      <p className="text-sm text-gray-500">Experience</p>
-                      <p className="font-semibold text-gray-900">{advocate.experience}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">Experience</p>
+                      <p className="font-semibold text-gray-900 dark:text-white">{advocate.experience}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Rating</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">Rating</p>
                       <div className="flex items-center gap-1">
                         <Star className="h-4 w-4 text-yellow-400 fill-current" />
-                        <span className="font-semibold text-gray-900">{advocate.rating}</span>
-                        <span className="text-sm text-gray-500">({advocate.reviews})</span>
+                        <span className="font-semibold text-gray-900 dark:text-white">{advocate.rating}</span>
+                        <span className="text-sm text-gray-500 dark:text-gray-400">({advocate.reviews})</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-2 mb-6">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                       <MapPin className="h-4 w-4" />
                       <span>{advocate.location}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                       <Calendar className="h-4 w-4" />
                       <span>{advocate.availability}</span>
                     </div>
                     <div className="flex flex-wrap gap-1 mt-2">
                       {advocate.languages.map((lang, index) => (
-                        <span key={index} className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
+                        <span key={index} className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs rounded-full">
                           {lang}
                         </span>
                       ))}
                     </div>
                   </div>
 
-                  <div className="border-t border-gray-100 pt-4">
+                  <div className="border-t border-gray-100 dark:border-gray-700 pt-4">
                     <div className="flex items-center justify-between mb-4">
-                      <span className="text-lg font-bold text-[#1E40AF]">{advocate.price}</span>
+                      <span className="text-lg font-bold text-[#1E40AF] dark:text-blue-400">{advocate.price}</span>
                     </div>
                     <div className="flex gap-2">
                       <button
@@ -215,7 +215,7 @@ const AdvocateDirectory = () => {
                         <MessageCircle className="h-4 w-4" />
                         Book Consultation
                       </button>
-                      <button className="p-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                      <button className="p-2 border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                         <Phone className="h-4 w-4" />
                       </button>
                     </div>
@@ -227,9 +227,9 @@ const AdvocateDirectory = () => {
 
           {filteredAdvocates.length === 0 && (
             <div className="text-center py-16">
-              <Users className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">No advocates found</h3>
-              <p className="text-gray-600">Try adjusting your search criteria or browse all specializations.</p>
+              <Users className="h-16 w-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">No advocates found</h3>
+              <p className="text-gray-600 dark:text-gray-400">Try adjusting your search criteria or browse all specializations.</p>
               <button
                 onClick={() => {
                   setSearchTerm('');
