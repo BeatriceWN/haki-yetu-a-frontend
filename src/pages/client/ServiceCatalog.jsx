@@ -176,12 +176,12 @@ const ServiceCatalog = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
       {/* Navigation Bar */}
 
 
       {/* Back Button */}
-      <div className="bg-white py-4 px-4 border-b border-gray-200">
+      <div className="bg-white dark:bg-gray-800 py-4 px-4 border-b border-gray-200 dark:border-gray-700 transition-colors">
         <div className="max-w-7xl mx-auto">
           <BackButton to="/client/dashboard" />
         </div>
@@ -223,12 +223,12 @@ const ServiceCatalog = () => {
         <div className="flex gap-6">
           {/* Left Sidebar - Filters */}
           <aside className="w-64 flex-shrink-0">
-            <div className="bg-white rounded-lg border border-gray-200 p-6 sticky top-24">
-              <h3 className="font-bold text-gray-900 mb-4">Filters</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 sticky top-24 transition-colors">
+              <h3 className="font-bold text-gray-900 dark:text-white mb-4">Filters</h3>
 
               {/* Categories */}
               <div className="mb-6">
-                <h4 className="text-sm font-semibold text-gray-500 mb-3 uppercase">Categories</h4>
+                <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 uppercase">Categories</h4>
                 <div className="space-y-2">
                   {categories.map(category => {
                     const Icon = category.icon;
@@ -237,8 +237,8 @@ const ServiceCatalog = () => {
                         key={category.id}
                         onClick={() => setSelectedCategory(category.id)}
                         className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition ${selectedCategory === category.id
-                          ? 'bg-blue-50 text-blue-600'
-                          : 'text-gray-700 hover:bg-gray-50'
+                          ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                           }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -251,7 +251,7 @@ const ServiceCatalog = () => {
 
               {/* Price Range */}
               <div className="mb-6">
-                <h4 className="text-sm font-semibold text-gray-500 mb-3 uppercase">Price Range</h4>
+                <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 uppercase">Price Range</h4>
                 <div className="space-y-2">
                   {priceRanges.map(range => (
                     <label key={range.id} className="flex items-center gap-2 cursor-pointer">
@@ -259,9 +259,9 @@ const ServiceCatalog = () => {
                         type="checkbox"
                         checked={selectedPriceRange.includes(range.id)}
                         onChange={() => handlePriceRangeChange(range.id)}
-                        className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                        className="w-4 h-4 text-blue-600 rounded border-gray-300 dark:border-gray-600 focus:ring-blue-500 bg-white dark:bg-gray-700"
                       />
-                      <span className="text-sm text-gray-700">{range.label}</span>
+                      <span className="text-sm text-gray-700 dark:text-gray-300">{range.label}</span>
                     </label>
                   ))}
                 </div>
@@ -287,7 +287,7 @@ const ServiceCatalog = () => {
           {/* Main Content */}
           <main className="flex-1">
             {/* Category Tabs */}
-            <div className="bg-white rounded-lg border border-gray-200 mb-6 overflow-hidden">
+            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 mb-6 overflow-hidden transition-colors">
               <div className="flex items-center gap-4 px-6 py-3 overflow-x-auto">
                 {tabs.map(tab => {
                   const Icon = tab.icon;
@@ -296,8 +296,8 @@ const ServiceCatalog = () => {
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition ${activeTab === tab.id
-                        ? 'bg-gray-100 text-gray-900 font-medium'
-                        : 'text-gray-600 hover:bg-gray-50'
+                        ? 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white font-medium'
+                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
                         }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -309,34 +309,34 @@ const ServiceCatalog = () => {
             </div>
 
             {/* Quick Services Section */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6 mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Popular Services</h2>
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-8 transition-colors">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Popular Services</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <button
                   onClick={() => navigate('/services/documents')}
-                  className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition group"
+                  className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-300 dark:hover:border-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition group"
                 >
                   <FileText className="w-8 h-8 text-blue-600 mb-3 group-hover:scale-110 transition" />
-                  <h3 className="font-semibold text-gray-900 mb-1">Document Services</h3>
-                  <p className="text-sm text-gray-600">Affidavits, contracts, and legal documents</p>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Document Services</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Affidavits, contracts, and legal documents</p>
                 </button>
 
                 <button
                   onClick={() => navigate('/services/property')}
-                  className="p-4 border border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 transition group"
+                  className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-green-300 dark:hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 transition group"
                 >
                   <Home className="w-8 h-8 text-green-600 mb-3 group-hover:scale-110 transition" />
-                  <h3 className="font-semibold text-gray-900 mb-1">Property & Land</h3>
-                  <p className="text-sm text-gray-600">Land transfers, title deeds, and property law</p>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Property & Land</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Land transfers, title deeds, and property law</p>
                 </button>
 
                 <button
                   onClick={() => navigate('/client/support/initiate')}
-                  className="p-4 border border-gray-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition group"
+                  className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-orange-300 dark:hover:border-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition group"
                 >
                   <Scale className="w-8 h-8 text-orange-600 mb-3 group-hover:scale-110 transition" />
-                  <h3 className="font-semibold text-gray-900 mb-1">Initiate Dispute</h3>
-                  <p className="text-sm text-gray-600">Report issues with services and get help</p>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Initiate Dispute</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Report issues with services and get help</p>
                 </button>
               </div>
             </div>
@@ -404,10 +404,10 @@ const ServiceCatalog = () => {
             {!loading && notarizationServices.length > 0 && (
               <section className="mb-8">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-2xl font-bold text-gray-900">Notarization Services</h2>
+                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Notarization Services</h2>
                   <button
                     onClick={() => navigate('/services/notarization')}
-                    className="flex items-center gap-1 text-blue-600 hover:text-blue-700 font-medium"
+                    className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium"
                   >
                     View All
                     <ArrowRight className="w-4 h-4" />
@@ -416,7 +416,7 @@ const ServiceCatalog = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {notarizationServices.map(service => (
-                    <div key={service.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition group">
+                    <div key={service.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition group">
                       <div className="relative h-48 overflow-hidden">
                         <img
                           src={service.image}
@@ -439,12 +439,12 @@ const ServiceCatalog = () => {
                       </div>
 
                       <div className="p-5">
-                        <h3 className="text-lg font-bold text-gray-900 mb-2">{service.title || 'Service'}</h3>
-                        <p className="text-sm text-gray-600 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{service.title || 'Service'}</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
 
                         <div className="flex items-center justify-between mb-4">
                           <div>
-                            <div className="text-2xl font-bold text-gray-900">
+                            <div className="text-2xl font-bold text-gray-900 dark:text-white">
                               {service.price > 0 ? `KES ${service.price.toLocaleString()}` : 'Request Quote'}
                             </div>
                           </div>
@@ -466,10 +466,10 @@ const ServiceCatalog = () => {
 
             {/* Empty State - Notarization */}
             {!loading && notarizationServices.length === 0 && (
-              <div className="text-center py-12 bg-gray-50 rounded-xl mb-8">
+              <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-xl mb-8">
                 <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">No Notarization Services Found</h3>
-                <p className="text-sm text-gray-600">Try adjusting your filters or search terms</p>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No Notarization Services Found</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Try adjusting your filters or search terms</p>
               </div>
             )}
 
@@ -477,8 +477,8 @@ const ServiceCatalog = () => {
             {!loading && businessServices.length > 0 && (
               <section>
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-2xl font-bold text-gray-900">Business & Corporate</h2>
-                  <button className="flex items-center gap-1 text-blue-600 hover:text-blue-700 font-medium">
+                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Business & Corporate</h2>
+                  <button className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium">
                     View All
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -486,7 +486,7 @@ const ServiceCatalog = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {businessServices.map(service => (
-                    <div key={service.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition group">
+                    <div key={service.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition group">
                       <div className="relative h-48 overflow-hidden">
                         <img
                           src={service.image}
@@ -509,16 +509,16 @@ const ServiceCatalog = () => {
                       </div>
 
                       <div className="p-5">
-                        <h3 className="text-lg font-bold text-gray-900 mb-2">{service.title || 'Service'}</h3>
-                        <p className="text-sm text-gray-600 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{service.title || 'Service'}</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
 
                         <div className="flex items-center justify-between mb-4">
                           <div>
-                            <div className="text-2xl font-bold text-gray-900">
+                            <div className="text-2xl font-bold text-gray-900 dark:text-white">
                               {service.price > 0 ? `KES ${service.price.toLocaleString()}` : 'Request Quote'}
                             </div>
                             {service.price === 0 && (
-                              <div className="text-xs text-gray-500">Contact for pricing</div>
+                              <div className="text-xs text-gray-500 dark:text-gray-400">Contact for pricing</div>
                             )}
                           </div>
                         </div>
@@ -539,10 +539,10 @@ const ServiceCatalog = () => {
 
             {/* Empty State - Business */}
             {!loading && businessServices.length === 0 && services.length > 0 && (
-              <div className="text-center py-12 bg-gray-50 rounded-xl">
+              <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-xl">
                 <Building2 className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">No Business Services Found</h3>
-                <p className="text-sm text-gray-600">Try adjusting your filters or search terms</p>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No Business Services Found</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Try adjusting your filters or search terms</p>
               </div>
             )}
           </main>
