@@ -242,20 +242,28 @@ const ConsultationSuccess = () => {
             <Calendar className="w-5 h-5" />
             Add to Calendar
           </button>
-          <button
-            onClick={handleDownloadReceipt}
+          <a
+            href={booking && booking.id ? `http://127.0.0.1:5000/api/payment/receipt/${booking.id}` : '#'}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center gap-2 px-6 py-3 border border-blue-300 dark:border-blue-700 text-blue-600 dark:text-blue-400 rounded-lg font-semibold hover:bg-blue-50 dark:hover:bg-blue-900/30 transition"
+            onClick={(e) => {
+              if (!booking || !booking.id) {
+                e.preventDefault();
+                toast.error('Receipt unavailable for this session');
+              }
+            }}
           >
             <Download className="w-5 h-5" />
             Download Receipt
-          </button>
+          </a>
         </div>
 
         {/* Footer Note */}
         <div className="text-center">
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Need to reschedule?{' '}
-            <button onClick={() => navigate('/bookings/manage')} className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium">
+            <button onClick={() => navigate('/client/consultations')} className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium">
               Manage Booking
             </button>
           </p>

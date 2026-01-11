@@ -185,22 +185,49 @@ const LawyerVerification = () => {
     }
   };
 
-  // Flag Risk handler - copied from ClientVerification.jsx
+  // Flag Risk handler - persists to database
   const handleFlagRisk = async () => {
     if (!selectedLawyer) return;
+
+    const currentStatus = selectedLawyer.risk_status ? 'flagged' : 'not flagged';
+    const action = selectedLawyer.risk_status ? 'unflag' : 'flag';
+
+    if (!confirm(`This lawyer is currently ${currentStatus}. Do you want to ${action} them?`)) {
+      return;
+    }
+
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE_URL}/api/admin/users/${selectedLawyer.id}/flag`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/lawyer-applications/${selectedLawyer.id}/flag`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
       });
+
       if (response.ok) {
         const data = await response.json();
-        // Update local state
-        setLawyers(lawyers.map(l => l.id === selectedLawyer.id ? { ...l, risk_status: data.risk_status } : l));
+
+        // Update local state to reflect the change immediately
+        setLawyers(prev => prev.map(l =>
+          l.id === selectedLawyer.id
+            ? { ...l, risk_status: data.risk_status }
+            : l
+        ));
+
+        // Update selected lawyer state as well
+        setSelectedLawyer(prev => ({ ...prev, risk_status: data.risk_status }));
+
+        alert(`Success: ${data.message}`);
+      } else {
+        const error = await response.json();
+        console.error("Failed to flag:", error);
+        alert(`Failed to update flag status: ${error.error || 'Unknown error'}`);
       }
     } catch (error) {
-      console.error("Flag risk failed", error);
+      console.error("Flag risk error:", error);
+      alert('Network error: Failed to update flag status');
     }
   };
 

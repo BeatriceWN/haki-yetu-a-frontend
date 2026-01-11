@@ -116,7 +116,7 @@ const adminService = {
 
   approveLawyerApplication: async (applicationId) => {
     const token = localStorage.getItem('token');
-    const response = await axios.patch(`http://127.0.0.1:5000/api/admin/lawyer-applications/${applicationId}/approve`, {}, {
+    const response = await axios.post(`http://127.0.0.1:5000/api/admin/lawyer-applications/${applicationId}/approve`, {}, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
@@ -128,7 +128,7 @@ const adminService = {
 
   rejectLawyerApplication: async (applicationId, data) => {
     const token = localStorage.getItem('token');
-    const response = await axios.patch(`http://127.0.0.1:5000/api/admin/lawyer-applications/${applicationId}/reject`, data, {
+    const response = await axios.post(`http://127.0.0.1:5000/api/admin/lawyer-applications/${applicationId}/reject`, data, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',

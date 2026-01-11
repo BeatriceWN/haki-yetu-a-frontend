@@ -1,556 +1,169 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { toast } from 'react-hot-toast';
-import api from '../../services/api';
-import SkeletonLoader from '../../components/common/SkeletonLoader';
-import BackButton from '../../components/common/BackButton';
-import Footer from '../../components/layout/Footer';
-import {
-  Search,
-  Briefcase,
-  Scale,
-  Building2,
-  Home,
-  Users,
-  FileText,
-  CheckCircle,
-  ArrowRight,
-  ChevronRight,
-  Shield,
-  ClipboardList,
-  FileCheck,
-  MessageSquare,
-  AlertCircle
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, Filter, ArrowRight, Shield, FileText, Scale, Briefcase } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 
 const ServiceCatalog = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [services, setServices] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+
+  // 1. State for Filtering
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedPriceRange, setSelectedPriceRange] = useState([]);
-  const [activeTab, setActiveTab] = useState('Affidavits');
+  const [selectedCategory, setSelectedCategory] = useState('All Services');
+  const [selectedPriceRange, setSelectedPriceRange] = useState('all');
 
-  // Fetch services from Flask backend
-  useEffect(() => {
-    const fetchServices = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const response = await api.get('/marketplace/services');
-        setServices(response.data.services || []);
-      } catch (err) {
-        console.error('Failed to fetch services:', err);
-        setError(err.response?.data?.message || 'Failed to load services');
-        // Fallback to mock data if backend fails
-        setServices(mockServices);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchServices();
-  }, []);
-
-  // Fallback mock service data
-  const mockServices = [
-    {
-      id: 1,
-      title: 'Affidavit Commissioning',
-      description: 'Expert witnessing of affidavits. We handle name change, loss of documents, or any sworn statements.',
-      price: 1500,
-      category: 'notarization',
-      image: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=400&h=250&fit=crop',
-      verified: true,
-      tag: 'INSTANT'
-    },
-    {
-      id: 2,
-      title: 'Certified True Copies',
-      description: 'Certification of documents. Verification of original copies of academic and official ID cards, and passports by an advocate.',
-      price: 1000,
-      category: 'notarization',
-      image: 'https://images.unsplash.com/photo-1568667256549-094345857637?w=400&h=250&fit=crop',
-      verified: true
-    },
-    {
-      id: 3,
-      title: 'Power of Attorney',
-      description: 'Drafting and witnessing of power of Attorney documents for property or financial matters.',
-      price: 3500,
-      category: 'notarization',
-      image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=400&h=250&fit=crop',
-      verified: false
-    },
-    {
-      id: 4,
-      title: 'Company Registration',
-      description: 'Full incorporation service for Private Limited Companies including name reservation.',
-      price: 15000,
-      category: 'business',
-      image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=250&fit=crop',
-      verified: true
-    },
-    {
-      id: 5,
-      title: 'CR12 Official Search',
-      description: 'Get an official CR12 form showing current company directors and shares.',
-      price: 2500,
-      category: 'business',
-      image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=250&fit=crop',
-      verified: true
-    },
-    {
-      id: 6,
-      title: 'Partnership Agreement',
-      description: 'Comprehensive drafting of partnership deeds tailored to your business.',
-      price: 0,
-      category: 'business',
-      image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=250&fit=crop',
-      verified: true
-    }
+  // Sample Data (or fetch from API)
+  const services = [
+    { id: 1, title: 'Affidavit Service', category: 'Notarization', price: 1500, description: 'Sworn statement confirming identity or facts.', icon: FileText },
+    { id: 2, title: 'Contract Review', category: 'Business', price: 5000, description: 'Professional review of business contracts.', icon: Briefcase },
+    { id: 3, title: 'Land Transfer', category: 'Land & Property', price: 12000, description: 'Legal assistance with property transfer.', icon: Scale },
+    { id: 4, title: 'Certified Copies', category: 'Notarization', price: 500, description: 'Official certification of original documents.', icon: Shield },
+    { id: 5, title: 'Legal Consultation', category: 'Family & Civil', price: 3000, description: 'General legal advice session.', icon: Scale },
+    { id: 6, title: 'Company Registration', category: 'Business', price: 15000, description: 'Full registration service for new companies.', icon: Briefcase },
   ];
 
-  // Filter services based on category and search
-  const notarizationServices = services.filter(s =>
-    (!selectedCategory || selectedCategory === 'all' || s.category === 'notarization') &&
-    (s.title?.toLowerCase().includes(searchTerm.toLowerCase()) || !searchTerm)
-  );
+  // 2. Filter Logic (Fixes Search & Sidebar)
+  const filteredServices = services.filter(service => {
+    const matchesSearch = service.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      service.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === 'All Services' || service.category === selectedCategory;
 
-  const businessServices = services.filter(s =>
-    (!selectedCategory || selectedCategory === 'all' || s.category === 'business') &&
-    (s.title?.toLowerCase().includes(searchTerm.toLowerCase()) || !searchTerm)
-  );
+    // Simple Price Logic
+    let matchesPrice = true;
+    if (selectedPriceRange === 'low') matchesPrice = service.price < 2000;
+    if (selectedPriceRange === 'mid') matchesPrice = service.price >= 2000 && service.price <= 10000;
+    if (selectedPriceRange === 'high') matchesPrice = service.price > 10000;
 
-  const categories = [
-    { id: 'all', label: 'All Services', icon: Scale },
-    { id: 'notarization', label: 'Notarization', icon: FileText },
-    { id: 'business', label: 'Business', icon: Building2 },
-    { id: 'property', label: 'Land & Property', icon: Home },
-    { id: 'family', label: 'Family & Civil', icon: Users }
-  ];
+    return matchesSearch && matchesCategory && matchesPrice;
+  });
 
-  const tabs = [
-    { id: 'Affidavits', label: 'Affidavits', icon: FileText },
-    { id: 'Company Reg', label: 'Company Reg', icon: Building2 },
-    { id: 'Tenancy', label: 'Tenancy', icon: Home },
-    { id: 'Custody', label: 'Custody', icon: Users },
-    { id: 'Wills', label: 'Wills', icon: FileCheck },
-    { id: 'Consultations', label: 'Consultations', icon: MessageSquare }
-  ];
-
-  const priceRanges = [
-    { id: 'under1000', label: 'Under KES1,000', min: 0, max: 1000 },
-    { id: '1000-5000', label: 'KES1,000-5,000', min: 1000, max: 5000 },
-    { id: 'above5000', label: 'Above KES 5,000', min: 5000, max: Infinity },
-    { id: 'quote', label: 'Request Quote', min: 0, max: 0 }
-  ];
-
-  const handlePriceRangeChange = (rangeId) => {
-    setSelectedPriceRange(prev =>
-      prev.includes(rangeId)
-        ? prev.filter(id => id !== rangeId)
-        : [...prev, rangeId]
-    );
-  };
-
-  const handleBookService = (service) => {
-    if (!user) {
-      toast.error('Please log in to book services');
-      navigate('/login');
-      return;
-    }
-
-    if (user.verification_status !== 'verified') {
-      toast.error('Please complete your verification to book services');
-      navigate('/client/onboarding');
-      return;
-    }
-
-    toast.success(`Booking ${service.title}...`);
-    navigate('/checkout', { state: { service } });
-  };
+  const categories = ['All Services', 'Notarization', 'Business', 'Land & Property', 'Family & Civil'];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
-      {/* Navigation Bar */}
-
-
-      {/* Back Button */}
-      <div className="bg-white dark:bg-gray-800 py-4 px-4 border-b border-gray-200 dark:border-gray-700 transition-colors">
-        <div className="max-w-7xl mx-auto">
-          <BackButton to="/client/dashboard" />
-        </div>
-      </div>
-
-      {/* Hero Section - Dark Blue Background */}
-      <div className="bg-[#0A1E41] py-16 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Find the Legal Help You Need
-          </h1>
-          <p className="text-gray-300 mb-8 text-lg">
-            Browse our comprehensive catalog of legal services fulfilled by verified Kenyan Advocates. Fast, secure, and transparent.
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-12">
+      {/* Header Section */}
+      <div className="bg-blue-900 text-white py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto text-center">
+          <h1 className="text-3xl font-bold mb-4">Find the Legal Help You Need</h1>
+          <p className="text-blue-100 mb-8 max-w-2xl mx-auto">
+            Browse our comprehensive catalog of legal services fulfilled by verified Kenyan Advocates.
           </p>
 
-          {/* Search Bar */}
-          <div className="max-w-2xl mx-auto">
-            <div className="flex items-center bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden border border-transparent dark:border-gray-700">
-              <div className="pl-4">
-                <Search className="w-5 h-5 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                placeholder="Search for affidavits, contracts, or service..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="flex-1 px-4 py-4 text-gray-900 dark:text-white dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
-              />
-              <button className="bg-blue-600 text-white px-8 py-4 font-semibold hover:bg-blue-700 transition">
-                Search
-              </button>
-            </div>
+          {/* Search Bar (Functional) */}
+          <div className="max-w-2xl mx-auto relative">
+            <input
+              type="text"
+              placeholder="Search for affidavits, contracts, or services..."
+              className="w-full pl-12 pr-4 py-3 rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 outline-none"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <Search className="absolute left-4 top-3.5 text-gray-400 h-5 w-5" />
           </div>
         </div>
       </div>
 
-      {/* Main Content Area */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex gap-6">
-          {/* Left Sidebar - Filters */}
-          <aside className="w-64 flex-shrink-0">
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 sticky top-24 shadow-sm transition-colors">
-              <h3 className="font-bold text-gray-900 dark:text-white mb-4">Filters</h3>
+        <div className="flex flex-col lg:flex-row gap-8">
 
-              {/* Categories */}
-              <div className="mb-6">
-                <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 uppercase">Categories</h4>
-                <div className="space-y-2">
-                  {categories.map(category => {
-                    const Icon = category.icon;
-                    return (
-                      <button
-                        key={category.id}
-                        onClick={() => setSelectedCategory(category.id)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition ${selectedCategory === category.id
-                          ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
-                          }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                        <span className="text-sm">{category.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Price Range */}
-              <div className="mb-6">
-                <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 uppercase">Price Range</h4>
-                <div className="space-y-2">
-                  {priceRanges.map(range => (
-                    <label key={range.id} className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={selectedPriceRange.includes(range.id)}
-                        onChange={() => handlePriceRangeChange(range.id)}
-                        className="w-4 h-4 text-blue-600 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:ring-blue-500"
-                      />
-                      <span className="text-sm text-gray-700 dark:text-gray-300">{range.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              {/* LSK Verified Badge */}
-              <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-                <div className="bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-600 dark:border-blue-500 rounded-lg p-4 text-center">
-                  <div className="flex justify-center mb-2">
-                    <div className="bg-blue-600 dark:bg-blue-500 rounded-full p-2">
-                      <Shield className="w-6 h-6 text-white" />
-                    </div>
-                  </div>
-                  <h4 className="font-bold text-blue-900 dark:text-blue-100 mb-1">LSK Verified</h4>
-                  <p className="text-xs text-blue-700 dark:text-blue-200">
-                    All services are fulfilled by advocates licensed by the Law Society of Kenya
-                  </p>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          {/* Main Content */}
-          <main className="flex-1">
-            {/* Category Tabs */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 mb-6 overflow-hidden shadow-sm transition-colors">
-              <div className="flex items-center gap-4 px-6 py-3 overflow-x-auto">
-                {tabs.map(tab => {
-                  const Icon = tab.icon;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition ${activeTab === tab.id
-                        ? 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white font-medium'
-                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
-                        }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span className="text-sm">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Quick Services Section */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-8 shadow-sm transition-colors">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Popular Services</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <button
-                  onClick={() => navigate('/services/documents')}
-                  className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-300 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition group bg-white dark:bg-gray-750"
-                >
-                  <FileText className="w-8 h-8 text-blue-600 dark:text-blue-500 mb-3 group-hover:scale-110 transition" />
-                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Document Services</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Affidavits, contracts, and legal documents</p>
-                </button>
-
-                <button
-                  onClick={() => navigate('/services/property')}
-                  className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-green-300 dark:hover:border-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 transition group bg-white dark:bg-gray-750"
-                >
-                  <Home className="w-8 h-8 text-green-600 dark:text-green-500 mb-3 group-hover:scale-110 transition" />
-                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Property & Land</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Land transfers, title deeds, and property law</p>
-                </button>
-
-                <button
-                  onClick={() => navigate('/client/support/initiate')}
-                  className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-orange-300 dark:hover:border-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition group bg-white dark:bg-gray-750"
-                >
-                  <Scale className="w-8 h-8 text-orange-600 dark:text-orange-500 mb-3 group-hover:scale-110 transition" />
-                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Initiate Dispute</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Report issues with services and get help</p>
-                </button>
-              </div>
-            </div>
-
-            {/* How it Works Banner */}
-            <div className="bg-gradient-to-r from-blue-600 to-blue-500 rounded-lg p-8 mb-8 text-white">
-              <h2 className="text-2xl font-bold mb-6">How it works</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="flex items-start gap-4">
-                  <div className="bg-white/20 rounded-lg p-3 flex-shrink-0">
-                    <ClipboardList className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1">1.Select Service</h3>
-                    <p className="text-sm text-blue-100">
-                      Browse and pick the service you need
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <div className="bg-white/20 rounded-lg p-3 flex-shrink-0">
-                    <FileCheck className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1">2.Provide Details</h3>
-                    <p className="text-sm text-blue-100">
-                      Fill in necessary information and upload forms
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <div className="bg-white/20 rounded-lg p-3 flex-shrink-0">
-                    <MessageSquare className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1">3.Connect</h3>
-                    <p className="text-sm text-blue-100">
-                      Navigate with the advocate and receive documents
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Loading State */}
-            {loading && (
-              <div className="space-y-6">
-                <SkeletonLoader count={6} />
-              </div>
-            )}
-
-            {/* Error State */}
-            {error && !loading && (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="font-semibold text-yellow-900 mb-1">Backend Connection Issue</h3>
-                  <p className="text-sm text-yellow-700 mb-2">{error}</p>
-                  <p className="text-xs text-yellow-600">Showing sample data. Please ensure Flask backend is running at http://127.0.0.1:5000</p>
-                </div>
-              </div>
-            )}
-
-            {/* Notarization Services Section */}
-            {!loading && notarizationServices.length > 0 && (
-              <section className="mb-8">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Notarization Services</h2>
+          {/* Sidebar Filters */}
+          <div className="w-full lg:w-64 flex-shrink-0 space-y-8">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <Filter size={18} /> Categories
+              </h3>
+              <div className="space-y-2">
+                {categories.map((cat) => (
                   <button
-                    onClick={() => navigate('/services/notarization')}
-                    className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${selectedCategory === cat
+                        ? 'bg-blue-50 text-blue-600 font-medium dark:bg-blue-900/30 dark:text-blue-400'
+                        : 'text-gray-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-700'
+                      }`}
                   >
-                    View All
-                    <ArrowRight className="w-4 h-4" />
+                    {cat}
                   </button>
-                </div>
+                ))}
+              </div>
+            </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {notarizationServices.map(service => (
-                    <div key={service.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg dark:hover:shadow-gray-900/50 transition group">
-                      <div className="relative h-48 overflow-hidden">
-                        <img
-                          src={service.image}
-                          alt={service.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                        />
-                        <div className="absolute top-3 right-3">
-                          {service.verified && (
-                            <div className="bg-green-500 text-white px-2 py-1 rounded-full flex items-center gap-1 text-xs font-medium">
-                              <CheckCircle className="w-3 h-3" />
-                              Verified
-                            </div>
-                          )}
-                        </div>
-                        <div className="absolute top-3 left-3">
-                          <span className="bg-white/90 dark:bg-gray-900/90 text-gray-800 dark:text-gray-200 px-2 py-1 rounded text-xs font-medium">
-                            {service.category}
-                          </span>
-                        </div>
-                      </div>
+            {/* Price Filter */}
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Price Range</h3>
+              <div className="space-y-3">
+                {[
+                  { label: 'All Prices', val: 'all' },
+                  { label: 'Under KES 2,000', val: 'low' },
+                  { label: 'KES 2,000 - 10,000', val: 'mid' },
+                  { label: 'Above KES 10,000', val: 'high' }
+                ].map((range) => (
+                  <label key={range.val} className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="price"
+                      checked={selectedPriceRange === range.val}
+                      onChange={() => setSelectedPriceRange(range.val)}
+                      className="text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-gray-600 dark:text-gray-300">{range.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
 
-                      <div className="p-5">
-                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{service.title || 'Service'}</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
+          {/* Main Grid */}
+          <div className="flex-1">
+            <div className="mb-6">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white">{selectedCategory}</h2>
+              <p className="text-gray-500 text-sm">Showing {filteredServices.length} results</p>
+            </div>
 
-                        <div className="flex items-center justify-between mb-4">
-                          <div>
-                            <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                              {service.price > 0 ? `KES ${service.price.toLocaleString()}` : 'Request Quote'}
-                            </div>
-                          </div>
-                        </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredServices.map((service) => (
+                <div key={service.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 flex flex-col hover:shadow-md transition-shadow">
+                  <div className="mb-4">
+                    <span className="inline-block px-3 py-1 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-medium rounded-full mb-3">
+                      {service.category}
+                    </span>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{service.title}</h3>
+                    <p className="text-gray-500 dark:text-gray-400 text-sm line-clamp-2">
+                      {service.description}
+                    </p>
+                  </div>
 
-                        <button
-                          onClick={() => handleBookService(service)}
-                          className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2"
-                        >
-                          Book Now
-                          <ChevronRight className="w-4 h-4" />
-                        </button>
-                      </div>
+                  <div className="mt-auto pt-4 border-t border-gray-100 dark:border-gray-700">
+                    <div className="flex items-end justify-between mb-4">
+                      <span className="text-gray-400 text-xs">Starting from</span>
+                      <span className="text-lg font-bold text-gray-900 dark:text-white">
+                        KES {service.price.toLocaleString()}
+                      </span>
                     </div>
-                  ))}
+                    {/* FIXED: Route to Advocates Page */}
+                    <Link
+                      to="/advocates"
+                      className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg transition-colors font-medium text-sm"
+                    >
+                      Book Now <ArrowRight size={16} />
+                    </Link>
+                  </div>
                 </div>
-              </section>
-            )}
+              ))}
+            </div>
 
-            {/* Empty State - Notarization */}
-            {!loading && notarizationServices.length === 0 && (
-              <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-xl mb-8 border border-gray-200 dark:border-gray-700">
-                <FileText className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-3" />
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No Notarization Services Found</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Try adjusting your filters or search terms</p>
+            {filteredServices.length === 0 && (
+              <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+                <p className="text-gray-500">No services found matching your criteria.</p>
+                <button
+                  onClick={() => { setSearchTerm(''); setSelectedCategory('All Services'); setSelectedPriceRange('all'); }}
+                  className="mt-4 text-blue-600 hover:underline text-sm"
+                >
+                  Clear Filters
+                </button>
               </div>
             )}
-
-            {/* Business & Corporate Section */}
-            {!loading && businessServices.length > 0 && (
-              <section>
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Business & Corporate</h2>
-                  <button className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium">
-                    View All
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {businessServices.map(service => (
-                    <div key={service.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg dark:hover:shadow-gray-900/50 transition group">
-                      <div className="relative h-48 overflow-hidden">
-                        <img
-                          src={service.image}
-                          alt={service.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                        />
-                        <div className="absolute top-3 right-3">
-                          {service.verified && (
-                            <div className="bg-green-500 text-white px-2 py-1 rounded-full flex items-center gap-1 text-xs font-medium">
-                              <CheckCircle className="w-3 h-3" />
-                              Verified
-                            </div>
-                          )}
-                        </div>
-                        <div className="absolute top-3 left-3">
-                          <span className="bg-white/90 dark:bg-gray-900/90 text-gray-800 dark:text-gray-200 px-2 py-1 rounded text-xs font-medium">
-                            {service.category}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="p-5">
-                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{service.title || 'Service'}</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">{service.description || 'No description available'}</p>
-
-                        <div className="flex items-center justify-between mb-4">
-                          <div>
-                            <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                              {service.price > 0 ? `KES ${service.price.toLocaleString()}` : 'Request Quote'}
-                            </div>
-                            {service.price === 0 && (
-                              <div className="text-xs text-gray-500 dark:text-gray-400">Contact for pricing</div>
-                            )}
-                          </div>
-                        </div>
-
-                        <button
-                          onClick={() => handleBookService(service)}
-                          className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2"
-                        >
-                          Book Now
-                          <ChevronRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Empty State - Business */}
-            {!loading && businessServices.length === 0 && services.length > 0 && (
-              <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-                <Building2 className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-3" />
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No Business Services Found</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Try adjusting your filters or search terms</p>
-              </div>
-            )}
-          </main>
+          </div>
         </div>
       </div>
-
-      {/* Footer */}
-      <Footer />
     </div>
   );
 };
