@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Download, Eye, CheckCircle, AlertCircle, Zap, Users, Clock, Shield } from 'lucide-react';
+import Footer from '../../components/layout/Footer';
 
 const DocumentGenerator = () => {
   const [selectedTemplate, setSelectedTemplate] = useState('');
@@ -185,11 +186,10 @@ const DocumentGenerator = () => {
                   <div
                     key={template.id}
                     onClick={() => setSelectedTemplate(template.id)}
-                    className={`bg-white p-6 rounded-lg border-2 cursor-pointer transition-all ${
-                      selectedTemplate === template.id
-                        ? 'border-[#1E40AF] shadow-lg'
-                        : 'border-gray-200 hover:border-[#1E40AF]/50'
-                    }`}
+                    className={`bg-white p-6 rounded-lg border-2 cursor-pointer transition-all ${selectedTemplate === template.id
+                      ? 'border-[#1E40AF] shadow-lg'
+                      : 'border-gray-200 hover:border-[#1E40AF]/50'
+                      }`}
                   >
                     <div className="flex items-start gap-4">
                       <div className={`p-3 rounded-lg ${selectedTemplate === template.id ? 'bg-[#1E40AF] text-white' : 'bg-gray-100 text-[#1E40AF]'}`}>
@@ -365,67 +365,7 @@ const DocumentGenerator = () => {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-16 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
-            {/* Company Info */}
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <Shield className="h-8 w-8 text-[#FACC15]" />
-                <span className="text-2xl font-bold">Haki Yetu</span>
-              </div>
-              <p className="text-gray-400 mb-4 leading-relaxed">
-                Making legal services accessible and affordable for every Kenyan.
-              </p>
-              <div className="flex space-x-4">
-                <a href="#" className="text-gray-400 hover:text-[#FACC15] transition">
-                  <Shield className="h-5 w-5" />
-                </a>
-                <a href="#" className="text-gray-400 hover:text-[#FACC15] transition">
-                  <FileText className="h-5 w-5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Platform */}
-            <div>
-              <h4 className="font-bold text-lg mb-4">Services</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link to="/services" className="hover:text-white transition">Document Services</Link></li>
-                <li><Link to="/services/notarization" className="hover:text-white transition">Notarization</Link></li>
-                <li><Link to="/advocates" className="hover:text-white transition">Legal Consultation</Link></li>
-                <li><Link to="/services" className="hover:text-white transition">Business Law</Link></li>
-              </ul>
-            </div>
-
-            {/* Company */}
-            <div>
-              <h4 className="font-bold text-lg mb-4">Company</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link to="/about" className="hover:text-white transition">About Us</Link></li>
-                <li><a href="#" className="hover:text-white transition">Careers</a></li>
-                <li><a href="#" className="hover:text-white transition">Blog</a></li>
-                <li><a href="#" className="hover:text-white transition">Contact</a></li>
-              </ul>
-            </div>
-
-            {/* Legal */}
-            <div>
-              <h4 className="font-bold text-lg mb-4">Legal</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-white transition">Terms of Service</a></li>
-                <li><a href="#" className="hover:text-white transition">Cookie Policy</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
-            <p>&copy; 2025 Haki Yetu. All rights reserved. Made with ❤️ for Kenya.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };
