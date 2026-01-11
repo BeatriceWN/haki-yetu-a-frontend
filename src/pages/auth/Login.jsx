@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Shield, CheckCircle, Loader, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import LoadingScreen from '../../components/common/LoadingScreen';
 
 const Login = () => {
   const { login } = useAuth();
@@ -10,6 +11,7 @@ const Login = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false); // For full-screen loading during redirect
   const [notification, setNotification] = useState(null); // Add state for custom notification
 
   const [formData, setFormData] = useState({
@@ -29,18 +31,23 @@ const Login = () => {
     try {
       const user = await login(formData.email, formData.password);
 
-      // Navigation logic for ACTIVE users only
-      // Navigation logic for ACTIVE users only
-      if (user.role === 'admin') navigate('/admin');
-      else if (user.role === 'lawyer') navigate('/lawyer/dashboard');
-      else {
-        // Client logic
-        if (user.verification_status === 'verified') {
-          navigate('/client/dashboard');
-        } else {
-          navigate('/client/verification-pending');
+      // Show loading screen during redirect
+      setIsRedirecting(true);
+
+      // Small delay for smooth transition
+      setTimeout(() => {
+        // Navigation logic for ACTIVE users only
+        if (user.role === 'admin') navigate('/admin');
+        else if (user.role === 'lawyer') navigate('/lawyer/dashboard');
+        else {
+          // Client logic
+          if (user.verification_status === 'verified') {
+            navigate('/client/dashboard');
+          } else {
+            navigate('/client/verification-pending');
+          }
         }
-      }
+      }, 1000); // 1 second delay for loading animation
 
     } catch (err) {
       // --- NEW LOGIC: HANDLE PENDING POPUP ---
@@ -62,7 +69,10 @@ const Login = () => {
 
   return (
     // Changed grid-cols-2 to grid-cols-4 for a 25/75 split
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white dark:bg-gray-900 font-sans transition-colors">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white dark:bg-gray-900 font-sans transition-colors relative">
+
+      {/* Loading Overlay - shown within the page during redirect */}
+      {isRedirecting && <LoadingScreen message="Signing you in" overlay={true} />}
 
       {/* --- LEFT COLUMN: BRANDING (Now takes 1/4 of width) --- */}
       <div className="hidden lg:relative lg:flex lg:col-span-1 flex-col justify-between bg-slate-900 text-white p-8 overflow-hidden">
