@@ -198,7 +198,8 @@ const LawyerVerification = () => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE_URL}/api/admin/lawyer-applications/${selectedLawyer.id}/flag`, {
+      // Use the same endpoint as client verification - flag the user, not the application
+      const response = await fetch(`${API_BASE_URL}/api/admin/users/${selectedLawyer.id}/flag`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -215,9 +216,6 @@ const LawyerVerification = () => {
             ? { ...l, risk_status: data.risk_status }
             : l
         ));
-
-        // Update selected lawyer state as well
-        setSelectedLawyer(prev => ({ ...prev, risk_status: data.risk_status }));
 
         alert(`Success: ${data.message}`);
       } else {
