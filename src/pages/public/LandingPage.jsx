@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FileText, Shield, Users, ArrowRight, CheckCircle, Phone, CreditCard, Twitter, Linkedin } from 'lucide-react';
+import { FileText, Shield, Users, ArrowRight, CheckCircle, Phone, CreditCard } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import Footer from '../../components/layout/Footer';
 
 const LandingPage = () => {
   const { user } = useAuth();
@@ -56,9 +57,9 @@ const LandingPage = () => {
 
             {/* Right Column - Creative Visual (White Box + Line Drawing) */}
             <div className="relative transform hover:scale-105 transition-transform duration-500">
-              <div className="bg-white dark:bg-gray-800 rounded-3xl p-1 shadow-2xl relative overflow-hidden group border border-gray-100 dark:border-gray-700">
+              <div className="bg-white dark:bg-gray-800 rounded-3xl p-1 shadow-2xl relative overflow-visible group border border-gray-100 dark:border-gray-700">
 
-                <div className="aspect-square bg-white dark:bg-gray-800 rounded-2xl flex flex-col items-center justify-center relative overflow-hidden z-10 p-8">
+                <div className="aspect-square bg-white dark:bg-gray-800 rounded-2xl flex flex-col items-center justify-center relative overflow-visible z-10 p-8 pb-12">
 
                   {/* Kenyan Flag Background Splashes */}
                   <div className="absolute inset-0 overflow-hidden opacity-20 dark:opacity-10">
@@ -73,23 +74,27 @@ const LandingPage = () => {
                   </div>
 
                   {/* Animated SVG Justice Scales - Simple Clean Design */}
-                  <div className="relative mb-6 w-56 h-56 z-10">
-                    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+                  <div className="relative mb-4 w-56 h-60 z-10">
+                    <svg viewBox="0 0 200 195" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+                      {/* Gradients - define first */}
+                      <defs>
+                        <linearGradient id="poleGradient" x1="100" y1="26" x2="100" y2="170">
+                          <stop offset="0%" stopColor="#1E40AF" />
+                          <stop offset="50%" stopColor="#3B82F6" />
+                          <stop offset="100%" stopColor="#1E40AF" />
+                        </linearGradient>
+                        <linearGradient id="barGradient" x1="30" y1="55" x2="170" y2="55">
+                          <stop offset="0%" stopColor="#DC2626" />
+                          <stop offset="50%" stopColor="#FACC15" />
+                          <stop offset="100%" stopColor="#16A34A" />
+                        </linearGradient>
+                      </defs>
+
                       {/* Top ornament */}
                       <circle cx="100" cy="18" r="8" fill="#FACC15" className="animate-pulse" />
 
-                      {/* Main Pole */}
-                      <path d="M100 26 V170" stroke="url(#poleGradient)" strokeWidth="6" strokeLinecap="round" className="animate-draw" />
-
-                      {/* Base */}
-                      <rect x="65" y="170" width="70" height="8" rx="4" fill="#1E40AF" className="animate-draw" />
-                      <rect x="80" y="178" width="40" height="5" rx="2" fill="#16A34A" className="animate-draw" style={{ animationDelay: '0.2s' }} />
-
-                      {/* Crossbar */}
-                      <path d="M30 55 L170 55" stroke="url(#barGradient)" strokeWidth="5" strokeLinecap="round" className="animate-draw" style={{ animationDelay: '0.5s' }} />
-
-                      {/* Center connector */}
-                      <circle cx="100" cy="55" r="6" fill="#1E40AF" stroke="#FACC15" strokeWidth="2" className="animate-draw" style={{ animationDelay: '0.6s' }} />
+                      {/* Crossbar - solid line connecting the scales */}
+                      <line x1="30" y1="55" x2="170" y2="55" stroke="#1E40AF" strokeWidth="6" strokeLinecap="round" />
 
                       {/* Left Scale */}
                       <path d="M30 55 L15 110" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" className="animate-draw" style={{ animationDelay: '1s' }} />
@@ -103,29 +108,31 @@ const LandingPage = () => {
                       <ellipse cx="170" cy="115" rx="22" ry="8" fill="#1E40AF" className="animate-draw" style={{ animationDelay: '1.8s' }} />
                       <path d="M148 115 Q155 135 170 140 Q185 135 192 115" fill="rgba(30, 64, 175, 0.3)" stroke="#1E40AF" strokeWidth="2" className="animate-draw" style={{ animationDelay: '1.9s' }} />
 
-                      {/* Gradients */}
-                      <defs>
-                        <linearGradient id="poleGradient" x1="100" y1="26" x2="100" y2="170">
-                          <stop offset="0%" stopColor="#1E40AF" />
-                          <stop offset="50%" stopColor="#3B82F6" />
-                          <stop offset="100%" stopColor="#1E40AF" />
-                        </linearGradient>
-                        <linearGradient id="barGradient" x1="30" y1="55" x2="170" y2="55">
-                          <stop offset="0%" stopColor="#DC2626" />
-                          <stop offset="50%" stopColor="#FACC15" />
-                          <stop offset="100%" stopColor="#16A34A" />
-                        </linearGradient>
-                      </defs>
+                      {/* Main Vertical Pole - solid color, drawn LAST so it appears on top */}
+                      <line x1="100" y1="26" x2="100" y2="150" stroke="#1E40AF" strokeWidth="8" strokeLinecap="round" />
+
+                      {/* Center connector on crossbar */}
+                      <circle cx="100" cy="55" r="6" fill="#1E40AF" stroke="#FACC15" strokeWidth="2" className="animate-draw" style={{ animationDelay: '0.6s' }} />
+
+                      {/* Middle Base Stem - trapezoid connecting pole to base */}
+                      <polygon points="92,150 108,150 115,170 85,170" fill="#1E40AF" className="animate-draw" style={{ animationDelay: '0.1s' }} />
+                      {/* Decorative ring on stem */}
+                      <ellipse cx="100" cy="155" rx="10" ry="3" fill="#3B82F6" className="animate-draw" style={{ animationDelay: '0.12s' }} />
+
+                      {/* Base Platform */}
+                      <rect x="60" y="170" width="80" height="10" rx="5" fill="#1E40AF" className="animate-draw" style={{ animationDelay: '0.15s' }} />
+                      {/* Green accent base */}
+                      <rect x="75" y="180" width="50" height="6" rx="3" fill="#16A34A" className="animate-draw" style={{ animationDelay: '0.2s' }} />
                     </svg>
                   </div>
 
                   {/* Graffiti-style Slogan */}
-                  <div className="text-center animate-fade-in opacity-0 z-10 relative">
+                  <div className="text-center animate-fade-in opacity-0 z-10 relative w-full overflow-visible">
                     {/* Graffiti text with hand-drawn effect */}
-                    <div className="relative inline-block">
+                    <div className="relative inline-block" style={{ paddingRight: '30px', marginRight: '10px' }}>
                       {/* Shadow/3D effect layers */}
                       <h2
-                        className="text-4xl md:text-5xl font-black tracking-tight absolute -left-1 top-1 text-black/20 dark:text-black/40"
+                        className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight absolute -left-1 top-1 text-black/20 dark:text-black/40 whitespace-nowrap"
                         style={{
                           fontFamily: "'Permanent Marker', 'Comic Sans MS', cursive",
                           transform: 'rotate(-2deg)'
@@ -135,7 +142,7 @@ const LandingPage = () => {
                       </h2>
                       {/* Main graffiti text */}
                       <h2
-                        className="text-4xl md:text-5xl font-black tracking-tight relative"
+                        className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight relative whitespace-nowrap"
                         style={{
                           fontFamily: "'Permanent Marker', 'Comic Sans MS', cursive",
                           background: 'linear-gradient(135deg, #000 0%, #DC2626 25%, #16A34A 50%, #DC2626 75%, #000 100%)',
@@ -143,7 +150,7 @@ const LandingPage = () => {
                           WebkitTextFillColor: 'transparent',
                           backgroundClip: 'text',
                           transform: 'rotate(-2deg)',
-                          textShadow: '2px 2px 0px rgba(250, 204, 21, 0.3)'
+                          paddingRight: '10px'
                         }}
                       >
                         Uko na Lawyer?
@@ -258,27 +265,27 @@ const LandingPage = () => {
       </section>
 
       {/* CTA Banner */}
-      <section className="bg-[#1E40AF] text-white py-20 px-6">
+      <section className="bg-[#1E40AF] text-white py-10 md:py-12 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
+          <h2 className="text-2xl md:text-3xl font-bold mb-3">
             Ready to Secure Your Rights?
           </h2>
-          <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-lg text-blue-100 mb-5 max-w-2xl mx-auto">
             Join thousands of Kenyans who trust Haki Yetu for their legal needs.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
             {!user ? (
               <Link
                 to="/register"
-                className="bg-[#FACC15] text-[#1E40AF] px-8 py-4 rounded-lg font-bold text-lg hover:bg-yellow-400 transition inline-flex items-center justify-center"
+                className="bg-[#FACC15] text-[#1E40AF] px-6 py-3 rounded-lg font-bold text-base hover:bg-yellow-400 transition inline-flex items-center justify-center"
               >
                 Get Started
               </Link>
             ) : (
               <Link
                 to={user.role === 'admin' ? '/admin' : user.role === 'lawyer' ? '/lawyer/dashboard' : '/client/dashboard'}
-                className="bg-[#FACC15] text-[#1E40AF] px-8 py-4 rounded-lg font-bold text-lg hover:bg-yellow-400 transition inline-flex items-center justify-center"
+                className="bg-[#FACC15] text-[#1E40AF] px-6 py-3 rounded-lg font-bold text-base hover:bg-yellow-400 transition inline-flex items-center justify-center"
               >
                 Go to Dashboard
               </Link>
@@ -287,67 +294,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-16 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
-            {/* Company Info */}
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <img src="/haki%20logo%201.png" alt="Haki Yetu" className="h-8 w-8 object-contain" />
-                <span className="text-2xl font-bold">Haki Yetu</span>
-              </div>
-              <p className="text-gray-400 mb-4 leading-relaxed">
-                Bridging the gap between citizens and legal justice in Kenya through innovative technology and trusted partnerships.
-              </p>
-              <div className="flex space-x-4">
-                <a href="#" className="text-gray-400 hover:text-[#FACC15] transition">
-                  <Twitter className="h-5 w-5" />
-                </a>
-                <a href="#" className="text-gray-400 hover:text-[#FACC15] transition">
-                  <Linkedin className="h-5 w-5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Platform */}
-            <div>
-              <h4 className="font-bold text-lg mb-4">Platform</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link to="/services" className="hover:text-white transition">Services</Link></li>
-                <li><Link to="/marketplace" className="hover:text-white transition">Find an Advocate</Link></li>
-                <li><Link to="/pricing" className="hover:text-white transition">Pricing</Link></li>
-                <li><Link to="/register" className="hover:text-white transition">For Lawyers</Link></li>
-              </ul>
-            </div>
-
-            {/* Company */}
-            <div>
-              <h4 className="font-bold text-lg mb-4">Company</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition">About Us</a></li>
-                <li><a href="#" className="hover:text-white transition">Careers</a></li>
-                <li><a href="#" className="hover:text-white transition">Blog</a></li>
-                <li><a href="#" className="hover:text-white transition">Contact</a></li>
-              </ul>
-            </div>
-
-            {/* Legal */}
-            <div>
-              <h4 className="font-bold text-lg mb-4">Legal</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-white transition">Terms of Service</a></li>
-                <li><a href="#" className="hover:text-white transition">Cookie Policy</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
-            <p>&copy; 2025 Haki Yetu. All rights reserved. Made with ❤️ for Kenya.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };
