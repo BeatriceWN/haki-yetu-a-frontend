@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Shield, CheckCircle, User, Briefcase, Loader, Eye, EyeOff } from 'lucide-react';
+import { Shield, CheckCircle, User, Briefcase, Loader, Eye, EyeOff, XCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import LoadingScreen from '../../components/common/LoadingScreen';
 
 const Register = () => {
   const [role, setRole] = useState('client');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false); // For full-screen loading during redirect
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -21,12 +23,36 @@ const Register = () => {
   const { register, login } = useAuth();
   const navigate = useNavigate();
 
+  // Password validation rules
+  const passwordValidation = useMemo(() => {
+    const password = formData.password;
+    return {
+      hasMinLength: password.length >= 8,
+      hasMaxLength: password.length <= 16,
+      hasUpperCase: /[A-Z]/.test(password),
+      hasLowerCase: /[a-z]/.test(password),
+      hasNumber: /[0-9]/.test(password),
+      hasSymbol: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
+    };
+  }, [formData.password]);
+
+  const isPasswordValid = useMemo(() => {
+    return Object.values(passwordValidation).every(Boolean);
+  }, [passwordValidation]);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validate password before submitting
+    if (!isPasswordValid) {
+      toast.error('Please ensure your password meets all requirements');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -63,14 +89,17 @@ const Register = () => {
 
       toast.success(`Welcome to Haki Yetu! Registered as a ${role}.`);
 
-      // 3. REDIRECT BASED ON ROLE (The Critical Fix)
-      if (role === 'client') {
-        // Direct clients to onboarding for verification
-        navigate('/client/onboarding');
-      } else {
-        // Direct Lawyers to the multi-step onboarding form
-        navigate('/lawyer/onboarding');
-      }
+      // Show loading screen during redirect
+      setIsRedirecting(true);
+
+      // 3. REDIRECT BASED ON ROLE with delay for animation
+      setTimeout(() => {
+        if (role === 'client') {
+          navigate('/client/onboarding');
+        } else {
+          navigate('/lawyer/onboarding');
+        }
+      }, 1000);
 
     } catch (err) {
       console.error('Registration error:', err);
@@ -96,7 +125,10 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white dark:bg-gray-900 font-sans transition-colors">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-4 bg-white dark:bg-gray-900 font-sans transition-colors relative">
+
+      {/* Loading Overlay - shown within the page during redirect */}
+      {isRedirecting && <LoadingScreen message="Setting up your account" overlay={true} />}
 
       {/* LEFT COLUMN: BRANDING (25%) */}
       <div className="hidden lg:relative lg:flex lg:col-span-1 flex-col justify-between bg-slate-900 text-white p-8 overflow-hidden">
@@ -254,8 +286,14 @@ const Register = () => {
                   type={showPassword ? "text" : "password"}
                   name="password"
                   required
-                  placeholder="••••••••"
-                  className="block w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition pr-10"
+                  maxLength={16}
+                  placeholder="Create a strong password"
+                  className={`block w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border rounded-lg text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:border-transparent transition pr-10 ${formData.password.length > 0
+                    ? isPasswordValid
+                      ? 'border-green-500 focus:ring-green-500'
+                      : 'border-orange-400 focus:ring-orange-400'
+                    : 'border-gray-200 dark:border-gray-700 focus:ring-blue-500'
+                    }`}
                   value={formData.password}
                   onChange={handleChange}
                 />
@@ -267,19 +305,76 @@ const Register = () => {
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Must be at least 8 characters</p>
+
+              {/* Password Requirements Checklist */}
+              <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2">Password must contain:</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className={`flex items-center gap-1.5 text-xs ${passwordValidation.hasMinLength ? 'text-green-600' : 'text-gray-400'}`}>
+                    {passwordValidation.hasMinLength ? <CheckCircle size={14} /> : <XCircle size={14} />}
+                    <span>8+ characters</span>
+                  </div>
+                  <div className={`flex items-center gap-1.5 text-xs ${passwordValidation.hasMaxLength ? 'text-green-600' : 'text-red-500'}`}>
+                    {passwordValidation.hasMaxLength ? <CheckCircle size={14} /> : <XCircle size={14} />}
+                    <span>Max 16 chars</span>
+                  </div>
+                  <div className={`flex items-center gap-1.5 text-xs ${passwordValidation.hasUpperCase ? 'text-green-600' : 'text-gray-400'}`}>
+                    {passwordValidation.hasUpperCase ? <CheckCircle size={14} /> : <XCircle size={14} />}
+                    <span>Uppercase (A-Z)</span>
+                  </div>
+                  <div className={`flex items-center gap-1.5 text-xs ${passwordValidation.hasLowerCase ? 'text-green-600' : 'text-gray-400'}`}>
+                    {passwordValidation.hasLowerCase ? <CheckCircle size={14} /> : <XCircle size={14} />}
+                    <span>Lowercase (a-z)</span>
+                  </div>
+                  <div className={`flex items-center gap-1.5 text-xs ${passwordValidation.hasNumber ? 'text-green-600' : 'text-gray-400'}`}>
+                    {passwordValidation.hasNumber ? <CheckCircle size={14} /> : <XCircle size={14} />}
+                    <span>Number (0-9)</span>
+                  </div>
+                  <div className={`flex items-center gap-1.5 text-xs ${passwordValidation.hasSymbol ? 'text-green-600' : 'text-gray-400'}`}>
+                    {passwordValidation.hasSymbol ? <CheckCircle size={14} /> : <XCircle size={14} />}
+                    <span>Symbol (!@#$%)</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="flex items-center">
+            <div className="flex items-start">
               <input
                 id="terms"
                 name="terms"
                 type="checkbox"
                 required
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded cursor-pointer bg-gray-50 dark:bg-gray-800"
+                className="h-4 w-4 mt-0.5 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded cursor-pointer bg-gray-50 dark:bg-gray-800"
               />
-              <label htmlFor="terms" className="ml-2 block text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
-                I agree to the <a href="#" className="text-blue-600 dark:text-blue-400 hover:text-blue-500 hover:underline font-medium">Terms of Service</a> and <a href="#" className="text-blue-600 dark:text-blue-400 hover:text-blue-500 hover:underline font-medium">Privacy Policy</a>.
+              <label htmlFor="terms" className="ml-2 block text-sm text-gray-600 dark:text-gray-400 cursor-pointer leading-relaxed">
+                I have read and agree to the{' '}
+                <Link
+                  to="/terms-of-service"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 dark:text-blue-400 hover:text-blue-500 hover:underline font-medium"
+                >
+                  Terms of Service
+                </Link>
+                ,{' '}
+                <Link
+                  to="/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 dark:text-blue-400 hover:text-blue-500 hover:underline font-medium"
+                >
+                  Privacy Policy
+                </Link>
+                {' '}and{' '}
+                <Link
+                  to="/cookie-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 dark:text-blue-400 hover:text-blue-500 hover:underline font-medium"
+                >
+                  Cookie Policy
+                </Link>
+                .
               </label>
             </div>
 
