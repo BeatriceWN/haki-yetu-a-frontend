@@ -38,12 +38,54 @@ const Footer = () => {
                         <ul className="space-y-1 text-gray-400 text-sm">
                             <li><Link to="/privacy-policy" className="hover:text-white transition">Privacy Policy</Link></li>
                             <li><Link to="/terms-of-service" className="hover:text-white transition">Terms of Service</Link></li>
+                            <li><Link to="/cookie-policy" className="hover:text-white transition">Cookie Policy</Link></li>
                         </ul>
                     </div>
                 </div>
 
-                <div className="border-t border-gray-800 pt-4 text-center text-gray-500 text-sm">
-                    <p>&copy; 2025 Haki Yetu. All rights reserved.</p>
+                <div className="border-t border-gray-800 pt-6">
+                    <div className="flex flex-col items-center gap-3">
+                        {/* Gradient Divider */}
+                        <div className="w-24 h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-full mb-2"></div>
+
+                        <p className="text-gray-400 text-sm">
+                            © 2026 <span className="text-white font-semibold">Haki Yetu</span>. All rights reserved.
+                        </p>
+
+                        <p className="text-sm flex items-center gap-1 text-gray-400">
+                            Made with{' '}
+                            <span className="text-red-500 animate-pulse text-lg">❤️</span>
+                            {' '}by{' '}
+                            <span className="flex items-center gap-2 ml-1">
+                                <a
+                                    href="https://github.com/mohamedsalimagil"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-blue-400 hover:text-blue-300 font-medium hover:underline transition"
+                                >
+                                    Mohamed
+                                </a>
+                                <span className="text-gray-600">•</span>
+                                <a
+                                    href="https://github.com/BeatriceWN"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-purple-400 hover:text-purple-300 font-medium hover:underline transition"
+                                >
+                                    Beatrice
+                                </a>
+                                <span className="text-gray-600">•</span>
+                                <a
+                                    href="https://github.com/mikendirangu"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-pink-400 hover:text-pink-300 font-medium hover:underline transition"
+                                >
+                                    Michael
+                                </a>
+                            </span>
+                        </p>
+                    </div>
                 </div>
             </div>
         </footer>
@@ -51,3 +93,4 @@ const Footer = () => {
 };
 
 export default Footer;
+
