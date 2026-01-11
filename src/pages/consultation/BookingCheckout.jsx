@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronRight, Shield, CheckCircle, AlertCircle, Loader, Phone, Video, Calendar, Clock } from 'lucide-react';
 import api from '../../services/api';
+import mpesaService, { isValidMpesaPhone } from '../../services/mpesa.service';
 import { useAuth } from '../../context/AuthContext';
+import { toast } from 'react-hot-toast';
 
 const BookingCheckout = () => {
   const location = useLocation();
@@ -50,8 +52,16 @@ const BookingCheckout = () => {
     setLoading(true);
     setError(null);
 
+    // Validate phone number
+    if (!isValidMpesaPhone(phoneNumber)) {
+      setError('Please enter a valid Safaricom M-Pesa phone number (e.g., 0712345678 or 254712345678)');
+      setLoading(false);
+      return;
+    }
+
     try {
       // Step 1: Create the booking
+      toast.loading('Creating booking...', { id: 'payment' });
       const bookingResponse = await api.post('/api/documents/consultations/book', {
         advocate_id: advocate.id,
         date: date.toISOString(),
@@ -60,35 +70,59 @@ const BookingCheckout = () => {
         duration: 30
       });
 
-      const bookingId = bookingResponse.data.booking_id;
+      const bookingId = bookingResponse.data.booking_id || bookingResponse.data.consultation?.id;
 
-      // Step 2: Process M-Pesa payment
-      const paymentResponse = await api.post('/api/payment/mpesa/process', {
+      // Step 2: Initiate M-Pesa STK Push
+      toast.loading('Initiating M-Pesa payment...', { id: 'payment' });
+
+      const paymentResult = await mpesaService.processPayment({
+        phone_number: phoneNumber,
+        amount: total,
         booking_id: bookingId,
-        phone_number: phoneNumber.replace(/\s/g, ''),
-        amount: total
+        account_reference: 'HakiYetu',
+        transaction_desc: `Consultation with ${advocate.name}`
       });
 
-      // Simulate a delay for M-Pesa processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      if (paymentResult.success) {
+        // Payment successful
+        toast.success('Payment successful!', { id: 'payment' });
 
-      // Step 3: Navigate to confirmation
-      navigate('/consultation/confirmation', {
-        state: {
-          advocate,
-          date,
-          slot,
-          consultationType,
-          bookingId,
-          amount: total,
-          bookingReference: `HK-2023-${Math.floor(Math.random() * 10000)}`,
-          meetingLink: `https://meet.jit.si/HakiYetu-${bookingId}`,
-          userEmail: user?.email || 'daniel.otieno@example.com'
-        }
-      });
+        navigate('/consultation/confirmation', {
+          state: {
+            advocate,
+            date,
+            slot,
+            consultationType,
+            bookingId,
+            amount: total,
+            bookingReference: `HK-${new Date().getFullYear()}-${String(bookingId).padStart(5, '0')}`,
+            meetingLink: `https://meet.jit.si/HakiYetu-${bookingId}`,
+            userEmail: user?.email || 'user@example.com',
+            mpesaReceipt: paymentResult.data?.mpesa_receipt_number || paymentResult.merchantRequestID
+          }
+        });
+      } else {
+        // Payment failed or timeout
+        toast.error(paymentResult.message, { id: 'payment' });
+        setError(paymentResult.message);
+        setLoading(false);
+      }
     } catch (err) {
       console.error('Payment error:', err);
-      setError(err.response?.data?.message || 'Payment failed. Please try again.');
+      toast.error('Payment failed', { id: 'payment' });
+
+      // Provide user-friendly error messages
+      let errorMessage = 'Payment failed. Please try again.';
+
+      if (err.message === 'Network Error' || err.code === 'ERR_NETWORK') {
+        errorMessage = 'Unable to connect to payment server. Please check your internet connection and try again.';
+      } else if (err.response?.status === 400) {
+        errorMessage = err.response?.data?.message || 'Invalid payment details. Please check and try again.';
+      } else if (err.response?.status === 500) {
+        errorMessage = 'Payment service is temporarily unavailable. Please try again in a few minutes.';
+      }
+
+      setError(errorMessage);
       setLoading(false);
     }
   };
@@ -226,8 +260,21 @@ const BookingCheckout = () => {
                         className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
-                    <p className="text-xs text-gray-500 mt-2">Enter the phone number registered with M-Pesa</p>
+                    <p className="text-xs text-gray-500 mt-2">
+                      You will receive an M-Pesa prompt on this number. Enter your PIN to complete payment.
+                    </p>
                   </div>
+                </div>
+
+                {/* M-Pesa Instructions */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-4">
+                  <p className="text-sm font-semibold text-blue-900 mb-2">How it works:</p>
+                  <ol className="text-xs text-blue-800 space-y-1 list-decimal list-inside">
+                    <li>Click "Pay with M-Pesa" button below</li>
+                    <li>Check your phone for M-Pesa payment prompt</li>
+                    <li>Enter your M-Pesa PIN to authorize payment</li>
+                    <li>Wait for confirmation (this may take up to 60 seconds)</li>
+                  </ol>
                 </div>
 
                 {/* Security Note */}
