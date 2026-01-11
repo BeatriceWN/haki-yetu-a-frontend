@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Upload, CheckCircle, Clock, Shield, FileText, Camera, AlertCircle, ArrowRight } from 'lucide-react';
 import BackButton from '../../components/common/BackButton';
+import Footer from '../../components/layout/Footer';
 
 const NotarizationFlow = () => {
   const navigate = useNavigate();
@@ -123,11 +124,10 @@ const NotarizationFlow = () => {
             {steps.map((step, index) => (
               <React.Fragment key={step.id}>
                 <div className="flex flex-col items-center">
-                  <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm transition-all ${
-                    step.id <= currentStep
-                      ? 'bg-[#1E40AF] text-white'
-                      : 'bg-gray-200 text-gray-600'
-                  }`}>
+                  <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm transition-all ${step.id <= currentStep
+                    ? 'bg-[#1E40AF] text-white'
+                    : 'bg-gray-200 text-gray-600'
+                    }`}>
                     {step.id < currentStep ? <CheckCircle className="h-6 w-6" /> : step.id}
                   </div>
                   <div className="text-center mt-3 max-w-24">
@@ -138,9 +138,8 @@ const NotarizationFlow = () => {
                   </div>
                 </div>
                 {index < steps.length - 1 && (
-                  <div className={`flex-1 h-0.5 mx-4 mt-[-20px] ${
-                    step.id < currentStep ? 'bg-[#1E40AF]' : 'bg-gray-200'
-                  }`} />
+                  <div className={`flex-1 h-0.5 mx-4 mt-[-20px] ${step.id < currentStep ? 'bg-[#1E40AF]' : 'bg-gray-200'
+                    }`} />
                 )}
               </React.Fragment>
             ))}
@@ -259,11 +258,10 @@ const NotarizationFlow = () => {
                     <button
                       key={index}
                       onClick={() => setSelectedTimeSlot(slot)}
-                      className={`p-3 border rounded-lg text-sm font-medium transition ${
-                        selectedTimeSlot === slot
-                          ? 'border-[#1E40AF] bg-[#1E40AF] text-white'
-                          : 'border-gray-300 hover:border-[#1E40AF]'
-                      }`}
+                      className={`p-3 border rounded-lg text-sm font-medium transition ${selectedTimeSlot === slot
+                        ? 'border-[#1E40AF] bg-[#1E40AF] text-white'
+                        : 'border-gray-300 hover:border-[#1E40AF]'
+                        }`}
                     >
                       {slot}
                     </button>
@@ -331,14 +329,14 @@ const NotarizationFlow = () => {
               </div>
 
               <div className="text-center">
-                <button 
-                  onClick={() => navigate('/checkout/notarization', { 
-                    state: { 
+                <button
+                  onClick={() => navigate('/checkout/notarization', {
+                    state: {
                       service: 'Document Notarization',
                       amount: 600,
                       timeSlot: selectedTimeSlot,
                       document: uploadedFile?.name
-                    } 
+                    }
                   })}
                   className="bg-[#1E40AF] text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-blue-800 transition inline-flex items-center justify-center"
                 >
@@ -364,9 +362,8 @@ const NotarizationFlow = () => {
               {steps.map((step) => (
                 <div
                   key={step.id}
-                  className={`w-3 h-3 rounded-full ${
-                    step.id <= currentStep ? 'bg-[#1E40AF]' : 'bg-gray-300'
-                  }`}
+                  className={`w-3 h-3 rounded-full ${step.id <= currentStep ? 'bg-[#1E40AF]' : 'bg-gray-300'
+                    }`}
                 />
               ))}
             </div>
@@ -393,67 +390,7 @@ const NotarizationFlow = () => {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-16 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
-            {/* Company Info */}
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <Shield className="h-8 w-8 text-[#FACC15]" />
-                <span className="text-2xl font-bold">Haki Yetu</span>
-              </div>
-              <p className="text-gray-400 mb-4 leading-relaxed">
-                Secure digital notarization services for all Kenyans.
-              </p>
-              <div className="flex space-x-4">
-                <a href="#" className="text-gray-400 hover:text-[#FACC15] transition">
-                  <Shield className="h-5 w-5" />
-                </a>
-                <a href="#" className="text-gray-400 hover:text-[#FACC15] transition">
-                  <FileText className="h-5 w-5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Platform */}
-            <div>
-              <h4 className="font-bold text-lg mb-4">Services</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link to="/services" className="hover:text-white transition">Document Services</Link></li>
-                <li><Link to="/services/notarization" className="hover:text-white transition">Notarization</Link></li>
-                <li><Link to="/advocates" className="hover:text-white transition">Legal Consultation</Link></li>
-                <li><Link to="/services" className="hover:text-white transition">Business Law</Link></li>
-              </ul>
-            </div>
-
-            {/* Company */}
-            <div>
-              <h4 className="font-bold text-lg mb-4">Company</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link to="/about" className="hover:text-white transition">About Us</Link></li>
-                <li><a href="#" className="hover:text-white transition">Careers</a></li>
-                <li><a href="#" className="hover:text-white transition">Blog</a></li>
-                <li><a href="#" className="hover:text-white transition">Contact</a></li>
-              </ul>
-            </div>
-
-            {/* Legal */}
-            <div>
-              <h4 className="font-bold text-lg mb-4">Legal</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-white transition">Terms of Service</a></li>
-                <li><a href="#" className="hover:text-white transition">Cookie Policy</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
-            <p>&copy; 2025 Haki Yetu. All rights reserved. Made with ❤️ for Kenya.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };
