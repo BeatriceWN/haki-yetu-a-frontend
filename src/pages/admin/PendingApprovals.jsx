@@ -101,10 +101,10 @@ const LawyerVerification = () => {
           bar_certificate_url: l.bar_certificate_url,
           // Build docs array with robust fallbacks
           docs: [
-            l.practicing_certificate_url && { name: "Practicing Certificate", url: l.practicing_certificate_url, type: "PDF", size: "Document" },
-            (l.national_id_url || l.id_front_url) && { name: "National ID (Front)", url: l.national_id_url || l.id_front_url, type: "Image", size: "Document" },
+            (l.practicing_certificate_url || l.certificate_url || l.practicing_certificate) && { name: "Practicing Certificate", url: l.practicing_certificate_url || l.certificate_url || l.practicing_certificate, type: "PDF", size: "Document" },
+            (l.national_id_url || l.id_front_url || l.identification_document || l.id_document || l.id_card_url) && { name: "National ID", url: l.national_id_url || l.id_front_url || l.identification_document || l.id_document || l.id_card_url, type: "Image", size: "Document" },
             l.id_back_url && { name: "National ID (Back)", url: l.id_back_url, type: "Image", size: "Document" },
-            (l.resume_url || l.cv_url) && { name: "Curriculum Vitae", url: l.resume_url || l.cv_url, type: "PDF", size: "Document" },
+            (l.resume_url || l.cv_url || l.curriculum_vitae) && { name: "Curriculum Vitae", url: l.resume_url || l.cv_url || l.curriculum_vitae, type: "PDF", size: "Document" },
             l.bar_certificate_url && { name: "Bar Certificate", url: l.bar_certificate_url, type: "PDF", size: "Document" }
           ].filter(Boolean),
           flag: { active: false }
@@ -540,19 +540,7 @@ const LawyerVerification = () => {
                     </div>
                   )}
 
-                  {/* Internal Notes */}
-                  <div className="bg-yellow-50 dark:bg-gray-800 rounded-xl border border-yellow-200 dark:border-gray-700 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] transition-colors">
-                    <h3 className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-4">Internal Notes</h3>
-                    <div className="relative">
-                      <textarea
-                        className="w-full border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-lg p-3 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none h-20 placeholder:text-gray-300 dark:placeholder:text-gray-500"
-                        placeholder="Add a note for other admins..."
-                      ></textarea>
-                      <button className="absolute bottom-3 right-3 bg-blue-600 text-white p-1.5 rounded-md hover:bg-blue-700">
-                        <Send className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
+
 
                   {/* Admin Checks Card - Moved from left column */}
                   <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] transition-colors">

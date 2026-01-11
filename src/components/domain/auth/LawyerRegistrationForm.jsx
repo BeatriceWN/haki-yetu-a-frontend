@@ -246,8 +246,8 @@ const LawyerRegistrationForm = () => {
         <div key={step} className="flex items-center">
           <div
             className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step <= currentStep
-                ? 'bg-blue-600 text-white' // Updated color to match theme
-                : 'bg-gray-200 text-gray-600'
+              ? 'bg-blue-600 text-white' // Updated color to match theme
+              : 'bg-gray-200 text-gray-600'
               }`}
           >
             {step}
@@ -265,13 +265,13 @@ const LawyerRegistrationForm = () => {
 
   const renderStep1 = () => (
     <div className="space-y-4">
-      <h3 className="text-lg font-medium text-gray-900 mb-4">Personal Information</h3>
+      <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Personal Information</h3>
 
       {/* --- NEW FIELDS FOR LAWYER REGISTRATION --- */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* Gender Field */}
         <div>
-          <label htmlFor="gender" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="gender" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Gender *
           </label>
           <select
@@ -280,7 +280,7 @@ const LawyerRegistrationForm = () => {
             value={formData.gender}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-900 dark:text-white"
           >
             <option value="">Select Gender</option>
             <option value="Male">Male</option>
@@ -290,7 +290,7 @@ const LawyerRegistrationForm = () => {
 
         {/* KRA PIN Field */}
         <div>
-          <label htmlFor="kraPin" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="kraPin" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             KRA PIN *
           </label>
           <input
@@ -298,7 +298,7 @@ const LawyerRegistrationForm = () => {
             name="kraPin"
             type="text"
             required
-            className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none uppercase"
+            className="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none uppercase text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
             placeholder="A001234567Z"
             value={formData.kraPin}
             onChange={handleChange}
@@ -307,7 +307,7 @@ const LawyerRegistrationForm = () => {
       </div>
 
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Full Name *
         </label>
         <input
@@ -315,7 +315,7 @@ const LawyerRegistrationForm = () => {
           name="name"
           type="text"
           required
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700"
           placeholder="Enter your full legal name"
           value={formData.name}
           onChange={handleChange}
@@ -323,7 +323,7 @@ const LawyerRegistrationForm = () => {
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Email Address *
         </label>
         <input
@@ -331,7 +331,7 @@ const LawyerRegistrationForm = () => {
           name="email"
           type="email"
           required
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700"
           placeholder="Enter your professional email"
           value={formData.email}
           onChange={handleChange}
@@ -339,7 +339,7 @@ const LawyerRegistrationForm = () => {
       </div>
 
       <div>
-        <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Phone Number *
         </label>
         <input
@@ -347,7 +347,7 @@ const LawyerRegistrationForm = () => {
           name="phone"
           type="tel"
           required
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700"
           placeholder="+254 XXX XXX XXX"
           value={formData.phone}
           onChange={handleChange}
@@ -355,7 +355,7 @@ const LawyerRegistrationForm = () => {
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Password *
         </label>
         <input
@@ -363,7 +363,7 @@ const LawyerRegistrationForm = () => {
           name="password"
           type="password"
           required
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700"
           placeholder="Create a secure password"
           value={formData.password}
           onChange={handleChange}
@@ -371,7 +371,7 @@ const LawyerRegistrationForm = () => {
       </div>
 
       <div>
-        <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Confirm Password *
         </label>
         <input
@@ -379,7 +379,7 @@ const LawyerRegistrationForm = () => {
           name="confirmPassword"
           type="password"
           required
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700"
           placeholder="Confirm your password"
           value={formData.confirmPassword}
           onChange={handleChange}
@@ -390,10 +390,10 @@ const LawyerRegistrationForm = () => {
 
   const renderStep2 = () => (
     <div className="space-y-4">
-      <h3 className="text-lg font-medium text-gray-900 mb-4">Professional Credentials</h3>
+      <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Professional Credentials</h3>
 
       <div>
-        <label htmlFor="lskNumber" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="lskNumber" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           LSK Number *
         </label>
         <input
@@ -401,16 +401,16 @@ const LawyerRegistrationForm = () => {
           name="lskNumber"
           type="text"
           required
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700"
           placeholder="e.g., LSK/1234/2020"
           value={formData.lskNumber}
           onChange={handleChange}
         />
-        <p className="mt-1 text-xs text-gray-500">Your Law Society of Kenya registration number</p>
+        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Your Law Society of Kenya registration number</p>
       </div>
 
       <div>
-        <label htmlFor="bio" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="bio" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Professional Bio *
         </label>
         <textarea
@@ -418,22 +418,22 @@ const LawyerRegistrationForm = () => {
           name="bio"
           rows={4}
           required
-          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700"
           placeholder="Describe your legal expertise, experience, and practice areas..."
           value={formData.bio}
           onChange={handleChange}
         />
-        <p className="mt-1 text-xs text-gray-500">Maximum 500 characters</p>
+        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Maximum 500 characters</p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
           Areas of Specialization *
         </label>
         <div className="flex space-x-2 mb-2">
           <input
             type="text"
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+            className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
             placeholder="e.g., Corporate Law"
             value={newSpecialization}
             onChange={(e) => setNewSpecialization(e.target.value)}
@@ -451,13 +451,13 @@ const LawyerRegistrationForm = () => {
           {formData.specializations.map((spec, index) => (
             <span
               key={index}
-              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300"
             >
               {spec}
               <button
                 type="button"
                 onClick={() => removeSpecialization(spec)}
-                className="ml-1 text-blue-800 hover:text-red-600"
+                className="ml-1 text-blue-800 dark:text-blue-300 hover:text-red-600 dark:hover:text-red-400"
               >
                 ×
               </button>
@@ -468,7 +468,7 @@ const LawyerRegistrationForm = () => {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label htmlFor="yearsOfExperience" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="yearsOfExperience" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
             Years of Experience
           </label>
           <input
@@ -476,7 +476,7 @@ const LawyerRegistrationForm = () => {
             name="yearsOfExperience"
             type="number"
             min="0"
-            className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+            className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700"
             placeholder="e.g., 5"
             value={formData.yearsOfExperience}
             onChange={handleChange}
@@ -484,14 +484,14 @@ const LawyerRegistrationForm = () => {
         </div>
 
         <div>
-          <label htmlFor="location" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="location" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
             Location
           </label>
           <input
             id="location"
             name="location"
             type="text"
-            className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+            className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700"
             placeholder="e.g., Nairobi"
             value={formData.location}
             onChange={handleChange}
@@ -500,13 +500,13 @@ const LawyerRegistrationForm = () => {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
           Languages Spoken
         </label>
         <div className="flex space-x-2 mb-2">
           <input
             type="text"
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+            className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
             placeholder="e.g., English"
             value={newLanguage}
             onChange={(e) => setNewLanguage(e.target.value)}
@@ -524,13 +524,13 @@ const LawyerRegistrationForm = () => {
           {formData.languages.map((lang, index) => (
             <span
               key={index}
-              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800"
+              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300"
             >
               {lang}
               <button
                 type="button"
                 onClick={() => removeLanguage(lang)}
-                className="ml-1 text-green-800 hover:text-red-600"
+                className="ml-1 text-green-800 dark:text-green-300 hover:text-red-600 dark:hover:text-red-400"
               >
                 ×
               </button>
@@ -564,8 +564,8 @@ const LawyerRegistrationForm = () => {
 
   const renderStep3 = () => (
     <div className="space-y-6">
-      <h3 className="text-lg font-medium text-gray-900 mb-4">Document Verification</h3>
-      <p className="text-sm text-gray-600 mb-6">
+      <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Document Verification</h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
         Please upload the required documents to complete your registration. All documents are required for verification.
       </p>
 
@@ -740,13 +740,13 @@ const LawyerRegistrationForm = () => {
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-2xl w-full space-y-8">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8 transition-colors">
+      <div className="max-w-2xl w-full space-y-8 bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
             Lawyer Registration
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
             Join Haki Yetu as a legal professional
           </p>
         </div>

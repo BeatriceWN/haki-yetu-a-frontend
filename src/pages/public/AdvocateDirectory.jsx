@@ -72,7 +72,7 @@ const AdvocateDirectory = () => {
 
 
       {/* Back Button */}
-      <div className="bg-gray-50 dark:bg-gray-800 py-4 px-6 border-b border-gray-200 dark:border-gray-700 transition-colors">
+      <div className="bg-gray-50 dark:bg-gray-900 py-4 px-6 border-b border-gray-200 dark:border-gray-800 transition-colors">
         <div className="max-w-7xl mx-auto">
           <BackButton to="/services" />
         </div>
@@ -91,21 +91,21 @@ const AdvocateDirectory = () => {
           {/* Search and Filter */}
           <div className="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto mb-8">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
               <input
                 type="text"
                 placeholder="Search by name, specialization, or location..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent transition-colors"
               />
             </div>
             <div className="relative">
-              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
               <select
                 value={selectedSpecialization}
                 onChange={(e) => setSelectedSpecialization(e.target.value)}
-                className="pl-10 pr-8 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent appearance-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className="pl-10 pr-8 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent appearance-none transition-colors"
               >
                 {specializations.map(spec => (
                   <option key={spec} value={spec}>{spec}</option>
@@ -210,7 +210,7 @@ const AdvocateDirectory = () => {
                           }
                           navigate(`/consultation/book/${advocate.id}`, { state: { advocate } });
                         }}
-                        className="flex-1 bg-[#1E40AF] text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-800 transition flex items-center justify-center gap-2"
+                        className="flex-1 bg-[#1E40AF] hover:bg-blue-800 text-white px-4 py-2 rounded-lg font-medium transition flex items-center justify-center gap-2"
                       >
                         <MessageCircle className="h-4 w-4" />
                         Book Consultation

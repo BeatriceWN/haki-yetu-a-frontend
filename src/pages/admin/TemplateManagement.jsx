@@ -3,6 +3,14 @@ import { Search, Plus, Filter, FileText, Download, MoreVertical, Edit2, Trash2, 
 import { getTemplates, createTemplate, updateTemplate, deleteTemplate } from '../../services/adminService';
 import { getFullUrl } from '../../utils/apiUtils';
 
+const getDownloadUrl = (filePath) => {
+  if (!filePath) return '#';
+  // Extract just the filename (e.g., "contract.pdf") from the full path
+  // Handle paths that might be full URLs or system paths or just filenames
+  const filename = filePath.split(/[/\\]/).pop();
+  return `http://127.0.0.1:5000/api/documents/download/${filename}`;
+};
+
 const TemplateManagement = () => {
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -52,7 +60,25 @@ const TemplateManagement = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validate inputs
+    if (!formData.name || !formData.category) {
+      alert('Please fill in all required fields');
+      return;
+    }
+
+    if (!editingId && !formData.file) {
+      alert('Please select a file');
+      return;
+    }
+
     try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert("Authentication error. Please log in again.");
+        return;
+      }
+
       const data = new FormData();
       data.append('name', formData.name);
       data.append('category', formData.category);
@@ -61,25 +87,37 @@ const TemplateManagement = () => {
         data.append('file', formData.file);
       }
 
-      if (editingId) {
-        await updateTemplate(editingId, data);
-        alert('Template updated successfully');
-      } else {
-        if (!formData.file) {
-          alert('Please select a file');
-          return;
-        }
-        await createTemplate(data);
-        alert('Template uploaded successfully');
+      const url = editingId
+        ? `http://127.0.0.1:5000/api/documents/templates/${editingId}`
+        : 'http://127.0.0.1:5000/api/documents/templates';
+
+      const method = editingId ? 'PATCH' : 'POST';
+
+      const response = await fetch(url, {
+        method: method,
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          // Note: Do NOT set 'Content-Type': 'multipart/form-data' manually with fetch + FormData
+        },
+        body: data
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Upload failed');
       }
 
+      const result = await response.json();
+      console.log('Success:', result);
+
+      alert(editingId ? 'Template updated successfully' : 'Template uploaded successfully');
       setShowUploadModal(false);
       setFormData({ name: '', category: 'General', description: '', file: null });
       setEditingId(null);
       fetchTemplates();
     } catch (error) {
       console.error("Save failed:", error);
-      alert('Failed to save template.');
+      alert(`Failed to save template: ${error.message}`);
     }
   };
 
@@ -201,7 +239,7 @@ const TemplateManagement = () => {
                   {template.description || 'No description provided.'}
                 </p>
                 <a
-                  href={getFullUrl(template.file_path)}
+                  href={getDownloadUrl(template.file_path)}
                   download
                   target="_blank"
                   rel="noopener noreferrer"

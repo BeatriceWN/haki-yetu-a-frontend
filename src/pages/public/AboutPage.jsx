@@ -45,7 +45,7 @@ const AboutPage = () => {
               </p>
             </div>
 
-            <div className="bg-[#F9FAFB] dark:bg-gray-700 p-8 rounded-lg border border-gray-200 dark:border-gray-600">
+            <div className="bg-[#F9FAFB] dark:bg-gray-700 p-8 rounded-lg border border-gray-200 dark:border-gray-600 transition-colors">
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-12 h-12 bg-[#1E40AF] rounded-lg flex items-center justify-center">
                   <Target className="h-6 w-6 text-white" />

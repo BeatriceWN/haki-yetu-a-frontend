@@ -105,7 +105,7 @@ const PricingPage = () => {
             <button
               onClick={() => setBillingPeriod('monthly')}
               className={`px-6 py-2 rounded-md font-medium transition ${billingPeriod === 'monthly'
-                ? 'bg-[#1E40AF] text-white'
+                ? 'bg-[#1E40AF] dark:bg-blue-600 text-white'
                 : 'text-gray-700 dark:text-gray-300 hover:text-[#1E40AF] dark:hover:text-blue-400'
                 }`}
             >
@@ -114,7 +114,7 @@ const PricingPage = () => {
             <button
               onClick={() => setBillingPeriod('annual')}
               className={`px-6 py-2 rounded-md font-medium transition relative ${billingPeriod === 'annual'
-                ? 'bg-[#1E40AF] text-white'
+                ? 'bg-[#1E40AF] dark:bg-blue-600 text-white'
                 : 'text-gray-700 dark:text-gray-300 hover:text-[#1E40AF] dark:hover:text-blue-400'
                 }`}
             >
@@ -136,10 +136,10 @@ const PricingPage = () => {
                 key={index}
                 onClick={() => setSelectedPlan(plan.name)}
                 className={`bg-white dark:bg-gray-800 rounded-lg shadow-lg border-2 transition-all duration-300 hover:shadow-xl cursor-pointer ${selectedPlan === plan.name
-                  ? 'border-[#1E40AF] ring-4 ring-[#1E40AF]/20 transform scale-105'
+                  ? 'border-[#1E40AF] dark:border-blue-500 ring-4 ring-[#1E40AF]/20 dark:ring-blue-500/20 transform scale-105'
                   : plan.popular
-                    ? 'border-[#1E40AF] transform scale-105'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-[#1E40AF]/50'
+                    ? 'border-[#1E40AF] dark:border-blue-500 transform scale-105'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-[#1E40AF]/50 dark:hover:border-blue-500/50'
                   }`}
               >
                 {selectedPlan === plan.name && (

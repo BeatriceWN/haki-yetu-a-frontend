@@ -293,7 +293,7 @@ const ClientVerification = () => {
                 </button>
                 <button className="px-4 py-2 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 flex items-center space-x-2">
                   <X className="w-4 h-4" />
-                  <span>Reject KYC</span>
+                  <span>Reject</span>
                 </button>
                 <button onClick={handleVerify} className="px-4 py-2 bg-blue-600 border border-transparent rounded-lg text-sm font-medium text-white hover:bg-blue-700 flex items-center space-x-2 shadow-sm">
                   <Check className="w-4 h-4" />
@@ -366,14 +366,7 @@ const ClientVerification = () => {
                     </div>
                   </div>
 
-                  {/* Admin Notes */}
-                  <div className="p-5 border-t border-gray-100 dark:border-gray-700 mt-auto bg-white dark:bg-gray-800 rounded-b-xl">
-                    <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-2">Admin Internal Notes</label>
-                    <textarea
-                      placeholder="Add a note for other admins..."
-                      className="w-full text-sm p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none h-20 placeholder:text-gray-400"
-                    ></textarea>
-                  </div>
+
 
                 </div>
 
