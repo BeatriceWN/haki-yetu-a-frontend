@@ -1,11 +1,13 @@
 import BackButton from '../../components/common/BackButton';
 
 import React, { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Upload, FileText, Sparkles, Check, Copy, Download, AlertTriangle, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 
 const AISummarizer = () => {
+  const navigate = useNavigate();
   const [dragActive, setDragActive] = useState(false);
   const [uploaded, setUploaded] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -416,7 +418,10 @@ Your document "${file.name}" has been uploaded to Haki Yetu.
 
                   {/* CTA */}
                   <div className="mt-6 flex gap-4">
-                    <button className="flex-1 py-3 bg-[#0A1E41] dark:bg-blue-600 text-white font-bold rounded-xl hover:bg-slate-800 dark:hover:bg-blue-700 transition">
+                    <button
+                      onClick={() => navigate('/advocates')}
+                      className="flex-1 py-3 bg-[#0A1E41] dark:bg-blue-600 text-white font-bold rounded-xl hover:bg-slate-800 dark:hover:bg-blue-700 transition"
+                    >
                       Ask an Advocate
                     </button>
                     <button

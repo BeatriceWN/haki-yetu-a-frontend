@@ -17,9 +17,9 @@ const OrderHistory = () => {
   useEffect(() => {
     const fetchHistory = async () => {
       try {
-        // Fetching all orders for User 1 (Hardcoded for now)
-        const response = await api.get('/api/marketplace/orders/user/1');
-        setOrders(response.data || []);
+        // Use /mine endpoint which gets orders for authenticated user via JWT
+        const response = await api.get('/api/marketplace/orders/mine');
+        setOrders(response.data.orders || []);
       } catch (err) {
         console.error("Failed to load history:", err);
         setOrders([]);
@@ -67,7 +67,7 @@ const OrderHistory = () => {
                 <th className="px-6 py-4">Date</th>
                 <th className="px-6 py-4">Amount</th>
                 <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Actions</th> {/* Renamed from Invoice to Actions */}
+                <th className="px-6 py-4">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-700 text-sm">

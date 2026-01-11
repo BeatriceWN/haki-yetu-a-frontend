@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Info, FileText, Calendar, MousePointer } from 'lucide-react';
+import { Search, Info, FileText, Calendar, MousePointer, ArrowLeft } from 'lucide-react';
 
 const InitiateDispute = () => {
   const navigate = useNavigate();
@@ -39,6 +39,17 @@ const InitiateDispute = () => {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Go Back Button */}
+        <div className="mb-6">
+          <button
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium"
+          >
+            <ArrowLeft size={20} />
+            Go Back
+          </button>
+        </div>
+
         {/* Page Title */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Select a Service to Dispute</h1>

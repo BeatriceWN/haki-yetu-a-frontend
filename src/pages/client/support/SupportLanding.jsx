@@ -26,7 +26,7 @@ const SupportLanding = () => {
       title: 'FAQs & Guides',
       description: 'Browse help articles and documentation',
       buttonText: 'View Articles',
-      action: () => { },
+      action: () => navigate('/client/support/faqs'),
       color: 'green'
     },
     {
@@ -35,7 +35,7 @@ const SupportLanding = () => {
       title: 'Contact Agent',
       description: 'Chat with our support team',
       buttonText: 'Start Chat',
-      action: () => { },
+      action: () => navigate('/client/support/chat'),
       color: 'purple'
     }
   ];
@@ -100,8 +100,8 @@ const SupportLanding = () => {
                 <button
                   onClick={action.action}
                   className={`w-full py-3 rounded-lg font-semibold transition ${action.primary
-                      ? 'bg-blue-600 text-white hover:bg-blue-700'
-                      : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600'
+                    ? 'bg-blue-600 text-white hover:bg-blue-700'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600'
                     }`}
                 >
                   {action.buttonText}

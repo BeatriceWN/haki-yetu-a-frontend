@@ -14,9 +14,10 @@ class SocketService {
     this.isConnecting = true;
     console.log("🔌 Attempting socket connection...");
 
-    // Production Connection
+    // Production Connection with credentials for proper authentication
     this.socket = io('http://127.0.0.1:5000', {
-      transports: ['websocket'],
+      withCredentials: true,  // Required for CORS with credentials
+      transports: ['websocket', 'polling'],  // Try websocket first, fallback to polling
       autoConnect: true,
       reconnection: false, // Disable automatic reconnection to prevent loops
       auth: { token } // standardized auth handshake
