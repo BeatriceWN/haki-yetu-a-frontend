@@ -8,9 +8,9 @@ const BookingCheckout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  
+
   const { advocate, date, slot, consultationType } = location.state || {};
-  
+
   const [phoneNumber, setPhoneNumber] = useState(user?.phone || '0712345678');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -38,11 +38,11 @@ const BookingCheckout = () => {
   const total = consultationFee + processingFee;
 
   const formatDate = () => {
-    return new Date(date).toLocaleDateString('en-US', { 
-      weekday: 'long', 
-      month: 'long', 
-      day: 'numeric', 
-      year: 'numeric' 
+    return new Date(date).toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
     });
   };
 
@@ -82,7 +82,7 @@ const BookingCheckout = () => {
           bookingId,
           amount: total,
           bookingReference: `HK-2023-${Math.floor(Math.random() * 10000)}`,
-          meetingLink: `https://meet.hakiyetu.com/${bookingId}`,
+          meetingLink: `https://meet.jit.si/HakiYetu-${bookingId}`,
           userEmail: user?.email || 'daniel.otieno@example.com'
         }
       });
@@ -121,7 +121,7 @@ const BookingCheckout = () => {
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-6 py-12">
         <div className="grid lg:grid-cols-3 gap-8">
-          
+
           {/* Left Column - Order Summary */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-xl border border-gray-200 p-8 mb-6">
@@ -195,7 +195,7 @@ const BookingCheckout = () => {
               {/* Payment Method */}
               <div>
                 <h3 className="text-xl font-bold text-gray-900 mb-4">Payment Method</h3>
-                
+
                 {/* M-Pesa Option */}
                 <div className="border-2 border-blue-500 rounded-lg p-4 mb-4 bg-blue-50">
                   <div className="flex items-center justify-between mb-4">
@@ -253,11 +253,10 @@ const BookingCheckout = () => {
                 <button
                   onClick={handlePayment}
                   disabled={loading || !phoneNumber}
-                  className={`w-full mt-6 py-4 rounded-lg font-bold text-lg flex items-center justify-center gap-2 transition ${
-                    loading || !phoneNumber
+                  className={`w-full mt-6 py-4 rounded-lg font-bold text-lg flex items-center justify-center gap-2 transition ${loading || !phoneNumber
                       ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                       : 'bg-blue-600 text-white hover:bg-blue-700'
-                  }`}
+                    }`}
                 >
                   {loading ? (
                     <>
@@ -283,7 +282,7 @@ const BookingCheckout = () => {
           <div className="lg:col-span-1">
             <div className="bg-white rounded-xl border border-gray-200 p-6 sticky top-6">
               <h3 className="font-bold text-gray-900 mb-4">Payment Summary</h3>
-              
+
               <div className="space-y-3 mb-6">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Service</span>
@@ -302,11 +301,10 @@ const BookingCheckout = () => {
               <button
                 onClick={handlePayment}
                 disabled={loading || !phoneNumber}
-                className={`w-full py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition ${
-                  loading || !phoneNumber
+                className={`w-full py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition ${loading || !phoneNumber
                     ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     : 'bg-blue-600 text-white hover:bg-blue-700'
-                }`}
+                  }`}
               >
                 {loading ? (
                   <>
