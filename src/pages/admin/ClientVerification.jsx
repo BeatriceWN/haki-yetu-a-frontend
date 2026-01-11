@@ -106,6 +106,41 @@ const ClientVerification = () => {
     }
   };
 
+  const handleReject = async () => {
+    if (!selectedId) return;
+
+    // confirm action
+    if (!window.confirm(`Are you sure you want to reject ${selectedClient.name}?`)) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      // Using generic verify-user endpoint which handles both approved/rejected statuses
+      const response = await fetch(`${API_BASE_URL}/api/admin/verify-user/${selectedId}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: 'rejected' })
+      });
+
+      if (response.ok) {
+        // Update UI: Remove client from list
+        setClients(prev => prev.filter(c => c.id !== selectedId));
+        setSelectedId(null);
+        alert("Client rejected successfully.");
+      } else {
+        const err = await response.json();
+        alert(`Failed to reject: ${err.message || "Unknown error"}`);
+      }
+    } catch (error) {
+      console.error("Error rejecting client:", error);
+      alert("System error. Please try again.");
+    }
+  };
+
 
 
 
@@ -291,7 +326,9 @@ const ClientVerification = () => {
                   <Flag className="w-4 h-4" />
                   <span>{selectedClient.risk_status ? 'Unflag Risk' : 'Flag Risk'}</span>
                 </button>
-                <button className="px-4 py-2 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 flex items-center space-x-2">
+                <button
+                  onClick={handleReject}
+                  className="px-4 py-2 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 flex items-center space-x-2">
                   <X className="w-4 h-4" />
                   <span>Reject</span>
                 </button>
@@ -306,68 +343,89 @@ const ClientVerification = () => {
             <div className="flex-1 overflow-y-auto p-6">
               <div className="flex gap-6 h-full">
 
-                {/* Submitted Data Card */}
-                <div className="w-[35%] bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-0 h-fit flex flex-col transition-colors">
-                  <div className="flex justify-between items-center p-5 border-b border-gray-100 dark:border-gray-700">
-                    <h3 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Submitted Data</h3>
+                {/* Submitted Data Column (Wrapped) */}
+                <div className="w-[35%] flex flex-col gap-6 h-full overflow-y-auto pr-2">
+                  {/* Submitted Data Card */}
+                  <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-0 flex flex-col shrink-0 transition-colors">
+                    <div className="flex justify-between items-center p-5 border-b border-gray-100 dark:border-gray-700">
+                      <h3 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Submitted Data</h3>
+                    </div>
+
+                    <div className="p-6 space-y-6">
+                      <div>
+                        <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Full Legal Name</label>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-gray-900 dark:text-white font-semibold text-lg">{selectedClient.name}</span>
+                          <CheckCircle className="w-4 h-4 text-green-500 fill-current bg-white dark:bg-gray-800 rounded-full" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">ID Number</label>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-gray-900 dark:text-white font-semibold text-lg">{selectedClient.id_number || selectedClient.national_id || 'N/A'}</span>
+                          <Copy className="w-3 h-3 text-gray-400 cursor-pointer hover:text-gray-600 dark:hover:text-gray-300" />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Date of Birth</label>
+                          <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.dob || '01 Jan 1990'}</span>
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Gender</label>
+                          <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.gender || 'Not Specified'}</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">KRA PIN</label>
+                        <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.kra_pin || 'Not Provided'}</span>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Email Address</label>
+                        <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.email || 'Not Provided'}</span>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Phone Number</label>
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.phone_number || selectedClient.phone || 'N/A'}</span>
+                          <span className="bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-[10px] font-bold px-2 py-0.5 rounded">OTP Verified</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Physical Address</label>
+                        <p className="text-gray-900 dark:text-white font-medium text-sm leading-relaxed">
+                          {selectedClient.address || 'Not Provided'}
+                        </p>
+                      </div>
+                    </div>
+
+
+
                   </div>
 
-                  <div className="p-6 space-y-6">
-                    <div>
-                      <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Full Legal Name</label>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-gray-900 dark:text-white font-semibold text-lg">{selectedClient.name}</span>
-                        <CheckCircle className="w-4 h-4 text-green-500 fill-current bg-white dark:bg-gray-800 rounded-full" />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">ID Number</label>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-gray-900 dark:text-white font-semibold text-lg">{selectedClient.id_number || selectedClient.national_id || 'N/A'}</span>
-                        <Copy className="w-3 h-3 text-gray-400 cursor-pointer hover:text-gray-600 dark:hover:text-gray-300" />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Date of Birth</label>
-                        <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.dob || '01 Jan 1990'}</span>
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Gender</label>
-                        <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.gender || 'Not Specified'}</span>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">KRA PIN</label>
-                      <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.kra_pin || 'Not Provided'}</span>
-                    </div>
-
-                    <div>
-                      <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Email Address</label>
-                      <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.email || 'Not Provided'}</span>
-                    </div>
-
-                    <div>
-                      <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Phone Number</label>
-                      <div className="flex justify-between items-center">
-                        <span className="text-gray-900 dark:text-white font-semibold text-sm">{selectedClient.phone_number || selectedClient.phone || 'N/A'}</span>
-                        <span className="bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-[10px] font-bold px-2 py-0.5 rounded">OTP Verified</span>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase block mb-1">Physical Address</label>
-                      <p className="text-gray-900 dark:text-white font-medium text-sm leading-relaxed">
-                        {selectedClient.address || 'Not Provided'}
-                      </p>
+                  {/* ADMIN CHECKS SECTION */}
+                  <div className="bg-gray-800 rounded-xl p-6 border border-gray-700 shrink-0">
+                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">
+                      Admin Checks
+                    </h3>
+                    <div className="space-y-3">
+                      {['Identity Verified', 'Documents Authentic', 'Risk Assessment Cleared'].map((label) => (
+                        <label key={label} className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-700/50 transition-colors cursor-pointer border border-transparent hover:border-gray-600">
+                          <input
+                            type="checkbox"
+                            className="w-5 h-5 rounded border-gray-600 bg-gray-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-gray-800 transition-all"
+                          />
+                          <span className="text-gray-300 font-medium">{label}</span>
+                        </label>
+                      ))}
                     </div>
                   </div>
-
-
-
                 </div>
 
                 {/* Document Proofs */}

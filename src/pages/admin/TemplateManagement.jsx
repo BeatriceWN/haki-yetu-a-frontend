@@ -236,17 +236,16 @@ const TemplateManagement = () => {
                   <span>{template.date || 'Just now'}</span>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2 h-10">
-                  {template.description || 'No description provided.'}
+                  {template.description || "No description provided."}
                 </p>
                 <a
                   href={getDownloadUrl(template.file_path)}
-                  download
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center justify-center space-x-2"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Download {template.file_type ? template.file_type.toUpperCase() : 'File'}</span>
+                  <span>Download {template.file_type ? template.file_type.toUpperCase() : 'PDF'}</span>
                 </a>
               </div>
             </div>

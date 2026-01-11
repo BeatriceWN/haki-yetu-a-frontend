@@ -34,7 +34,7 @@ const Consultations = () => {
         time: c.time_slot || c.time,
         duration: '30 minutes',
         status: (c.status || '').toLowerCase(),
-        meetingLink: c.meeting_link || `/lawyer/messages`,
+        meetingLink: c.meeting_link || `https://meet.jit.si/HakiYetu-${c.id}-${user.id}`,
         location: c.meeting_type === 'online' ? 'Video Call' : 'In Person',
         amount: c.amount || 3000,
         notes: c.description
@@ -304,7 +304,7 @@ const Consultations = () => {
                     )}
                     {(consultation.status === 'upcoming' || consultation.status === 'confirmed') && consultation.meetingLink && (
                       <button
-                        onClick={() => navigate(consultation.meetingLink)}
+                        onClick={() => window.open(consultation.meetingLink, '_blank', 'noreferrer')}
                         className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-medium flex items-center gap-2"
                       >
                         <Video className="w-4 h-4" />

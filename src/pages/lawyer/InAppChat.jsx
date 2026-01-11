@@ -255,14 +255,14 @@ const InAppChat = () => {
   );
 
   return (
-    <div className="h-screen bg-[#F9FAFB] flex overflow-hidden">
+    <div className="h-screen bg-[#F9FAFB] dark:bg-gray-900 flex overflow-hidden transition-colors">
 
       {/* --- LEFT: Contacts List --- */}
-      <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
+      <div className="w-80 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col transition-colors">
         {/* Header */}
-        <div className="p-4 border-b border-gray-100">
+        <div className="p-4 border-b border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-xl font-bold text-[#0A1E41]">Messages</h1>
+            <h1 className="text-xl font-bold text-[#0A1E41] dark:text-white">Messages</h1>
             <button className="p-2 bg-[#2563EB] text-white rounded-lg hover:bg-blue-700 transition">
               <Send size={16} />
             </button>
@@ -276,7 +276,7 @@ const InAppChat = () => {
               placeholder="Search conversations..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
             />
           </div>
         </div>
@@ -292,7 +292,7 @@ const InAppChat = () => {
               <div
                 key={contact.id}
                 onClick={() => setSelectedContact(contact)}
-                className={`p-4 border-b border-gray-100 cursor-pointer transition hover:bg-gray-50 ${selectedContact?.id === contact.id ? 'bg-blue-50 border-l-4 border-l-[#2563EB]' : ''
+                className={`p-4 border-b border-gray-100 dark:border-gray-700 cursor-pointer transition hover:bg-gray-50 dark:hover:bg-gray-700/50 ${selectedContact?.id === contact.id ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-l-[#2563EB]' : ''
                   }`}
               >
                 <div className="flex items-center gap-3">
@@ -301,6 +301,7 @@ const InAppChat = () => {
                       src={contact.partner_avatar || `https://ui-avatars.com/api/?name=${contact.partner_name}`}
                       className="w-12 h-12 rounded-full"
                       alt={contact.partner_name}
+                      style={{ filter: 'brightness(0.95)' }}
                     />
                     {contact.online && (
                       <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
@@ -308,10 +309,10 @@ const InAppChat = () => {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1">
-                      <h3 className="text-sm font-bold text-[#0A1E41] truncate">{contact.partner_name}</h3>
+                      <h3 className="text-sm font-bold text-[#0A1E41] dark:text-white truncate">{contact.partner_name}</h3>
                       <span className="text-xs text-slate-400">{new Date(contact.last_message_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
-                    <p className="text-xs text-slate-500 truncate">{contact.last_message_preview}</p>
+                    <p className="text-xs text-slate-500 dark:text-gray-400 truncate">{contact.last_message_preview}</p>
                   </div>
                   {contact.unread_count > 0 && (
                     <span className="w-5 h-5 bg-[#2563EB] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -325,7 +326,7 @@ const InAppChat = () => {
       </div>
 
       {/* --- CENTER: Chat Window --- */}
-      <div className="flex-1 flex flex-col bg-white">
+      <div className="flex-1 flex flex-col bg-white dark:bg-gray-900 transition-colors">
         {!selectedContact ? (
           <div className="flex-1 flex flex-col items-center justify-center text-slate-400">
             <Send size={48} className="mb-4 opacity-20" />
@@ -334,7 +335,7 @@ const InAppChat = () => {
         ) : (
           <>
             {/* Chat Header */}
-            <div className="h-20 px-6 border-b border-gray-100 flex items-center justify-between">
+            <div className="h-20 px-6 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="relative">
                   <img
@@ -344,31 +345,31 @@ const InAppChat = () => {
                   />
                 </div>
                 <div>
-                  <h2 className="font-bold text-[#0A1E41]">{selectedContact.partner_name}</h2>
-                  <p className="text-xs text-slate-500">{selectedContact.partner_role || 'User'}</p>
+                  <h2 className="font-bold text-[#0A1E41] dark:text-white">{selectedContact.partner_name}</h2>
+                  <p className="text-xs text-slate-500 dark:text-gray-400">{selectedContact.partner_role || 'User'}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                <button className="p-2.5 bg-gray-100 text-slate-600 rounded-lg hover:bg-gray-200 transition">
+                <button className="p-2.5 bg-gray-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">
                   <Video size={18} />
                 </button>
-                <button className="p-2.5 bg-gray-100 text-slate-600 rounded-lg hover:bg-gray-200 transition">
+                <button className="p-2.5 bg-gray-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">
                   <Phone size={18} />
                 </button>
               </div>
             </div>
 
             {/* Session Notice */}
-            <div className="px-6 py-2 bg-blue-50 border-b border-blue-100">
-              <p className="text-xs text-blue-700 text-center">
+            <div className="px-6 py-2 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-900/30">
+              <p className="text-xs text-blue-700 dark:text-blue-300 text-center">
                 <AlertCircle size={14} className="inline mr-1" />
                 Communications on Haki Yetu are secure and privileged.
               </p>
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50 dark:bg-gray-900/50">
               {messages.map((msg, index) => {
                 const isMe = String(msg.sender_id) === String(user.id);
                 return (
@@ -380,7 +381,7 @@ const InAppChat = () => {
                       <div
                         className={`px-4 py-3 rounded-2xl ${isMe
                           ? 'bg-[#2563EB] text-white'
-                          : 'bg-white border border-gray-200 text-slate-700'
+                          : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-slate-700 dark:text-gray-200'
                           }`}
                       >
                         <p className="text-sm">{msg.content}</p>
@@ -402,7 +403,7 @@ const InAppChat = () => {
             </div>
 
             {/* Input Area */}
-            <div className="p-4 border-t border-gray-200 bg-white">
+            <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 transition-colors">
               <div className="flex items-end gap-3">
                 <input
                   type="file"
@@ -414,7 +415,7 @@ const InAppChat = () => {
                 />
                 <label
                   htmlFor="chat-file-upload"
-                  className={`p-3 bg-gray-100 text-slate-600 rounded-xl hover:bg-gray-200 transition cursor-pointer flex items-center justify-center ${isUploading ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
+                  className={`p-3 bg-gray-100 dark:bg-gray-700 text-slate-600 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition cursor-pointer flex items-center justify-center ${isUploading ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
                   title="Share Document"
                 >
                   {isUploading ? <Loader2 size={20} className="animate-spin" /> : <Paperclip size={20} />}
@@ -432,7 +433,7 @@ const InAppChat = () => {
                     }}
                     placeholder="Type a message..."
                     rows={1}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+                    className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                   />
                 </div>
 
