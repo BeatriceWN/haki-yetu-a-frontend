@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ====== SMOOTH SCROLLING ====== */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 body {
   background-color: #f7fafc;
   /* Light Gray background */
@@ -11,14 +31,159 @@ body {
 /* Dark mode body */
 .dark body,
 html.dark body {
-  background-color: #0f172a; /* Slate 900 */
-  color: #f1f5f9; /* Slate 100 */
+  background-color: #0f172a;
+  /* Slate 900 */
+  color: #f1f5f9;
+  /* Slate 100 */
 }
 
 html.dark {
   background-color: #0f172a;
 }
 
+/* ====== PAGE TRANSITION ANIMATIONS ====== */
+.page-enter {
+  animation: pageEnter 0.4s ease-out forwards;
+}
+
+.page-exit {
+  animation: pageExit 0.3s ease-in forwards;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* ====== SCROLL REVEAL ANIMATIONS ====== */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger animations for lists */
+.scroll-reveal-stagger>* {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+
+.scroll-reveal-stagger.revealed>*:nth-child(1) {
+  transition-delay: 0.1s;
+}
+
+.scroll-reveal-stagger.revealed>*:nth-child(2) {
+  transition-delay: 0.2s;
+}
+
+.scroll-reveal-stagger.revealed>*:nth-child(3) {
+  transition-delay: 0.3s;
+}
+
+.scroll-reveal-stagger.revealed>*:nth-child(4) {
+  transition-delay: 0.4s;
+}
+
+.scroll-reveal-stagger.revealed>*:nth-child(5) {
+  transition-delay: 0.5s;
+}
+
+.scroll-reveal-stagger.revealed>*:nth-child(6) {
+  transition-delay: 0.6s;
+}
+
+.scroll-reveal-stagger.revealed>* {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Slide from left */
+.slide-in-left {
+  opacity: 0;
+  transform: translateX(-50px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.slide-in-left.revealed {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Slide from right */
+.slide-in-right {
+  opacity: 0;
+  transform: translateX(50px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.slide-in-right.revealed {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Scale up animation */
+.scale-up {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+
+.scale-up.revealed {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ====== SMOOTH CONTENT TRANSITIONS ====== */
+section,
+article,
+.card,
+.panel {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Button and interactive element transitions */
+button,
+a,
+.btn {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Card hover effects */
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* ====== EXISTING UTILITY CLASSES ====== */
 @layer utilities {
   .animate-blob {
     animation: blob 7s infinite;
@@ -35,6 +200,57 @@ html.dark {
   .animation-delay-4000 {
     animation-delay: 4s;
   }
+
+  /* Scale in animation */
+  .animate-scale-in {
+    animation: scaleIn 0.3s ease-out forwards;
+  }
+
+  /* Slow spin for logo loading */
+  .animate-spin-slow {
+    animation: spin 3s linear infinite;
+  }
+}
+
+/* Loading bar animation */
+@keyframes loading-bar {
+  0% {
+    width: 0%;
+    margin-left: 0%;
+  }
+
+  50% {
+    width: 60%;
+    margin-left: 20%;
+  }
+
+  100% {
+    width: 0%;
+    margin-left: 100%;
+  }
+}
+
+.animate-loading-bar {
+  animation: loading-bar 1.5s ease-in-out infinite;
+}
+
+/* Logo pulse animation with scale effect */
+@keyframes logo-pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.15);
+    opacity: 0.9;
+  }
+}
+
+.animate-logo-pulse {
+  animation: logo-pulse 1.2s ease-in-out infinite;
 }
 
 @keyframes blob {
@@ -66,6 +282,18 @@ html.dark {
   50% {
     transform: translateY(0);
     animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
