@@ -8,7 +8,7 @@ import { toast } from 'react-hot-toast';
 
 const ClientProfileSettings = () => {
   const navigate = useNavigate();
-  const { user, setUser } = useAuth(); // Get user and setter from context
+  const { user, updateUser } = useAuth(); // Get user and updater from context
   const [profile, setProfile] = useState(null);
   const [initialProfile, setInitialProfile] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -59,7 +59,7 @@ const ClientProfileSettings = () => {
       if (response.data && response.data.user) {
         // Merge existing user with updates
         const updatedUser = { ...user, ...response.data.user };
-        setUser(updatedUser); // Update context
+        updateUser(updatedUser); // Update context
         localStorage.setItem('user', JSON.stringify(updatedUser)); // Persist
       }
 

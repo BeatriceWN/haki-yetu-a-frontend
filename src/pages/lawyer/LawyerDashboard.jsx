@@ -125,7 +125,7 @@ const LawyerDashboard = () => {
                      badge={dashboardData?.stats?.pendingNotarizations > 0 ? dashboardData.stats.pendingNotarizations : null}
                      onClick={() => navigate('/lawyer/queue')}
                   />
-                  <NavItem icon={Briefcase} label="My Cases" />
+
                   <NavItem
                      icon={Calendar}
                      label="Calendar"
@@ -136,7 +136,7 @@ const LawyerDashboard = () => {
                      label="Messages"
                      onClick={() => navigate('/lawyer/messages')}
                   />
-                  <NavItem icon={User} label="Profile" />
+                  <NavItem icon={Settings} label="Settings" onClick={() => navigate('/settings')} />
                </nav>
             </div>
 
@@ -226,50 +226,11 @@ const LawyerDashboard = () => {
                {/* Left: Notarization Queue (2/3 width) */}
                <div className="xl:col-span-2 space-y-8">
 
-                  {/* Notarization Queue Table */}
-                  <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden transition-colors">
-                     <div className="p-6 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
-                        <div>
-                           <h3 className="font-bold text-[#0A1E41] dark:text-white flex items-center gap-2">
-                              <span className="w-1 h-5 bg-red-500 rounded-full"></span> Urgent Actions - Pending Notarizations
-                           </h3>
-                        </div>
-                        <Link to="/lawyer/queue" className="text-xs font-bold text-[#2563EB] dark:text-blue-400 hover:underline">
-                           View All
-                        </Link>
-                     </div>
-
-                     <div className="overflow-x-auto">
-                        <table className="w-full">
-                           <thead className="bg-gray-50 dark:bg-gray-700">
-                              <tr>
-                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Client Name</th>
-                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Document</th>
-                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Time</th>
-                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Action</th>
-                              </tr>
-                           </thead>
-                           <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
-                              {/* Placeholder for real queue list */}
-                              {(!dashboardData?.stats?.pendingNotarizations || dashboardData.stats.pendingNotarizations === 0) && (
-                                 <tr>
-                                    <td colSpan="5" className="px-6 py-8 text-center text-slate-400 dark:text-slate-500 text-sm">
-                                       No pending notarization requests.
-                                    </td>
-                                 </tr>
-                              )}
-                              {/* Real data rendering would go here when endpoint supports list fetching */}
-                           </tbody>
-                        </table>
-                     </div>
-                  </div>
-
                   {/* Today's Consultations */}
                   <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 transition-colors">
                      <div className="flex justify-between items-center mb-6">
                         <h3 className="font-bold text-[#0A1E41] dark:text-white">Today's Consultations</h3>
-                        <button className="text-xs font-bold text-[#2563EB] dark:text-blue-400 hover:underline">View Calendar</button>
+                        <Link to="/lawyer/availability" className="text-xs font-bold text-[#2563EB] dark:text-blue-400 hover:underline">View Calendar</Link>
                      </div>
 
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Clock, Calendar as CalendarIcon, CheckCircle, Video, User, X, AlertCircle } from 'lucide-react';
+import { Save, Clock, Calendar as CalendarIcon, CheckCircle, Video, User, X, AlertCircle, ArrowLeft } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import lawyerService from '../../services/lawyer.service';
+import { useNavigate } from 'react-router-dom';
 
 const AvailabilitySettings = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('upcoming'); // 'schedule' or 'upcoming'
   const [loading, setLoading] = useState(false);
   const [fetchingData, setFetchingData] = useState(true);
@@ -179,6 +181,13 @@ const AvailabilitySettings = () => {
       <div className="max-w-5xl mx-auto">
         <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
+            <button
+              onClick={() => navigate('/lawyer/dashboard')}
+              className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-3 transition"
+            >
+              <ArrowLeft size={16} />
+              Go Back
+            </button>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <CalendarIcon className="text-blue-600" /> My Calendar
             </h1>
