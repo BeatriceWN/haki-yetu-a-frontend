@@ -258,7 +258,7 @@ const ClientDashboard = () => {
                 {(() => {
                   const hour = new Date().getHours();
                   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-                  const title = user?.gender === 'female' ? 'Madam' : 'Mr';
+                  const title = user?.gender?.toLowerCase() === 'female' ? 'Madam' : 'Mr';
                   return `${greeting}, ${title} ${user?.last_name || user?.first_name || 'Client'}`;
                 })()}
               </h1>
